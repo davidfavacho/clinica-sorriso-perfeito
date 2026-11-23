@@ -1,0 +1,614 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Encontre respostas para dúvidas frequentes sobre consultas, tratamentos e atendimento da Clínica Sorriso Perfeito."
+    >
+
+    <meta name="author" content="Clínica Sorriso Perfeito">
+
+    <title>Perguntas Frequentes | Clínica Sorriso Perfeito</title>
+
+    <link rel="icon" href="../assets/images/favicon.png">
+
+    <!-- BOOTSTRAP -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- BOOTSTRAP ICONS -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <!-- CSS DO PROJETO -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/animations.css">
+
+</head>
+
+<body>
+
+    <!-- CABEÇALHO COMPARTILHADO -->
+    <div id="site-header"></div>
+
+    <main>
+
+        <!-- =====================================
+             INTRODUÇÃO E BUSCA
+        ====================================== -->
+
+        <section class="faq-intro section-padding">
+
+            <div class="container">
+
+                <div class="section-header text-center reveal">
+
+                    <span class="section-subtitle">
+                        COMO PODEMOS AJUDAR?
+                    </span>
+
+                    <h2>
+                        Tire suas principais
+                        <span>dúvidas</span>
+                    </h2>
+
+                    <p>
+                        Reunimos algumas informações para ajudar
+                        você a conhecer melhor nossos serviços.
+                    </p>
+
+                </div>
+
+                <div class="faq-search-wrapper reveal">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="search"
+                        id="faqSearch"
+                        class="form-control"
+                        placeholder="Digite sua dúvida..."
+                        aria-label="Pesquisar perguntas frequentes"
+                    >
+
+                </div>
+
+                <p
+                    id="faqNoResults"
+                    class="faq-no-results"
+                    hidden
+                >
+                    Nenhuma pergunta encontrada. Tente outros termos.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             PERGUNTAS FREQUENTES
+        ====================================== -->
+
+        <section class="faq-content section-padding pt-0">
+
+            <div class="container">
+
+                <!-- CATEGORIA 1 -->
+
+                <div class="faq-category reveal">
+
+                    <div class="faq-category-title">
+
+                        <i class="bi bi-calendar-check"></i>
+
+                        <h2>Consultas e Agendamentos</h2>
+
+                    </div>
+
+                    <div class="accordion" id="faqAppointments">
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#appointmentOne"
+                                    aria-expanded="true"
+                                    aria-controls="appointmentOne"
+                                >
+                                    Como posso agendar uma consulta?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="appointmentOne"
+                                class="accordion-collapse collapse show"
+                                data-bs-parent="#faqAppointments"
+                            >
+
+                                <div class="accordion-body">
+                                    Você poderá solicitar um agendamento
+                                    por meio da nossa página de contato
+                                    ou pelo WhatsApp, conforme os canais
+                                    disponibilizados pela clínica.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#appointmentTwo"
+                                    aria-expanded="false"
+                                    aria-controls="appointmentTwo"
+                                >
+                                    Preciso agendar antes de ir à clínica?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="appointmentTwo"
+                                class="accordion-collapse collapse"
+                                data-bs-parent="#faqAppointments"
+                            >
+
+                                <div class="accordion-body">
+                                    Recomendamos entrar em contato
+                                    antecipadamente para consultar
+                                    a disponibilidade de horários
+                                    e organizar seu atendimento.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#appointmentThree"
+                                    aria-expanded="false"
+                                    aria-controls="appointmentThree"
+                                >
+                                    Posso remarcar minha consulta?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="appointmentThree"
+                                class="accordion-collapse collapse"
+                                data-bs-parent="#faqAppointments"
+                            >
+
+                                <div class="accordion-body">
+                                    Sim. Entre em contato com a equipe
+                                    para solicitar a alteração do horário,
+                                    conforme a disponibilidade da agenda.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CATEGORIA 2 -->
+
+                <div class="faq-category reveal">
+
+                    <div class="faq-category-title">
+
+                        <i class="bi bi-heart-pulse"></i>
+
+                        <h2>Tratamentos Odontológicos</h2>
+
+                    </div>
+
+                    <div class="accordion" id="faqTreatments">
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#treatmentOne"
+                                    aria-expanded="true"
+                                    aria-controls="treatmentOne"
+                                >
+                                    Quais tratamentos odontológicos são oferecidos?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="treatmentOne"
+                                class="accordion-collapse collapse show"
+                                data-bs-parent="#faqTreatments"
+                            >
+
+                                <div class="accordion-body">
+                                    O projeto apresenta especialidades
+                                    como clínica geral, ortodontia,
+                                    endodontia, implantodontia,
+                                    periodontia, odontopediatria
+                                    e estética dental.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#treatmentTwo"
+                                    aria-expanded="false"
+                                    aria-controls="treatmentTwo"
+                                >
+                                    Como saber qual tratamento preciso?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="treatmentTwo"
+                                class="accordion-collapse collapse"
+                                data-bs-parent="#faqTreatments"
+                            >
+
+                                <div class="accordion-body">
+                                    A indicação depende de uma avaliação
+                                    realizada por um cirurgião-dentista,
+                                    que analisará suas necessidades
+                                    e recomendará as opções adequadas.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#treatmentThree"
+                                    aria-expanded="false"
+                                    aria-controls="treatmentThree"
+                                >
+                                    O tratamento odontológico causa dor?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="treatmentThree"
+                                class="accordion-collapse collapse"
+                                data-bs-parent="#faqTreatments"
+                            >
+
+                                <div class="accordion-body">
+                                    Isso depende do procedimento e
+                                    das condições individuais de cada
+                                    paciente. O profissional explicará
+                                    os cuidados e as opções para
+                                    proporcionar conforto durante
+                                    o atendimento.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CATEGORIA 3 -->
+
+                <div class="faq-category reveal">
+
+                    <div class="faq-category-title">
+
+                        <i class="bi bi-credit-card"></i>
+
+                        <h2>Pagamentos e Valores</h2>
+
+                    </div>
+
+                    <div class="accordion" id="faqPayments">
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#paymentOne"
+                                    aria-expanded="true"
+                                    aria-controls="paymentOne"
+                                >
+                                    Como posso consultar os valores?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="paymentOne"
+                                class="accordion-collapse collapse show"
+                                data-bs-parent="#faqPayments"
+                            >
+
+                                <div class="accordion-body">
+                                    Os valores podem variar conforme
+                                    o procedimento e a necessidade
+                                    de cada paciente. Entre em contato
+                                    para obter informações.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#paymentTwo"
+                                    aria-expanded="false"
+                                    aria-controls="paymentTwo"
+                                >
+                                    Quais formas de pagamento são aceitas?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="paymentTwo"
+                                class="accordion-collapse collapse"
+                                data-bs-parent="#faqPayments"
+                            >
+
+                                <div class="accordion-body">
+                                    Consulte a equipe da clínica
+                                    para conhecer as formas de pagamento
+                                    disponíveis.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CATEGORIA 4 -->
+
+                <div class="faq-category reveal">
+
+                    <div class="faq-category-title">
+
+                        <i class="bi bi-person-check"></i>
+
+                        <h2>Preparação para a Consulta</h2>
+
+                    </div>
+
+                    <div class="accordion" id="faqPreparation">
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#preparationOne"
+                                    aria-expanded="true"
+                                    aria-controls="preparationOne"
+                                >
+                                    O que devo levar na primeira consulta?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="preparationOne"
+                                class="accordion-collapse collapse show"
+                                data-bs-parent="#faqPreparation"
+                            >
+
+                                <div class="accordion-body">
+                                    Recomendamos levar um documento
+                                    de identificação e, se possuir,
+                                    exames ou informações anteriores
+                                    relacionados à sua saúde bucal.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="accordion-item faq-item">
+
+                            <h3 class="accordion-header">
+
+                                <button
+                                    class="accordion-button collapsed"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#preparationTwo"
+                                    aria-expanded="false"
+                                    aria-controls="preparationTwo"
+                                >
+                                    Crianças também podem ser atendidas?
+                                </button>
+
+                            </h3>
+
+                            <div
+                                id="preparationTwo"
+                                class="accordion-collapse collapse"
+                                data-bs-parent="#faqPreparation"
+                            >
+
+                                <div class="accordion-body">
+                                    O atendimento infantil é uma área
+                                    da odontologia. A disponibilidade
+                                    desse serviço deve ser confirmada
+                                    diretamente com a clínica.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             AINDA TEM DÚVIDAS?
+        ====================================== -->
+
+        <section class="faq-contact section-padding">
+
+            <div class="container">
+
+                <div class="faq-contact-card text-center reveal">
+
+                    <div class="faq-contact-icon">
+                        <i class="bi bi-chat-dots"></i>
+                    </div>
+
+                    <span class="section-subtitle">
+                        PRECISA DE MAIS INFORMAÇÕES?
+                    </span>
+
+                    <h2>
+                        Ainda ficou com alguma
+                        <span>dúvida?</span>
+                    </h2>
+
+                    <p>
+                        Nossa equipe poderá orientar você
+                        e ajudar com informações sobre os atendimentos.
+                    </p>
+
+                    <div class="faq-contact-buttons">
+
+                        <a
+                            href="contato.html"
+                            class="btn btn-primary"
+                        >
+                            Entre em contato
+                        </a>
+
+                        <a
+                            href="agendamento.html"
+                            class="btn btn-outline-primary"
+                        >
+                            Agendar consulta
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- RODAPÉ COMPARTILHADO -->
+    <div id="site-footer"></div>
+
+
+    <!-- BOTÃO VOLTAR AO TOPO -->
+    <button
+        class="back-to-top"
+        type="button"
+        aria-label="Voltar ao topo"
+    >
+        ↑
+    </button>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/form.js"></script>
+    <script src="../assets/js/faq.js"></script>
+
+</body>
+
+</html>

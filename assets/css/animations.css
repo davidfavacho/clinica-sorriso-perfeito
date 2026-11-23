@@ -1,0 +1,470 @@
+
+/* =====================================================
+   CLÍNICA SORRISO PERFEITO
+   ANIMATIONS.CSS
+===================================================== */
+
+
+/* =====================================================
+   01. CONFIGURAÇÕES GERAIS
+===================================================== */
+
+:root {
+    --animation-duration: 0.8s;
+    --animation-easing: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* =====================================================
+   02. ANIMAÇÕES DE ENTRADA
+===================================================== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* =====================================================
+   03. ANIMAÇÕES DO CABEÇALHO
+===================================================== */
+
+.header {
+    animation: fadeInDown 0.7s var(--animation-easing) both;
+}
+
+.logo-icon {
+    transition: transform 0.4s ease;
+}
+
+.logo:hover .logo-icon {
+    transform: rotate(-8deg) scale(1.08);
+}
+
+.navbar-nav .nav-link {
+    transition:
+        color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+    transform: translateY(-2px);
+}
+
+.btn-agendar {
+    transition:
+        transform 0.3s ease,
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.btn-agendar:hover {
+    box-shadow: 0 8px 20px rgba(38, 156, 203, 0.25);
+}
+
+
+/* =====================================================
+   04. ANIMAÇÕES DO BANNER PRINCIPAL
+===================================================== */
+
+.hero-subtitle {
+    animation: fadeInUp 0.7s ease both;
+    animation-delay: 0.1s;
+}
+
+.hero-content h1 {
+    animation: fadeInUp 0.8s ease both;
+    animation-delay: 0.2s;
+}
+
+.hero-content p {
+    animation: fadeInUp 0.8s ease both;
+    animation-delay: 0.35s;
+}
+
+.hero-buttons {
+    animation: fadeInUp 0.8s ease both;
+    animation-delay: 0.5s;
+}
+
+.hero-info {
+    animation: fadeInUp 0.8s ease both;
+    animation-delay: 0.65s;
+}
+
+.hero-image-wrapper {
+    animation: fadeInRight 1s var(--animation-easing) both;
+    animation-delay: 0.3s;
+}
+
+.hero-image-wrapper img {
+    transition: transform 0.7s ease;
+}
+
+.hero-image-wrapper:hover img {
+    transform: scale(1.025);
+}
+
+
+/* =====================================================
+   05. CARTÃO FLUTUANTE DO BANNER
+===================================================== */
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.hero-floating-card {
+    animation: floating 4s ease-in-out infinite;
+}
+
+
+/* =====================================================
+   06. ANIMAÇÕES DOS CARTÕES
+===================================================== */
+
+.diferencial-card,
+.tratamento-card,
+.equipe-card,
+.depoimento-card,
+.contato-card {
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+}
+
+.diferencial-card:hover,
+.tratamento-card:hover,
+.equipe-card:hover,
+.depoimento-card:hover,
+.contato-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(18, 59, 80, 0.12);
+}
+
+
+/* =====================================================
+   07. ANIMAÇÃO DOS ÍCONES
+===================================================== */
+
+.diferencial-card > i,
+.tratamento-icon,
+.contato-card > i {
+    transition:
+        transform 0.4s ease,
+        background-color 0.4s ease,
+        color 0.4s ease;
+}
+
+.diferencial-card:hover > i,
+.tratamento-card:hover .tratamento-icon,
+.contato-card:hover > i {
+    transform: scale(1.12) rotate(-5deg);
+    background-color: var(--secondary-color);
+    color: var(--white-color);
+}
+
+
+/* =====================================================
+   08. ANIMAÇÕES DOS BOTÕES
+===================================================== */
+
+.btn-hero,
+.btn-cta,
+.btn-outline-custom {
+    transition:
+        transform 0.3s ease,
+        background-color 0.3s ease,
+        color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.btn-hero:hover,
+.btn-cta:hover,
+.btn-outline-custom:hover {
+    transform: translateY(-3px);
+}
+
+.btn-hero span {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.btn-hero:hover span {
+    transform: translateX(5px);
+}
+
+
+/* =====================================================
+   09. ANIMAÇÃO DAS IMAGENS
+===================================================== */
+
+.equipe-card img {
+    transition: transform 0.6s ease;
+}
+
+.equipe-card:hover img {
+    transform: scale(1.04);
+}
+
+.sobre-image img {
+    transition: transform 0.6s ease;
+}
+
+.sobre-image:hover img {
+    transform: scale(1.02);
+}
+
+
+/* =====================================================
+   10. ANIMAÇÃO DOS TÍTULOS
+===================================================== */
+
+.section-heading h2 {
+    transition: color 0.3s ease;
+}
+
+.section-heading:hover h2 {
+    color: var(--secondary-color);
+}
+
+.section-subtitle {
+    animation: fadeIn 1s ease both;
+}
+
+
+/* =====================================================
+   11. ANIMAÇÃO DOS DEPOIMENTOS
+===================================================== */
+
+.depoimento-stars {
+    transition: transform 0.3s ease;
+}
+
+.depoimento-card:hover .depoimento-stars {
+    transform: scale(1.08);
+}
+
+
+/* =====================================================
+   12. ANIMAÇÃO DO CTA
+===================================================== */
+
+.cta-content h2 {
+    animation: fadeInUp 0.8s ease both;
+}
+
+.cta-content p {
+    animation: fadeInUp 0.9s ease both;
+    animation-delay: 0.15s;
+}
+
+
+/* =====================================================
+   13. ANIMAÇÃO DO FAQ
+===================================================== */
+
+.faq-accordion .accordion-item {
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.faq-accordion .accordion-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(18, 59, 80, 0.06);
+}
+
+
+/* =====================================================
+   14. ANIMAÇÃO DO WHATSAPP
+===================================================== */
+
+@keyframes whatsappPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 15px rgba(37, 211, 102, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+    }
+}
+
+.whatsapp-float {
+    animation: whatsappPulse 2.5s infinite;
+}
+
+.whatsapp-float:hover {
+    animation: none;
+    transform: scale(1.1);
+}
+
+
+/* =====================================================
+   15. ANIMAÇÃO DO RODAPÉ
+===================================================== */
+
+.footer-social a {
+    transition:
+        transform 0.3s ease,
+        background-color 0.3s ease;
+}
+
+.footer-social a:hover {
+    transform: translateY(-5px);
+}
+
+.footer ul li a {
+    transition:
+        color 0.3s ease,
+        padding-left 0.3s ease;
+}
+
+
+/* =====================================================
+   16. ACESSIBILIDADE
+   RESPEITA QUEM PREFERE MENOS MOVIMENTO
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* ============================================
+   ANIMAÇÕES AO ROLAR A PÁGINA
+============================================ */
+
+.reveal,
+.reveal-left,
+.reveal-right,
+.reveal-zoom {
+    opacity: 0;
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
+}
+
+.reveal {
+    transform: translateY(40px);
+}
+
+.reveal-left {
+    transform: translateX(-40px);
+}
+
+.reveal-right {
+    transform: translateX(40px);
+}
+
+.reveal-zoom {
+    transform: scale(0.9);
+}
+
+.reveal.active,
+.reveal-left.active,
+.reveal-right.active,
+.reveal-zoom.active {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal-left,
+    .reveal-right,
+    .reveal-zoom {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

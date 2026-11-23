@@ -1,0 +1,1379 @@
+
+/* =====================================================
+   CLÍNICA SORRISO PERFEITO
+   RESPONSIVIDADE COMPLETA
+   Desktop | Notebook | Tablet | Celular
+===================================================== */
+
+
+/* =====================================================
+   01. AJUSTES GERAIS
+===================================================== */
+
+@media (max-width: 1399px) {
+
+    .container {
+        max-width: 100%;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(38px, 4vw, 50px);
+    }
+
+}
+
+
+/* =====================================================
+   02. NOTEBOOKS E TELAS MÉDIAS
+===================================================== */
+
+@media (max-width: 1199px) {
+
+    /* CABEÇALHO */
+
+    .navbar-nav {
+        gap: 2px;
+    }
+
+    .navbar-nav .nav-link {
+        font-size: 13px;
+        padding: 10px 7px !important;
+    }
+
+    .logo-icon {
+        width: 55px;
+        height: 55px;
+    }
+
+    .logo-text strong {
+        font-size: 17px;
+    }
+
+    .btn-agendar {
+        padding: 12px 16px;
+        font-size: 12px;
+    }
+
+
+    /* HERO */
+
+    .hero-content {
+        padding-right: 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 45px;
+    }
+
+    .hero-image-wrapper img {
+        max-width: 100%;
+    }
+
+
+    /* CARDS */
+
+    .tratamento-card {
+        padding: 25px;
+    }
+
+}
+
+
+/* =====================================================
+   03. TABLETS E NOTEBOOKS PEQUENOS
+===================================================== */
+
+@media (max-width: 991px) {
+
+    /* CABEÇALHO */
+
+    .header .navbar {
+        min-height: 75px;
+    }
+
+    .navbar-toggler {
+        padding: 8px 10px;
+        border: 1px solid var(--primary-color);
+        box-shadow: none !important;
+    }
+
+    .navbar-collapse {
+        padding: 20px;
+        margin-top: 12px;
+        background-color: var(--white-color);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .navbar-nav {
+        align-items: stretch !important;
+        gap: 5px;
+    }
+
+    .navbar-nav .nav-link {
+        display: block;
+        width: 100%;
+        padding: 12px 10px !important;
+        font-size: 14px;
+    }
+
+    .navbar-nav .nav-link::after {
+        display: none;
+    }
+
+    .navbar-nav .nav-item:last-child {
+        margin: 12px 0 0 !important;
+    }
+
+    .btn-agendar {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+
+    /* HERO */
+
+    .hero {
+        padding: 65px 0 75px;
+    }
+
+    .hero-content {
+        padding-right: 15px;
+        margin-bottom: 40px;
+    }
+
+    .hero-content h1 {
+        font-size: 43px;
+    }
+
+    .hero-image {
+        padding: 0 15px;
+    }
+
+    .hero-image-wrapper img {
+        width: 100%;
+        height: 390px;
+        object-fit: cover;
+    }
+
+    .hero-floating-card {
+        left: 15px;
+    }
+
+
+    /* SEÇÕES */
+
+    .section-heading h2 {
+        font-size: 31px;
+    }
+
+    .section-padding {
+        padding: 75px 0;
+    }
+
+
+    /* SOBRE */
+
+    .sobre-image img {
+        width: 100%;
+        height: 350px;
+        object-fit: cover;
+    }
+
+    .sobre-content h2 {
+        font-size: 30px;
+    }
+
+
+    /* EQUIPE */
+
+    .equipe-card img {
+        width: 100%;
+        object-fit: cover;
+    }
+
+
+    /* FOOTER */
+
+    .footer {
+        padding-top: 60px;
+    }
+
+}
+
+
+/* =====================================================
+   04. CELULARES GRANDES E TABLETS PEQUENOS
+===================================================== */
+
+@media (max-width: 767px) {
+
+    /* GERAL */
+
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    img,
+    iframe,
+    video {
+        max-width: 100%;
+    }
+
+    img {
+        height: auto;
+    }
+
+    .section-padding {
+        padding: 65px 0;
+    }
+
+    .section-heading {
+        margin-bottom: 35px;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+        line-height: 1.3;
+    }
+
+    .section-heading p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+
+    /* TOPBAR */
+
+    .topbar-content {
+        justify-content: center;
+    }
+
+    .topbar-info {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 15px;
+        text-align: center;
+    }
+
+    .topbar-info span {
+        font-size: 11px;
+    }
+
+    .topbar-social {
+        display: none;
+    }
+
+
+    /* CABEÇALHO */
+
+    .header .navbar {
+        min-height: 72px;
+    }
+
+    .logo {
+        gap: 8px;
+        max-width: calc(100% - 65px);
+    }
+
+    .logo-icon {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+    }
+
+    .logo-text {
+        min-width: 0;
+    }
+
+    .logo-text strong {
+        font-size: 16px;
+    }
+
+    .logo-text small {
+        font-size: 10px;
+    }
+
+    .navbar-toggler {
+        flex-shrink: 0;
+    }
+
+
+    /* HERO */
+
+    .hero {
+        padding: 50px 0 65px;
+    }
+
+    .hero-content {
+        padding: 0;
+        margin-bottom: 40px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(32px, 7vw, 40px);
+        line-height: 1.15;
+        overflow-wrap: break-word;
+    }
+
+    .hero-content p {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .hero-subtitle {
+        font-size: 11px;
+    }
+
+    .hero-buttons {
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-buttons .btn,
+    .hero-buttons .btn-hero {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .btn-hero {
+        padding: 14px 20px;
+        font-size: 13px;
+    }
+
+    .hero-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: space-between;
+        margin-top: 30px;
+    }
+
+    .hero-info > div {
+        min-width: 0;
+    }
+
+    .hero-info strong {
+        font-size: 22px;
+    }
+
+    .hero-info span {
+        font-size: 11px;
+    }
+
+    .hero-image {
+        padding: 0;
+    }
+
+    .hero-image-wrapper {
+        width: 100%;
+    }
+
+    .hero-image-wrapper img {
+        width: 100%;
+        height: 340px;
+        object-fit: cover;
+        border-radius: 20px 60px 20px 20px;
+    }
+
+    .hero-floating-card {
+        bottom: 12px;
+        left: 10px;
+        right: 10px;
+        max-width: 260px;
+        padding: 12px;
+    }
+
+    .hero-floating-card strong {
+        font-size: 11px;
+    }
+
+    .hero-floating-card small {
+        font-size: 9px;
+    }
+
+
+    /* DIFERENCIAIS */
+
+    .diferencial-card {
+        height: 100%;
+        padding: 25px 20px;
+    }
+
+
+    /* TRATAMENTOS */
+
+    .tratamento-card {
+        height: 100%;
+        padding: 24px 20px;
+    }
+
+    .tratamento-card h3 {
+        font-size: 17px;
+    }
+
+    .tratamento-card p {
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+
+    /* SOBRE */
+
+    .sobre-image {
+        padding: 8px;
+    }
+
+    .sobre-image img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+    }
+
+    .sobre-content h2 {
+        font-size: 28px;
+        line-height: 1.3;
+    }
+
+    .sobre-content p {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+
+    /* EQUIPE */
+
+    .equipe-card {
+        height: 100%;
+    }
+
+    .equipe-card img {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+    }
+
+
+    /* DEPOIMENTOS */
+
+    .depoimento-card {
+        height: 100%;
+        padding: 24px 20px;
+    }
+
+    .depoimento-card p {
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+
+    /* CTA */
+
+    .cta-agendamento {
+        padding: 60px 20px;
+    }
+
+    .cta-content h2 {
+        font-size: 29px;
+        line-height: 1.3;
+    }
+
+    .cta-content p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .btn-cta {
+        max-width: 100%;
+    }
+
+
+    /* FAQ */
+
+    .faq-accordion .accordion-button {
+        padding: 16px;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .faq-accordion .accordion-body {
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+
+    /* FORMULÁRIOS */
+
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 46px;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+    }
+
+    form button[type="submit"],
+    form input[type="submit"] {
+        width: 100%;
+        min-height: 46px;
+    }
+
+
+    /* MAPA */
+
+    .mapa-container {
+        width: 100%;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+    .mapa-container iframe {
+        display: block;
+        width: 100%;
+        height: 280px;
+        border: 0;
+    }
+
+
+    /* FOOTER */
+
+    .footer {
+        padding-top: 50px;
+    }
+
+    .footer-bottom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .footer-description {
+        max-width: 100%;
+    }
+
+}
+
+
+/* =====================================================
+   05. CELULARES PEQUENOS
+===================================================== */
+
+@media (max-width: 576px) {
+
+    /* GERAL */
+
+    .container {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .section-padding {
+        padding: 55px 0;
+    }
+
+    .section-heading {
+        margin-bottom: 30px;
+    }
+
+    .section-heading h2 {
+        font-size: 25px;
+    }
+
+    .section-heading p {
+        font-size: 13px;
+    }
+
+
+    /* TOPBAR */
+
+    .topbar {
+        padding: 8px 0;
+    }
+
+    .topbar-info {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .topbar-info span {
+        font-size: 10px;
+    }
+
+
+    /* CABEÇALHO */
+
+    .header .navbar {
+        min-height: 68px;
+    }
+
+    .logo {
+        gap: 7px;
+    }
+
+    .logo-icon {
+        width: 43px;
+        height: 43px;
+    }
+
+    .logo-text strong {
+        font-size: 14px;
+    }
+
+    .logo-text small {
+        font-size: 9px;
+    }
+
+    .navbar-collapse {
+        padding: 15px;
+    }
+
+
+    /* HERO */
+
+    .hero {
+        padding: 40px 0 50px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(29px, 8vw, 35px);
+    }
+
+    .hero-subtitle {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .hero-content p {
+        font-size: 13px;
+    }
+
+    .hero-info {
+        gap: 18px;
+    }
+
+    .hero-info strong {
+        font-size: 20px;
+    }
+
+    .hero-info span {
+        font-size: 10px;
+    }
+
+    .hero-image-wrapper img {
+        height: 275px;
+        border-radius: 18px 50px 18px 18px;
+    }
+
+    .hero-floating-card {
+        max-width: 220px;
+        padding: 10px;
+    }
+
+
+    /* DIFERENCIAIS */
+
+    .diferencial-card {
+        padding: 22px 16px;
+    }
+
+
+    /* TRATAMENTOS */
+
+    .tratamento-card {
+        padding: 22px 18px;
+    }
+
+    .tratamento-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+    }
+
+    .tratamento-card h3 {
+        font-size: 16px;
+    }
+
+
+    /* SOBRE */
+
+    .sobre-image img {
+        height: 250px;
+    }
+
+    .sobre-content h2 {
+        font-size: 25px;
+    }
+
+    .sobre-content p {
+        font-size: 13px;
+    }
+
+
+    /* EQUIPE */
+
+    .equipe-card img {
+        height: 250px;
+    }
+
+
+    /* DEPOIMENTOS */
+
+    .depoimento-card {
+        padding: 22px 18px;
+    }
+
+
+    /* CTA */
+
+    .cta-agendamento {
+        padding: 50px 15px;
+    }
+
+    .cta-content h2 {
+        font-size: 25px;
+    }
+
+    .cta-content p {
+        font-size: 13px;
+    }
+
+    .btn-cta {
+        width: 100%;
+        padding: 14px 18px;
+        font-size: 12px;
+    }
+
+
+    /* FAQ */
+
+    .faq-accordion .accordion-button {
+        padding: 14px;
+        font-size: 12px;
+    }
+
+    .faq-accordion .accordion-body {
+        padding: 14px;
+        font-size: 12px;
+    }
+
+
+    /* MAPA */
+
+    .mapa-container iframe {
+        height: 240px;
+    }
+
+
+    /* FOOTER */
+
+    .footer h3 {
+        font-size: 14px;
+    }
+
+    .footer ul li {
+        font-size: 12px;
+    }
+
+    .footer-bottom p {
+        font-size: 11px;
+    }
+
+
+    /* WHATSAPP */
+
+    .whatsapp-float {
+        width: 50px;
+        height: 50px;
+        right: 14px;
+        bottom: 14px;
+        font-size: 24px;
+    }
+
+}
+
+
+/* =====================================================
+   06. CELULARES MUITO PEQUENOS
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    /* CABEÇALHO */
+
+    .logo {
+        gap: 6px;
+    }
+
+    .logo-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .logo-text strong {
+        font-size: 13px;
+    }
+
+    .logo-text small {
+        font-size: 8px;
+    }
+
+    .navbar-toggler {
+        padding: 6px 8px;
+    }
+
+
+    /* HERO */
+
+    .hero-content h1 {
+        font-size: 29px;
+    }
+
+    .hero-info {
+        gap: 12px;
+    }
+
+    .hero-info strong {
+        font-size: 18px;
+    }
+
+    .hero-info span {
+        font-size: 9px;
+    }
+
+    .hero-image-wrapper img {
+        height: 230px;
+    }
+
+    .hero-floating-card {
+        max-width: 195px;
+        padding: 9px;
+    }
+
+
+    /* SEÇÕES */
+
+    .section-heading h2 {
+        font-size: 23px;
+    }
+
+    .sobre-content h2 {
+        font-size: 23px;
+    }
+
+    .cta-content h2 {
+        font-size: 23px;
+    }
+
+
+    /* CARDS */
+
+    .tratamento-card {
+        padding: 20px 15px;
+    }
+
+    .diferencial-card {
+        padding: 20px 15px;
+    }
+
+
+    /* MAPA */
+
+    .mapa-container iframe {
+        height: 210px;
+    }
+
+}
+
+
+/* =====================================================
+   07. TELAS EXTREMAMENTE PEQUENAS
+===================================================== */
+
+@media (max-width: 320px) {
+
+    .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .logo-text strong {
+        font-size: 12px;
+    }
+
+    .logo-text small {
+        font-size: 7px;
+    }
+
+    .hero-content h1 {
+        font-size: 26px;
+    }
+
+    .hero-info {
+        gap: 8px;
+    }
+
+    .hero-info strong {
+        font-size: 16px;
+    }
+
+    .hero-image-wrapper img {
+        height: 205px;
+    }
+
+    .hero-floating-card {
+        max-width: 175px;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+    }
+
+}
+
+
+/* =====================================================
+   08. ACESSIBILIDADE E MOVIMENTO
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* =====================================================
+   MENU FLUTUANTE MOBILE
+   GLASSMORPHISM
+===================================================== */
+
+/* Escondido em computadores */
+
+.mobile-floating-nav {
+    display: none;
+}
+
+
+@media (max-width: 767px) {
+
+    .mobile-floating-nav {
+
+        position: fixed;
+
+        left: 50%;
+        bottom: calc(15px + env(safe-area-inset-bottom));
+
+        transform: translateX(-50%);
+
+        width: calc(100% - 30px);
+        max-width: 420px;
+
+        min-height: 68px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+
+        padding: 9px 8px;
+
+        background: rgba(255, 255, 255, 0.82);
+
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+
+        border: 1px solid rgba(255, 255, 255, 0.65);
+
+        border-radius: 22px;
+
+        box-shadow:
+            0 8px 30px rgba(20, 40, 70, 0.13),
+            0 2px 8px rgba(20, 40, 70, 0.06);
+
+        z-index: 1050;
+
+    }
+
+
+    /* ITENS */
+
+    .mobile-nav-item {
+
+        flex: 1;
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 4px;
+
+        min-width: 0;
+        min-height: 48px;
+
+        color: #64748b;
+
+        text-decoration: none;
+
+        border-radius: 14px;
+
+        transition:
+            color 0.25s ease,
+            background 0.25s ease,
+            transform 0.25s ease;
+
+    }
+
+
+    /* ÍCONES */
+
+    .mobile-nav-item i {
+
+        font-size: 21px;
+        line-height: 1;
+
+    }
+
+
+    /* TEXTOS */
+
+    .mobile-nav-item span {
+
+        font-size: 10px;
+        font-weight: 600;
+
+        white-space: nowrap;
+
+    }
+
+
+    /* HOVER E TOQUE */
+
+    .mobile-nav-item:active {
+
+        transform: scale(0.93);
+
+    }
+
+
+    .mobile-nav-item:hover,
+    .mobile-nav-item:focus-visible {
+
+        color: var(--primary-color);
+
+        background: rgba(6, 190, 182, 0.09);
+
+    }
+
+
+    /* ITEM DE AGENDAMENTO */
+
+    .mobile-nav-highlight {
+
+        color: #ffffff;
+
+        background: var(--primary-color);
+
+        border-radius: 15px;
+
+        box-shadow: 0 4px 12px rgba(6, 190, 182, 0.25);
+
+    }
+
+
+    .mobile-nav-highlight:hover,
+    .mobile-nav-highlight:focus-visible {
+
+        color: #ffffff;
+
+        background: var(--primary-color);
+
+    }
+
+
+    /* ESPAÇO PARA A BARRA NÃO COBRIR O CONTEÚDO */
+
+    body {
+
+        padding-bottom: calc(100px + env(safe-area-inset-bottom));
+
+    }
+
+}
+
+
+/* CELULARES PEQUENOS */
+
+@media (max-width: 360px) {
+
+    .mobile-floating-nav {
+
+        width: calc(100% - 20px);
+        bottom: calc(10px + env(safe-area-inset-bottom));
+
+        min-height: 62px;
+
+        padding: 7px 5px;
+
+        border-radius: 18px;
+
+    }
+
+
+    .mobile-nav-item i {
+
+        font-size: 19px;
+
+    }
+
+
+    .mobile-nav-item span {
+
+        font-size: 9px;
+
+    }
+
+}
+
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mobile-nav-item {
+
+        transition: none;
+
+    }
+
+}
+
+/* =====================================================
+   MENU FLUTUANTE MOBILE - 7 LINKS
+===================================================== */
+
+.mobile-floating-nav {
+    display: none;
+}
+
+@media (max-width: 767px) {
+
+    .mobile-floating-nav {
+
+        position: fixed;
+
+        left: 50%;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+
+        transform: translateX(-50%);
+
+        width: calc(100% - 24px);
+        max-width: 520px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 5px;
+
+        padding: 9px 8px;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        background: rgba(255, 255, 255, 0.82);
+
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 20px;
+
+        box-shadow: 0 8px 30px rgba(20, 40, 70, 0.15);
+
+        z-index: 1050;
+
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+
+    }
+
+    .mobile-floating-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+
+    /* LINKS */
+
+    .mobile-nav-item {
+
+        flex: 0 0 auto;
+
+        min-width: 65px;
+        min-height: 48px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 4px;
+
+        padding: 5px 7px;
+
+        color: #64748b;
+
+        text-decoration: none;
+
+        border-radius: 12px;
+
+        transition: 0.25s ease;
+
+    }
+
+
+    /* ÍCONES */
+
+    .mobile-nav-item i {
+        font-size: 19px;
+        line-height: 1;
+    }
+
+
+    /* TEXTOS */
+
+    .mobile-nav-item span {
+        font-size: 9px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+
+    /* ITEM ATIVO */
+
+    .mobile-nav-item.active {
+        color: var(--primary-color);
+        background: rgba(6, 190, 182, 0.12);
+    }
+
+
+    /* TOQUE */
+
+    .mobile-nav-item:active {
+        transform: scale(0.94);
+    }
+
+
+    /* ESPAÇO INFERIOR */
+
+    body {
+        padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    }
+
+}
+
+
+/* CELULARES ESTREITOS */
+
+@media (max-width: 360px) {
+
+    .mobile-floating-nav {
+        width: calc(100% - 16px);
+        gap: 3px;
+        padding: 8px 5px;
+    }
+
+    .mobile-nav-item {
+        min-width: 61px;
+        padding: 5px;
+    }
+
+    .mobile-nav-item i {
+        font-size: 18px;
+    }
+
+    .mobile-nav-item span {
+        font-size: 8px;
+    }
+
+}
+
+/* ============================================
+   ESPECIALIDADES - RESPONSIVIDADE
+============================================ */
+
+@media (max-width: 767px) {
+
+    .specialty-image {
+        height: 220px;
+    }
+
+    .specialty-content {
+        padding: 22px;
+    }
+
+    .specialty-content h3 {
+        font-size: 21px;
+    }
+
+    .specialty-content > p {
+        font-size: 14px;
+    }
+
+    .specialty-info p {
+        font-size: 13px;
+    }
+
+    .specialty-link {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .specialty-image {
+        height: 190px;
+    }
+
+    .specialty-content {
+        padding: 18px;
+    }
+
+    .specialty-content h3 {
+        font-size: 19px;
+    }
+
+}
