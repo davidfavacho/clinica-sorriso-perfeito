@@ -1,0 +1,94 @@
+
+<!-- ============================================
+     CLÍNICA SORRISO PERFEITO
+     MODAL - JANELAS MODAIS ADMINISTRATIVAS
+============================================ -->
+
+<!-- OVERLAY DO MODAL -->
+<div
+    class="admin-modal-overlay"
+    id="adminModalOverlay"
+    aria-hidden="true"
+>
+
+    <!-- CONTAINER DO MODAL -->
+    <div
+        class="admin-modal"
+        id="adminModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        aria-describedby="modalDescription"
+    >
+
+        <!-- CABEÇALHO -->
+        <div class="admin-modal-header">
+
+            <div class="modal-title-area">
+
+                <div class="modal-icon" id="modalIcon">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+
+                <div class="modal-heading">
+
+                    <h2 id="modalTitle">
+                        Confirmação
+                    </h2>
+
+                    <p id="modalDescription">
+                        Deseja continuar com esta operação?
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- BOTÃO FECHAR -->
+            <button
+                type="button"
+                class="modal-close-button"
+                id="modalClose"
+                aria-label="Fechar janela"
+            >
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+
+        <!-- CONTEÚDO -->
+        <div class="admin-modal-body" id="modalBody">
+
+            <p>
+                O conteúdo desta janela será definido
+                conforme a operação realizada no sistema.
+            </p>
+
+        </div>
+
+
+        <!-- RODAPÉ -->
+        <div class="admin-modal-footer" id="modalFooter">
+
+            <button
+                type="button"
+                class="modal-button modal-button-secondary"
+                id="modalCancel"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="button"
+                class="modal-button modal-button-primary"
+                id="modalConfirm"
+            >
+                Confirmar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>

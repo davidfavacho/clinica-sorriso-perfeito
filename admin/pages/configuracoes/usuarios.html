@@ -1,0 +1,1454 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerenciamento de usuários da Clínica Sorriso Perfeito.">
+
+    <title>Usuários | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS DO ADMINISTRADOR -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        /* =========================================
+           CABEÇALHO
+        ========================================= */
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: #172b4d;
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: .88rem;
+            margin: 0;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-primary-custom {
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: white;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: .84rem;
+            font-weight: 600;
+        }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .btn-light-custom {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: .84rem;
+            font-weight: 600;
+        }
+
+        .btn-light-custom:hover {
+            background: #f8fafc;
+        }
+
+        /* =========================================
+           INDICADORES
+        ========================================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: 13px;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .icon-green {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .icon-red {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .icon-purple {
+            background: #f3e8ff;
+            color: #9333ea;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: .78rem;
+            margin-bottom: 7px;
+        }
+
+        .stat-value {
+            color: #1e293b;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .stat-description {
+            color: #94a3b8;
+            font-size: .72rem;
+            margin-top: 5px;
+        }
+
+        /* =========================================
+           CARD PRINCIPAL
+        ========================================= */
+
+        .content-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            overflow: hidden;
+        }
+
+        .content-card-header {
+            padding: 19px 20px;
+            border-bottom: 1px solid #edf1f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .content-card-header h2 {
+            color: #1e293b;
+            font-size: .98rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .content-card-body {
+            padding: 20px;
+        }
+
+        /* =========================================
+           FILTROS
+        ========================================= */
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 42px;
+            border: 1px solid #dfe6ef;
+            border-radius: 8px;
+            font-size: .83rem;
+        }
+
+        .form-label {
+            color: #475569;
+            font-size: .79rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        /* =========================================
+           TABELA
+        ========================================= */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: .71rem;
+            text-transform: uppercase;
+            padding: 14px 15px;
+            white-space: nowrap;
+            text-align: left;
+        }
+
+        .users-table td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #edf1f7;
+            color: #475569;
+            font-size: .81rem;
+            vertical-align: middle;
+        }
+
+        .users-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 190px;
+        }
+
+        .user-avatar {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            font-weight: 800;
+            font-size: .77rem;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            color: #1e293b;
+            font-weight: 700;
+            font-size: .82rem;
+        }
+
+        .user-email {
+            color: #94a3b8;
+            font-size: .73rem;
+            margin-top: 3px;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .69rem;
+            font-weight: 700;
+            background: #eff6ff;
+            color: #1d4ed8;
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .69rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 31px;
+            height: 31px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: .2s;
+        }
+
+        .action-btn:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+
+        .action-btn.delete:hover {
+            background: #fee2e2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .empty-state strong {
+            color: #475569;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* =========================================
+           MODAL
+        ========================================= */
+
+        .modal-content {
+            border: none;
+            border-radius: 13px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 19px 22px;
+            border-bottom: 1px solid #edf1f7;
+        }
+
+        .modal-title {
+            font-weight: 800;
+            color: #1e293b;
+            font-size: 1rem;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-footer {
+            padding: 15px 22px;
+            border-top: 1px solid #edf1f7;
+        }
+
+        .form-section-title {
+            font-size: .82rem;
+            color: #2563eb;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .password-help {
+            color: #94a3b8;
+            font-size: .72rem;
+            margin-top: 6px;
+        }
+
+        .form-check-input:checked {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .notice-box {
+            display: flex;
+            gap: 10px;
+            padding: 13px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            color: #1e40af;
+            font-size: .77rem;
+            line-height: 1.5;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-actions {
+                width: 100%;
+            }
+
+            .page-actions button {
+                flex: 1;
+            }
+
+            .content-card-body {
+                padding: 14px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .stats-grid {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 12px;
+            }
+
+            .stat-value {
+                font-size: 1.1rem;
+            }
+
+            .stat-label {
+                font-size: .72rem;
+            }
+        }
+    </style>
+
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+
+        <!-- HEADER -->
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+
+            <!-- =====================================
+                 CABEÇALHO DA PÁGINA
+            ====================================== -->
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Usuários</h1>
+                    <p>Gerencie os usuários e seus acessos ao sistema.</p>
+                </div>
+
+                <div class="page-actions">
+
+                    <button class="btn-primary-custom"
+                            type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#userModal"
+                            id="newUserBtn">
+
+                        <i class="bi bi-person-plus me-1"></i>
+                        Novo usuário
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- =====================================
+                 INDICADORES
+            ====================================== -->
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div class="stat-label">Total de usuários</div>
+
+                    <div class="stat-value" id="totalUsers">0</div>
+
+                    <div class="stat-description">Usuários cadastrados</div>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+
+                    <div class="stat-label">Usuários ativos</div>
+
+                    <div class="stat-value" id="activeUsers">0</div>
+
+                    <div class="stat-description">Com situação ativa</div>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon icon-red">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+
+                    <div class="stat-label">Usuários inativos</div>
+
+                    <div class="stat-value" id="inactiveUsers">0</div>
+
+                    <div class="stat-description">Com situação inativa</div>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+
+                    <div class="stat-label">Administradores</div>
+
+                    <div class="stat-value" id="adminUsers">0</div>
+
+                    <div class="stat-description">Perfil administrador</div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 LISTAGEM DE USUÁRIOS
+            ====================================== -->
+
+            <section class="content-card">
+
+                <div class="content-card-header">
+
+                    <h2>
+                        <i class="bi bi-person-lines-fill text-primary me-2"></i>
+                        Lista de usuários
+                    </h2>
+
+                    <span class="text-muted small" id="resultCount">
+                        0 registros
+                    </span>
+
+                </div>
+
+                <div class="content-card-body">
+
+                    <!-- FILTROS -->
+
+                    <div class="filters-grid">
+
+                        <div>
+                            <label class="form-label" for="searchUser">
+                                Pesquisar usuário
+                            </label>
+
+                            <input
+                                type="search"
+                                class="form-control"
+                                id="searchUser"
+                                placeholder="Nome ou e-mail..."
+                            >
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="filterRole">
+                                Perfil de acesso
+                            </label>
+
+                            <select class="form-select" id="filterRole">
+
+                                <option value="">Todos os perfis</option>
+                                <option value="ADMIN">Administrador</option>
+                                <option value="RECEP">Recepcionista</option>
+                                <option value="DENTISTA">Dentista</option>
+                                <option value="AUXILIAR">Auxiliar</option>
+
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="filterStatus">
+                                Situação
+                            </label>
+
+                            <select class="form-select" id="filterStatus">
+
+                                <option value="">Todas as situações</option>
+                                <option value="Ativo">Ativo</option>
+                                <option value="Inativo">Inativo</option>
+
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- TABELA -->
+
+                    <div class="table-wrapper">
+
+                        <table class="users-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Usuário</th>
+                                    <th>Perfil</th>
+                                    <th>Telefone</th>
+                                    <th>Situação</th>
+                                    <th>Cadastro</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="usersTableBody"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="empty-state d-none" id="emptyState">
+
+                        <i class="bi bi-people"></i>
+
+                        <strong>Nenhum usuário encontrado</strong>
+
+                        <span>
+                            Cadastre um usuário ou altere os filtros da pesquisa.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- AVISO -->
+
+            <div class="notice-box">
+
+                <i class="bi bi-info-circle"></i>
+
+                <div>
+                    <strong>Gerenciamento de contas:</strong>
+                    os usuários são cadastrados e administrados no banco de dados
+                    da clínica. O acesso ao sistema depende do perfil e das permissões
+                    atribuídas à conta.
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <div data-component="footer"></div>
+
+    </div>
+
+</div>
+
+<!-- =========================================
+     MODAL DE CADASTRO / EDIÇÃO
+========================================= -->
+
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content">
+
+            <form id="userForm">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title" id="modalTitle">
+                            Cadastrar usuário
+                        </h5>
+
+                        <small class="text-muted">
+                            Preencha os dados do usuário.
+                        </small>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Fechar">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="userId">
+
+                    <!-- DADOS PESSOAIS -->
+
+                    <div class="form-section-title">
+                        <i class="bi bi-person"></i>
+                        Dados do usuário
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label" for="userName">
+                                Nome completo *
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="userName"
+                                placeholder="Nome completo"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label" for="userEmail">
+                                E-mail *
+                            </label>
+
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="userEmail"
+                                placeholder="usuario@email.com"
+                                maxlength="150"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label" for="userPhone">
+                                Telefone
+                            </label>
+
+                            <input
+                                type="tel"
+                                class="form-control"
+                                id="userPhone"
+                                placeholder="(00) 00000-0000"
+                                maxlength="20"
+                            >
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label" for="userRole">
+                                Perfil de acesso *
+                            </label>
+
+                            <select class="form-select" id="userRole" required>
+
+                                <option value="">Selecione um perfil</option>
+                                <option value="ADMIN">Administrador</option>
+                                <option value="RECEP">Recepcionista</option>
+                                <option value="DENTISTA">Dentista</option>
+                                <option value="AUXILIAR">Auxiliar</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- VÍNCULO COM CADASTRO PROFISSIONAL -->
+                    <div class="row g-3 mt-1 d-none" id="userLinkSection">
+                        <div class="col-12">
+                            <label class="form-label" for="userLink">
+                                Cadastro vinculado <span id="userLinkRequired">*</span>
+                            </label>
+
+                            <select class="form-select" id="userLink">
+                                <option value="">Selecione o cadastro</option>
+                            </select>
+
+                            <div class="password-help" id="userLinkHelp">
+                                Selecione o cadastro correspondente à conta de acesso.
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- ACESSO -->
+
+                    <div class="form-section-title">
+                        <i class="bi bi-shield-lock"></i>
+                        Dados de acesso
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label" for="userPassword">
+                                Senha
+                            </label>
+
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="userPassword"
+                                placeholder="Digite uma senha"
+                                minlength="8"
+                                maxlength="100"
+                                autocomplete="new-password"
+                            >
+
+                            <div class="password-help" id="passwordHelp">
+                                Mínimo de 8 caracteres.
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label" for="userStatus">
+                                Situação *
+                            </label>
+
+                            <select class="form-select" id="userStatus" required>
+
+                                <option value="Ativo">Ativo</option>
+                                <option value="Inativo">Inativo</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="notice-box">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                        <div>
+                            A senha será validada pelo servidor e armazenada
+                            utilizando o mecanismo seguro de hash do Django.
+                            Ao editar, deixe o campo vazio para manter a senha atual.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn-light-custom"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn-primary-custom">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Salvar usuário
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SCRIPTS -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    const API = window.AdminAuth.requisicaoAPI;
+
+    let users = [];
+
+    const form = document.getElementById("userForm");
+    const userModal = bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("userModal")
+    );
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function getInitials(name) {
+        return String(name || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part[0].toUpperCase())
+            .join("");
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+        const data = String(value).slice(0, 10);
+        const partes = data.split("-");
+        if (partes.length !== 3) return "—";
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function showMessage(message) {
+        alert(message);
+    }
+
+    function getErrorMessage(error) {
+        const dados = error?.dados;
+
+        if (dados && typeof dados === "object") {
+            const mensagens = Object.entries(dados).flatMap(([campo, valor]) => {
+                const lista = Array.isArray(valor) ? valor : [valor];
+                return lista.map(item =>
+                    `${campo}: ${typeof item === "string" ? item : JSON.stringify(item)}`
+                );
+            });
+
+            if (mensagens.length) return mensagens.join("\n");
+        }
+
+        return error?.message || "Ocorreu um erro ao comunicar com o servidor.";
+    }
+
+    function normalizarUsuario(usuario) {
+        return {
+            id: usuario.id,
+            name: usuario.nome_completo ||
+                `${usuario.first_name || ""} ${usuario.last_name || ""}`.trim() ||
+                usuario.email,
+            email: usuario.email,
+            phone: usuario.telefone || "",
+            role: usuario.tipo,
+            roleLabel: usuario.tipo_display || usuario.tipo,
+            isActive: Boolean(usuario.is_active),
+            status: usuario.is_active ? "Ativo" : "Inativo",
+            createdAt: usuario.date_joined || usuario.criado_em,
+            vinculo: usuario.vinculo || []
+        };
+    }
+
+    async function loadUsers() {
+        const tbody = document.getElementById("usersTableBody");
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center py-4">
+                    Carregando usuários...
+                </td>
+            </tr>
+        `;
+
+        try {
+            const resposta = await API("usuarios/");
+            if (!Array.isArray(resposta)) {
+                throw new Error("O servidor retornou uma lista de usuários inválida.");
+            }
+
+            users = resposta.map(normalizarUsuario);
+            renderAll();
+        } catch (error) {
+            console.error("Erro ao carregar usuários:", error);
+            users = [];
+            renderAll();
+            showMessage(`Não foi possível carregar os usuários.\n${getErrorMessage(error)}`);
+        }
+    }
+
+    function renderStats() {
+        const total = users.length;
+        const active = users.filter(user => user.isActive).length;
+        const inactive = total - active;
+        const admins = users.filter(user =>
+            user.role === "ADMIN" && user.isActive
+        ).length;
+
+        document.getElementById("totalUsers").textContent = total;
+        document.getElementById("activeUsers").textContent = active;
+        document.getElementById("inactiveUsers").textContent = inactive;
+        document.getElementById("adminUsers").textContent = admins;
+    }
+
+    function getFilteredUsers() {
+        const search = document.getElementById("searchUser")
+            .value.trim().toLowerCase();
+
+        const role = document.getElementById("filterRole").value;
+        const status = document.getElementById("filterStatus").value;
+
+        return users.filter(user => {
+            const matchesSearch =
+                user.name.toLowerCase().includes(search) ||
+                user.email.toLowerCase().includes(search);
+
+            const matchesRole = !role || user.role === role;
+            const matchesStatus = !status || user.status === status;
+
+            return matchesSearch && matchesRole && matchesStatus;
+        });
+    }
+
+    function renderUsers() {
+        const tbody = document.getElementById("usersTableBody");
+        const emptyState = document.getElementById("emptyState");
+        const filtered = getFilteredUsers();
+
+        document.getElementById("resultCount").textContent =
+            `${filtered.length} ${filtered.length === 1 ? "registro" : "registros"}`;
+
+        if (!filtered.length) {
+            tbody.innerHTML = "";
+            emptyState.classList.remove("d-none");
+            return;
+        }
+
+        emptyState.classList.add("d-none");
+
+        tbody.innerHTML = filtered.map(user => `
+            <tr>
+                <td>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            ${escapeHTML(getInitials(user.name))}
+                        </div>
+                        <div>
+                            <div class="user-name">${escapeHTML(user.name)}</div>
+                            <div class="user-email">${escapeHTML(user.email)}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="role-badge">${escapeHTML(user.roleLabel)}</span>
+                </td>
+                <td>${escapeHTML(user.phone || "—")}</td>
+                <td>
+                    <span class="status-badge ${user.isActive ? "status-active" : "status-inactive"}">
+                        ${user.isActive ? "Ativo" : "Inativo"}
+                    </span>
+                </td>
+                <td>${escapeHTML(formatDate(user.createdAt))}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button type="button" class="action-btn"
+                            title="Editar usuário"
+                            data-action="edit" data-id="${escapeHTML(user.id)}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button type="button" class="action-btn"
+                            title="${user.isActive ? "Desativar usuário" : "Ativar usuário"}"
+                            data-action="toggle" data-id="${escapeHTML(user.id)}">
+                            <i class="bi ${user.isActive ? "bi-person-dash" : "bi-person-check"}"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    function renderAll() {
+        renderStats();
+        renderUsers();
+    }
+
+    const userRole = document.getElementById("userRole");
+    const userLinkSection = document.getElementById("userLinkSection");
+    const userLink = document.getElementById("userLink");
+    const userLinkHelp = document.getElementById("userLinkHelp");
+
+    function tipoVinculo(tipo) {
+        if (tipo === "DENTISTA") return "DENTISTA";
+        if (tipo === "RECEP" || tipo === "AUXILIAR") return "COLABORADOR";
+        return null;
+    }
+
+    async function carregarVinculos(tipo, usuarioAtual = null, obrigatorio = true) {
+        const tipoCadastro = tipoVinculo(tipo);
+
+        userLink.innerHTML = '<option value="">Carregando cadastros...</option>';
+        userLinkSection.classList.toggle("d-none", !tipoCadastro);
+
+        if (!tipoCadastro) {
+            userLink.innerHTML = '<option value="">Não se aplica</option>';
+            userLink.required = false;
+            return;
+        }
+
+        userLink.required = obrigatorio;
+        userLinkHelp.textContent = tipo === "DENTISTA"
+            ? "Selecione um profissional cadastrado e ativo."
+            : tipo === "RECEP"
+                ? "Selecione um colaborador com cargo de Recepcionista."
+                : "Selecione um colaborador cadastrado e ativo.";
+
+        try {
+            const resposta = await API(
+                `usuarios/cadastros-disponiveis/?tipo=${encodeURIComponent(tipo)}`
+            );
+
+            if (!Array.isArray(resposta)) {
+                throw new Error("A API retornou uma lista de cadastros inválida.");
+            }
+
+            const vinculoAtual = usuarioAtual?.vinculo?.find(
+                item => item.tipo === tipoCadastro
+            );
+
+            const opcoes = [...resposta];
+
+            // A API exclui cadastros já vinculados. Recolocamos somente
+            // o vínculo desta conta para permitir sua edição e preservação.
+            if (vinculoAtual && !opcoes.some(
+                item => String(item.id) === String(vinculoAtual.id)
+            )) {
+                opcoes.unshift({
+                    id: vinculoAtual.id,
+                    nome_completo: vinculoAtual.nome
+                });
+            }
+
+            userLink.innerHTML =
+                '<option value="">Selecione o cadastro</option>' +
+                opcoes.map(item => `
+                    <option value="${escapeHTML(item.id)}">
+                        ${escapeHTML(item.nome_completo || item.nome || "Sem nome")}
+                    </option>
+                `).join("");
+
+            if (vinculoAtual) {
+                userLink.value = String(vinculoAtual.id);
+            }
+
+            if (!opcoes.length && !vinculoAtual) {
+                userLink.innerHTML =
+                    '<option value="">Nenhum cadastro disponível</option>';
+            }
+        } catch (error) {
+            console.error("Erro ao carregar cadastros vinculáveis:", error);
+            userLink.innerHTML =
+                '<option value="">Erro ao carregar cadastros</option>';
+            showMessage(
+                `Não foi possível carregar os cadastros disponíveis.\n${getErrorMessage(error)}`
+            );
+        }
+    }
+
+    function clearForm() {
+        form.reset();
+
+        document.getElementById("userId").value = "";
+        document.getElementById("modalTitle").textContent = "Cadastrar usuário";
+        document.getElementById("passwordHelp").textContent =
+            "Informe uma senha. Ela será validada e protegida pelo servidor.";
+        document.getElementById("userPassword").required = true;
+        document.getElementById("userStatus").value = "Ativo";
+
+        userLinkSection.classList.add("d-none");
+        userLink.innerHTML = '<option value="">Selecione o cadastro</option>';
+        userLink.required = false;
+    }
+
+    document.getElementById("newUserBtn").addEventListener("click", () => {
+        clearForm();
+    });
+
+    userRole.addEventListener("change", async () => {
+        const id = document.getElementById("userId").value;
+        const usuarioAtual = id
+            ? users.find(user => String(user.id) === String(id))
+            : null;
+
+        const mesmoTipo = Boolean(
+            usuarioAtual && usuarioAtual.role === userRole.value
+        );
+        const vinculoAtual = mesmoTipo && Boolean(usuarioAtual.vinculo?.length);
+        const exigeVinculo = Boolean(
+            userRole.value !== "ADMIN" &&
+            (!usuarioAtual || !mesmoTipo || vinculoAtual)
+        );
+
+        await carregarVinculos(
+            userRole.value,
+            mesmoTipo ? usuarioAtual : null,
+            exigeVinculo
+        );
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const id = document.getElementById("userId").value;
+        const name = document.getElementById("userName").value.trim();
+        const email = document.getElementById("userEmail").value.trim();
+        const phone = document.getElementById("userPhone").value.trim();
+        const role = document.getElementById("userRole").value;
+        const status = document.getElementById("userStatus").value;
+        const password = document.getElementById("userPassword").value;
+
+        if (!name || !email || !role || !status) {
+            showMessage("Preencha todos os campos obrigatórios.");
+            return;
+        }
+
+        if (!id && !password) {
+            showMessage("Informe uma senha para criar a conta.");
+            return;
+        }
+
+        const usuarioExistente = id
+            ? users.find(user => String(user.id) === String(id))
+            : null;
+
+        const tipoCadastro = tipoVinculo(role);
+        const tipoMudou = usuarioExistente && usuarioExistente.role !== role;
+        const vinculoAtual = usuarioExistente?.vinculo?.find(
+            item => item.tipo === tipoCadastro
+        );
+
+        const exigeVinculo = Boolean(
+            tipoCadastro &&
+            (!usuarioExistente || tipoMudou || vinculoAtual)
+        );
+
+        userLink.required = exigeVinculo;
+
+        if (exigeVinculo && !userLink.value) {
+            showMessage("Selecione o cadastro que será vinculado a esta conta.");
+            userLink.focus();
+            return;
+        }
+
+        const partesNome = name.split(/\s+/);
+        const firstName = partesNome.shift();
+        const lastName = partesNome.join(" ");
+
+        const payload = {
+            email,
+            first_name: firstName,
+            last_name: lastName,
+            telefone: phone,
+            is_active: status === "Ativo"
+        };
+
+        if (!usuarioExistente || usuarioExistente.role !== role) {
+            payload.tipo = role;
+        }
+
+        if (tipoCadastro && userLink.value) {
+            if (tipoCadastro === "DENTISTA") {
+                payload.profissional_id = Number(userLink.value);
+            } else {
+                payload.colaborador_id = Number(userLink.value);
+            }
+        } else if (tipoMudou && tipoCadastro) {
+            showMessage("A alteração de perfil exige um novo vínculo compatível.");
+            return;
+        } else if (vinculoAtual) {
+            showMessage("O vínculo atual não foi carregado. Reabra a edição antes de salvar.");
+            return;
+        }
+
+        if (password) {
+            payload.senha = password;
+        }
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+
+        try {
+            if (id) {
+                await API(`usuarios/${id}/`, {
+                    method: "PATCH",
+                    body: payload
+                });
+            } else {
+                await API("usuarios/", {
+                    method: "POST",
+                    body: payload
+                });
+            }
+
+            await loadUsers();
+            userModal.hide();
+            showMessage(id
+                ? "Usuário atualizado com sucesso."
+                : "Usuário cadastrado com sucesso.");
+        } catch (error) {
+            console.error("Erro ao salvar usuário:", error);
+            showMessage(`Não foi possível salvar o usuário.\n${getErrorMessage(error)}`);
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    async function editUser(id) {
+        const user = users.find(item => String(item.id) === String(id));
+        if (!user) return;
+
+        clearForm();
+
+        document.getElementById("modalTitle").textContent = "Editar usuário";
+        document.getElementById("userId").value = user.id;
+        document.getElementById("userName").value = user.name;
+        document.getElementById("userEmail").value = user.email;
+        document.getElementById("userPhone").value = user.phone;
+        document.getElementById("userRole").value = user.role;
+        document.getElementById("userStatus").value = user.status;
+        document.getElementById("userPassword").required = false;
+        document.getElementById("passwordHelp").textContent =
+            "Deixe vazio para manter a senha atual. Preencha somente se desejar alterá-la.";
+
+        const tipoCadastro = tipoVinculo(user.role);
+        const vinculoAtual = user.vinculo?.find(
+            item => item.tipo === tipoCadastro
+        );
+
+        if (tipoCadastro) {
+            await carregarVinculos(
+                user.role,
+                user,
+                Boolean(vinculoAtual)
+            );
+        }
+
+        userModal.show();
+    }
+
+    async function toggleUser(id) {
+        const user = users.find(item => String(item.id) === String(id));
+        if (!user) return;
+
+        const usuarioAtual = window.AdminAuth.obterUsuario();
+
+        if (
+            user.isActive &&
+            usuarioAtual &&
+            String(usuarioAtual.id) === String(user.id)
+        ) {
+            showMessage("Você não pode desativar sua própria conta.");
+            return;
+        }
+
+        const novoStatus = !user.isActive;
+        const acao = novoStatus ? "ativar" : "desativar";
+
+        if (!confirm(`Deseja ${acao} o usuário ${user.name}?`)) return;
+
+        try {
+            await API(`usuarios/${id}/`, {
+                method: "PATCH",
+                body: { is_active: novoStatus }
+            });
+
+            await loadUsers();
+            showMessage(`Usuário ${novoStatus ? "ativado" : "desativado"} com sucesso.`);
+        } catch (error) {
+            console.error("Erro ao alterar situação:", error);
+            showMessage(`Não foi possível alterar a situação.\n${getErrorMessage(error)}`);
+        }
+    }
+
+    document.getElementById("usersTableBody").addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const { action, id } = button.dataset;
+
+        if (action === "edit") editUser(id);
+        if (action === "toggle") toggleUser(id);
+    });
+
+    document.getElementById("searchUser")
+        .addEventListener("input", renderUsers);
+
+    document.getElementById("filterRole")
+        .addEventListener("change", renderUsers);
+
+    document.getElementById("filterStatus")
+        .addEventListener("change", renderUsers);
+
+    await loadUsers();
+});
+</script>
+
+</body>
+</html>

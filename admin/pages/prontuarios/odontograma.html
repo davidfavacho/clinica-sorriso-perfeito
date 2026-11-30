@@ -1,0 +1,2036 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Odontograma | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        /* =========================================
+           ODONTOGRAMA - ESTILIZAÇÃO
+        ========================================= */
+
+        .odontogram-page {
+            width: 100%;
+        }
+
+        .odontogram-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .odontogram-heading h2 {
+            font-size: 23px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .odontogram-heading p {
+            font-size: 13px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .odontogram-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .odonto-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .odonto-btn:hover {
+            background: #f8fafc;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        .odonto-btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .odonto-btn-primary:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        /* PACIENTE */
+
+        .odonto-patient-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .odonto-patient-avatar {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .odonto-patient-info {
+            flex: 1;
+        }
+
+        .odonto-patient-info h3 {
+            color: #1e293b;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .odonto-patient-info p {
+            color: #64748b;
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .odonto-patient-badge {
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+
+        /* RESUMO */
+
+        .odonto-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .odonto-summary-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 11px;
+            padding: 15px;
+        }
+
+        .odonto-summary-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .odonto-summary-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .odonto-summary-icon.green {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .odonto-summary-icon.orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .odonto-summary-icon.purple {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        .odonto-summary-card span {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .odonto-summary-card strong {
+            display: block;
+            font-size: 20px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        /* PAINEL PRINCIPAL */
+
+        .odonto-main-card {
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .odonto-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 20px;
+            border-bottom: 1px solid #edf0f5;
+            flex-wrap: wrap;
+        }
+
+        .odonto-card-header h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .odonto-card-header p {
+            font-size: 11px;
+            color: #94a3b8;
+            margin: 4px 0 0;
+        }
+
+        .odonto-card-body {
+            padding: 25px 20px;
+        }
+
+        .odonto-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .odonto-type-selector {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .odonto-type-selector button {
+            padding: 8px 12px;
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .odonto-type-selector button.active {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #2563eb;
+        }
+
+        .odonto-toolbar select {
+            width: auto;
+            min-width: 170px;
+            min-height: 36px;
+            border-radius: 7px;
+            font-size: 11px;
+            border-color: #e2e8f0;
+        }
+
+        /* ARCADA DENTÁRIA */
+
+        .dental-arch {
+            padding: 15px 0;
+            overflow-x: auto;
+        }
+
+        .dental-arch-title {
+            text-align: center;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 20px;
+        }
+
+        .teeth-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 5px;
+            min-width: 570px;
+            margin: 0 auto;
+        }
+
+        .teeth-row + .teeth-row {
+            margin-top: 18px;
+        }
+
+        .tooth-button {
+            width: 47px;
+            min-width: 38px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            color: #64748b;
+            transition: .2s;
+        }
+
+        .tooth-button:hover .tooth-visual {
+            border-color: #2563eb;
+            transform: translateY(-3px);
+        }
+
+        .tooth-number {
+            font-size: 10px;
+            font-weight: 700;
+            color: #64748b;
+        }
+
+        .tooth-visual {
+            width: 38px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 13px 13px 10px 10px;
+            background: #fff;
+            color: #94a3b8;
+            font-size: 21px;
+            transition: .2s;
+        }
+
+        .tooth-button.selected .tooth-visual {
+            border: 2px solid #2563eb;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .tooth-button[data-condition="healthy"] .tooth-visual {
+            background: #fff;
+            border-color: #cbd5e1;
+        }
+
+        .tooth-button[data-condition="caries"] .tooth-visual {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+
+        .tooth-button[data-condition="restoration"] .tooth-visual {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+
+        .tooth-button[data-condition="missing"] .tooth-visual {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #64748b;
+        }
+
+        .tooth-button[data-condition="extraction"] .tooth-visual {
+            background: #ffedd5;
+            border-color: #f97316;
+            color: #ea580c;
+        }
+
+        .tooth-button[data-condition="root-canal"] .tooth-visual {
+            background: #f3e8ff;
+            border-color: #9333ea;
+            color: #7e22ce;
+        }
+
+        .arch-divider {
+            width: 100%;
+            height: 1px;
+            background: #e2e8f0;
+            margin: 22px 0;
+            position: relative;
+        }
+
+        .arch-divider span {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 0 12px;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .arch-label {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* LEGENDA */
+
+        .odonto-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .legend-color {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+        }
+
+        /* DETALHES DO DENTE */
+
+        .odonto-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .odonto-detail-field label {
+            display: block;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .odonto-detail-field .form-control,
+        .odonto-detail-field .form-select {
+            min-height: 41px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+            box-shadow: none;
+        }
+
+        .odonto-detail-field textarea.form-control {
+            min-height: 85px;
+        }
+
+        .odonto-detail-field .form-control:focus,
+        .odonto-detail-field .form-select:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+        }
+
+        .odonto-selected-tooth {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px;
+            background: #eff6ff;
+            border-radius: 9px;
+            margin-bottom: 18px;
+        }
+
+        .odonto-selected-tooth i {
+            font-size: 23px;
+            color: #2563eb;
+        }
+
+        .odonto-selected-tooth strong {
+            display: block;
+            font-size: 13px;
+            color: #1e293b;
+        }
+
+        .odonto-selected-tooth span {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .odonto-detail-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        /* HISTÓRICO */
+
+        .odonto-history-table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+        }
+
+        .odonto-history-table th {
+            background: #f8fafc;
+            padding: 13px;
+            text-align: left;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .odonto-history-table td {
+            padding: 13px;
+            border-top: 1px solid #edf0f5;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .odonto-history-wrapper {
+            overflow-x: auto;
+        }
+
+        .odonto-history-empty {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 900px) {
+            .odonto-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 576px) {
+            .odontogram-heading h2 {
+                font-size: 20px;
+            }
+
+            .odontogram-actions {
+                width: 100%;
+            }
+
+            .odontogram-actions .odonto-btn {
+                flex: 1;
+            }
+
+            .odonto-patient-card {
+                flex-wrap: wrap;
+            }
+
+            .odonto-patient-badge {
+                margin-left: 63px;
+            }
+
+            .odonto-summary {
+                gap: 9px;
+            }
+
+            .odonto-summary-card {
+                padding: 11px;
+                gap: 8px;
+            }
+
+            .odonto-summary-card strong {
+                font-size: 17px;
+            }
+
+            .odonto-summary-card span {
+                font-size: 10px;
+            }
+
+            .odonto-card-body {
+                padding: 18px 12px;
+            }
+
+            .odonto-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .odonto-toolbar {
+                align-items: stretch;
+            }
+
+            .odonto-toolbar select {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .odonto-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* IMPRESSÃO */
+
+        @media print {
+
+            .admin-sidebar,
+            .admin-header,
+            .admin-footer,
+            [data-component="sidebar"],
+            [data-component="header"],
+            [data-component="footer"],
+            .odontogram-actions,
+            .odonto-detail-actions {
+                display: none !important;
+            }
+
+            .admin-main,
+            .admin-content {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .odonto-main-card {
+                break-inside: avoid;
+            }
+
+        }
+    
+        /* Desenhos anatômicos individuais dos dentes */
+        .tooth-button {
+            min-width: 42px;
+            gap: 5px;
+        }
+
+        .tooth-visual {
+            width: 42px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: #929ba5;
+            transition: .2s;
+        }
+
+        .tooth-visual svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .tooth-button:hover .tooth-visual {
+            border: 0;
+            background: transparent;
+            color: #2563eb;
+            transform: translateY(-3px);
+        }
+
+        .tooth-button.selected .tooth-visual {
+            border: 0;
+            background: transparent;
+            color: #2563eb;
+            filter: drop-shadow(0 0 2px #93c5fd);
+        }
+
+        .tooth-button[data-condition="healthy"] {
+            --tooth-fill: #fff;
+        }
+
+        .tooth-button[data-condition="caries"] {
+            --tooth-fill: #fee2e2;
+            color: #dc2626;
+        }
+
+        .tooth-button[data-condition="restoration"] {
+            --tooth-fill: #dbeafe;
+            color: #2563eb;
+        }
+
+        .tooth-button[data-condition="missing"] {
+            --tooth-fill: #e2e8f0;
+            color: #64748b;
+        }
+
+        .tooth-button[data-condition="extraction"] {
+            --tooth-fill: #ffedd5;
+            color: #ea580c;
+        }
+
+        .tooth-button[data-condition="root-canal"] {
+            --tooth-fill: #f3e8ff;
+            color: #7e22ce;
+        }
+
+
+        /* AJUSTE ANATOMIA E ARCADA */
+        .dental-arch {
+            width: 100%;
+            overflow-x: auto;
+            padding: 18px 4px;
+        }
+
+        .teeth-row {
+            display: grid;
+            grid-template-columns: repeat(16, minmax(34px, 1fr));
+            align-items: end;
+            justify-items: center;
+            gap: 5px;
+            width: 100%;
+            min-width: 650px;
+            margin: 0 auto;
+        }
+
+        .teeth-row + .teeth-row {
+            margin-top: 0;
+        }
+
+        .tooth-button {
+            width: 100%;
+            min-width: 0;
+            max-width: 52px;
+            padding: 3px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        .tooth-number {
+            display: block;
+            font-size: 10px;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .tooth-visual {
+            width: 100%;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tooth-visual svg {
+            width: 100%;
+            max-width: 43px;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .arch-divider {
+            margin: 30px 0;
+        }
+
+        .arch-label {
+            margin-top: 16px;
+        }
+
+        @media (max-width: 700px) {
+            .teeth-row {
+                min-width: 650px;
+            }
+        }
+
+</style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <div data-component="sidebar"></div>
+
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="odontogram-page">
+
+                    <!-- CABEÇALHO -->
+                    <div class="odontogram-header">
+
+                        <div class="odontogram-heading">
+                            <h2>Odontograma</h2>
+                            <p>Visualize e registre as condições odontológicas de cada dente.</p>
+                        </div>
+
+                        <div class="odontogram-actions">
+
+                            <a href="./prontuarios.html" class="odonto-btn">
+                                <i class="bi bi-arrow-left"></i>
+                                Voltar
+                            </a>
+
+                            <button type="button" class="odonto-btn" id="printOdontogram">
+                                <i class="bi bi-printer"></i>
+                                Imprimir
+                            </button>
+
+                            <button type="button" class="odonto-btn odonto-btn-primary"
+                                id="createOdontogram" hidden>
+                                <i class="bi bi-plus-circle"></i>
+                                Criar odontograma
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PACIENTE -->
+                    <section class="odonto-patient-card">
+
+                        <div class="odonto-patient-avatar" id="patientAvatar">
+                            P
+                        </div>
+
+                        <div class="odonto-patient-info">
+                            <h3 id="patientName">Paciente não selecionado</h3>
+                            <p>
+                                <span id="patientCPF">CPF não informado</span>
+                                <span class="mx-2">•</span>
+                                <span id="patientRecord">Prontuário não informado</span>
+                            </p>
+                        </div>
+
+                        <span class="odonto-patient-badge" id="odontogramStatus">
+                            Novo registro
+                        </span>
+
+                    </section>
+
+                    <!-- RESUMO -->
+                    <section class="odonto-summary">
+
+                        <div class="odonto-summary-card">
+                            <div class="odonto-summary-icon blue">
+                                <i class="bi bi-grid-3x3"></i>
+                            </div>
+
+                            <div>
+                                <span>Total de dentes</span>
+                                <strong id="totalTeeth">32</strong>
+                            </div>
+                        </div>
+
+                        <div class="odonto-summary-card">
+                            <div class="odonto-summary-icon green">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+
+                            <div>
+                                <span>Sem alterações registradas</span>
+                                <strong id="healthyTeeth">32</strong>
+                            </div>
+                        </div>
+
+                        <div class="odonto-summary-card">
+                            <div class="odonto-summary-icon orange">
+                                <i class="bi bi-exclamation-circle"></i>
+                            </div>
+
+                            <div>
+                                <span>Com alterações</span>
+                                <strong id="affectedTeeth">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="odonto-summary-card">
+                            <div class="odonto-summary-icon purple">
+                                <i class="bi bi-clipboard2-check"></i>
+                            </div>
+
+                            <div>
+                                <span>Registros realizados</span>
+                                <strong id="registeredTeeth">0</strong>
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <!-- ODONTOGRAMA -->
+                    <section class="odonto-main-card">
+
+                        <div class="odonto-card-header">
+
+                            <div>
+                                <h3>
+                                    <i class="bi bi-diagram-3 me-2 text-primary"></i>
+                                    Mapa odontológico
+                                </h3>
+
+                                <p>Selecione um dente para registrar sua condição clínica.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="odonto-card-body">
+
+                            <div class="odonto-toolbar">
+
+                                <div class="odonto-type-selector">
+
+                                    <button type="button" class="active" data-dentition="permanent">
+                                        Dentição permanente
+                                    </button>
+
+                                    <button type="button" data-dentition="deciduous">
+                                        Dentição decídua
+                                    </button>
+
+                                </div>
+
+                                <select class="form-select" id="toothConditionFilter">
+                                    <option value="">Todas as condições</option>
+                                    <option value="healthy">Sem alterações</option>
+                                    <option value="caries">Cárie</option>
+                                    <option value="restoration">Restauração</option>
+                                    <option value="missing">Ausente</option>
+                                    <option value="extraction">Extração indicada</option>
+                                    <option value="root-canal">Tratamento endodôntico</option>
+                                </select>
+
+                            </div>
+
+                            <!-- ARCADA SUPERIOR -->
+                            <div class="dental-arch">
+
+                                <div class="dental-arch-title">
+                                    Arcada superior
+                                </div>
+
+                                <div class="teeth-row" id="upperTeeth"></div>
+
+                                <div class="arch-divider">
+                                    <span>Linha média</span>
+                                </div>
+
+                                <!-- ARCADA INFERIOR -->
+                                <div class="teeth-row" id="lowerTeeth"></div>
+
+                                <div class="arch-label">
+                                    Arcada inferior
+                                </div>
+
+                            </div>
+
+                            <!-- LEGENDA -->
+                            <div class="odonto-legend">
+
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:#fff;border:1px solid #cbd5e1"></span>
+                                    Sem alterações
+                                </div>
+
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:#fee2e2"></span>
+                                    Cárie
+                                </div>
+
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:#dbeafe"></span>
+                                    Restauração
+                                </div>
+
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:#f1f5f9"></span>
+                                    Ausente
+                                </div>
+
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:#ffedd5"></span>
+                                    Extração indicada
+                                </div>
+
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:#f3e8ff"></span>
+                                    Tratamento endodôntico
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- DETALHES DO DENTE -->
+                    <section class="odonto-main-card">
+
+                        <div class="odonto-card-header">
+
+                            <div>
+                                <h3>
+                                    <i class="bi bi-pencil-square me-2 text-primary"></i>
+                                    Registro do dente
+                                </h3>
+
+                                <p>Informações específicas do elemento selecionado.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="odonto-card-body">
+
+                            <div class="odonto-selected-tooth">
+
+                                <i class="bi bi-tooth"></i>
+
+                                <div>
+                                    <strong id="selectedToothTitle">Nenhum dente selecionado</strong>
+                                    <span id="selectedToothDescription">
+                                        Clique em um dente no mapa odontológico.
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <form id="toothForm">
+    <div class="odonto-detail-grid">
+        <div class="odonto-detail-field">
+            <label for="recordType">Condição odontológica</label>
+            <select class="form-select" id="recordType" required>
+                <option value="">Selecione a condição</option>
+                <option value="CARIE">Cárie</option>
+                <option value="RESTAURACAO">Restauração</option>
+                <option value="FRATURA">Fratura</option>
+                <option value="AUSENTE">Dente ausente</option>
+                <option value="PROTESE">Prótese</option>
+                <option value="IMPLANTE">Implante</option>
+                <option value="CANAL">Tratamento de canal</option>
+                <option value="INFLAMACAO">Inflamação</option>
+                <option value="OUTRO">Outro</option>
+            </select>
+        </div>
+
+        <div class="odonto-detail-field">
+            <label for="recordFace">Face dentária</label>
+            <select class="form-select" id="recordFace">
+                <option value="">Sem face específica</option>
+            </select>
+        </div>
+
+        <div class="odonto-detail-field" style="grid-column:1/-1">
+            <label for="recordDescription">Descrição clínica</label>
+            <textarea class="form-control" id="recordDescription"
+                required maxlength="2000"
+                placeholder="Descreva o achado clínico observado..."></textarea>
+        </div>
+    </div>
+
+    <div class="odonto-detail-actions">
+        <button type="button" class="odonto-btn" id="clearTooth">
+            <i class="bi bi-eraser"></i>
+            Limpar seleção
+        </button>
+        <button type="submit" class="odonto-btn odonto-btn-primary" id="submitToothRecord">
+            <i class="bi bi-check-lg"></i>
+            Registrar condição
+        </button>
+    </div>
+</form>
+
+                        </div>
+
+                    </section>
+
+                    <!-- HISTÓRICO -->
+                    <section class="odonto-main-card">
+
+                        <div class="odonto-card-header">
+
+                            <div>
+                                <h3>
+                                    <i class="bi bi-clock-history me-2 text-primary"></i>
+                                    Registros odontológicos
+                                </h3>
+
+                                <p>Histórico de alterações e procedimentos registrados.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="odonto-history-wrapper">
+
+                            <table class="odonto-history-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Dente</th>
+                                        <th>Condição</th>
+                                        <th>Procedimento</th>
+                                        <th>Situação</th>
+                                        <th>Data</th>
+                                        <th>Profissional</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="odontoHistoryBody"></tbody>
+
+                            </table>
+
+                            <div class="odonto-history-empty" id="odontoHistoryEmpty">
+                                Nenhum registro odontológico encontrado.
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <p class="text-muted mt-3 mb-0" style="font-size:11px;">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Registros clínicos vinculados ao prontuário oficial.
+                        O histórico preserva os registros originais e identifica o profissional responsável.
+                    </p>
+
+                </div>
+
+            </main>
+
+            <!-- FOOTER -->
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL COMPARTILHADO -->
+    <div data-component="modal"></div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ADMIN JS -->
+    <script src="../../assets/js/admin.js"></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+            // =====================================
+            // CONFIGURAÇÕES
+            // =====================================
+
+            const params = new URLSearchParams(window.location.search);
+            const patientId = params.get("paciente_id") || params.get("id");
+            const prontuarioId = params.get("prontuario_id");
+
+            let currentPatient = null;
+            let currentProntuario = null;
+            let odontogramaId = null;
+            let selectedTooth = null;
+            let currentDentition = "permanent";
+            let currentRecords = [];
+            let dentalTeeth = [];
+            let dentalFaces = [];
+
+            // =====================================
+            // DENTES FDI
+            // =====================================
+
+            const permanentTeeth = [
+                18, 17, 16, 15, 14, 13, 12, 11,
+                21, 22, 23, 24, 25, 26, 27, 28,
+                48, 47, 46, 45, 44, 43, 42, 41,
+                31, 32, 33, 34, 35, 36, 37, 38
+            ];
+
+            const deciduousTeeth = [
+                55, 54, 53, 52, 51,
+                61, 62, 63, 64, 65,
+                85, 84, 83, 82, 81,
+                71, 72, 73, 74, 75
+            ];
+
+            // =====================================
+            // ELEMENTOS
+            // =====================================
+
+            const upperTeeth = document.getElementById("upperTeeth");
+            const lowerTeeth = document.getElementById("lowerTeeth");
+
+            const recordTypeInput = document.getElementById("recordType");
+            const recordFaceInput = document.getElementById("recordFace");
+            const recordDescriptionInput = document.getElementById("recordDescription");
+            const submitRecordButton = document.getElementById("submitToothRecord");
+
+            const historyBody = document.getElementById("odontoHistoryBody");
+            const historyEmpty = document.getElementById("odontoHistoryEmpty");
+
+            // =====================================
+            // TEXTO SEGURO
+            // =====================================
+
+            function escapeHTML(value) {
+
+                return String(value ?? "").replace(/[&<>"']/g, character => {
+
+                    const entities = {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#039;"
+                    };
+
+                    return entities[character];
+
+                });
+
+            }
+
+            // =====================================
+            // DADOS DO PACIENTE
+            // =====================================
+
+            async function loadPatient() {
+
+                const nameElement = document.getElementById("patientName");
+                const avatarElement = document.getElementById("patientAvatar");
+                const cpfElement = document.getElementById("patientCPF");
+                const recordElement = document.getElementById("patientRecord");
+
+                nameElement.textContent = "Carregando paciente...";
+                avatarElement.textContent = "...";
+                cpfElement.textContent = "";
+                recordElement.textContent = "Carregando prontuário...";
+
+                try {
+                    const [pacientesResposta, prontuariosResposta] = await Promise.all([
+                        window.AdminAuth.requisicaoAPI("pacientes/"),
+                        window.AdminAuth.requisicaoAPI("prontuarios/")
+                    ]);
+
+                    const pacientes = Array.isArray(pacientesResposta)
+                        ? pacientesResposta
+                        : (pacientesResposta?.results || []);
+
+                    const prontuarios = Array.isArray(prontuariosResposta)
+                        ? prontuariosResposta
+                        : (prontuariosResposta?.results || []);
+
+                    currentPatient = patientId
+                        ? pacientes.find(item => String(item.id) === String(patientId)) || null
+                        : null;
+
+                    currentProntuario = prontuarioId
+                        ? prontuarios.find(item => String(item.id) === String(prontuarioId)) || null
+                        : prontuarios.find(item =>
+                            currentPatient && String(item.paciente) === String(currentPatient.id)
+                        ) || null;
+
+                    if (!currentPatient && currentProntuario) {
+                        currentPatient = pacientes.find(
+                            item => String(item.id) === String(currentProntuario.paciente)
+                        ) || null;
+                    }
+
+                    const name = currentPatient?.nome_completo ||
+                        currentPatient?.nome ||
+                        currentProntuario?.paciente_nome ||
+                        "Paciente não localizado";
+
+                    nameElement.textContent = name;
+                    avatarElement.textContent = name === "Paciente não localizado"
+                        ? "?"
+                        : name.split(" ").filter(Boolean).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+
+                    cpfElement.textContent = currentPatient?.cpf || "CPF não disponibilizado";
+                    recordElement.textContent = currentProntuario
+                        ? `Prontuário #${currentProntuario.id}`
+                        : "Prontuário não localizado";
+
+                    if (!currentPatient && !currentProntuario) {
+                        document.getElementById("odontogramStatus").textContent =
+                            "Paciente ou prontuário não encontrado na API.";
+                    }
+
+                } catch (error) {
+                    console.error("Erro ao carregar paciente pela API:", error);
+                    nameElement.textContent = "Não foi possível carregar o paciente";
+                    avatarElement.textContent = "!";
+                    cpfElement.textContent = "";
+                    recordElement.textContent = "Falha ao consultar prontuário";
+                    document.getElementById("odontogramStatus").textContent =
+                        "Erro ao consultar os dados oficiais. Atualize a página ou verifique seu acesso.";
+                }
+            }
+
+            // =====================================
+            // DENTES
+            // =====================================
+
+            function getCurrentTeeth() {
+
+                return currentDentition === "permanent"
+                    ? permanentTeeth
+                    : deciduousTeeth;
+
+            }
+
+            function getToothName(number) {
+
+                const quadrant = Math.floor(number / 10);
+                const position = number % 10;
+
+                const quadrantNames = {
+                    1: "Superior direito",
+                    2: "Superior esquerdo",
+                    3: "Inferior esquerdo",
+                    4: "Inferior direito",
+                    5: "Superior direito decíduo",
+                    6: "Superior esquerdo decíduo",
+                    7: "Inferior esquerdo decíduo",
+                    8: "Inferior direito decíduo"
+                };
+
+                const positionNames = {
+                    1: "Incisivo central",
+                    2: "Incisivo lateral",
+                    3: "Canino",
+                    4: "Primeiro pré-molar",
+                    5: "Segundo pré-molar",
+                    6: "Primeiro molar",
+                    7: "Segundo molar",
+                    8: "Terceiro molar"
+                };
+
+                const deciduousNames = {
+                    1: "Incisivo central",
+                    2: "Incisivo lateral",
+                    3: "Canino",
+                    4: "Primeiro molar",
+                    5: "Segundo molar"
+                };
+
+                const isDeciduous = quadrant >= 5;
+
+                return `${quadrantNames[quadrant] || ""} - ${
+                    isDeciduous
+                        ? deciduousNames[position] || "Dente"
+                        : positionNames[position] || "Dente"
+                }`;
+
+            }
+
+            function getRecord(number) {
+
+                return currentRecords.find(
+                    item => String(item.tooth) === String(number)
+                );
+
+            }
+
+            function getToothType(number) {
+                const position = Number(number) % 10;
+                const quadrant = Math.floor(Number(number) / 10);
+                const deciduous = quadrant >= 5;
+
+                if (position <= 2) return "incisor";
+                if (position === 3) return "canine";
+                if (deciduous) return "molar";
+                if (position <= 5) return "premolar";
+                return "molar";
+            }
+
+            function getToothSvg(type, upper) {
+                const drawings = {
+                    incisor: `
+                        <path d="M17 9 C10 10 9 19 11 29 L14 43
+                                 C15 49 17 54 18 62 L20 86
+                                 C21 93 27 94 29 86 L32 65
+                                 C34 55 37 49 39 42 L43 28
+                                 C46 15 39 8 31 8 Z"/>
+                        <path d="M12 34 C20 29 35 29 42 34"/>
+                        <path d="M21 45 C26 48 32 48 37 44"/>
+                    `,
+                    canine: `
+                        <path d="M27 5 C19 13 12 24 13 35
+                                 C14 45 19 49 21 58
+                                 L24 88 C25 96 32 96 34 87
+                                 L39 57 C42 47 49 39 47 29
+                                 C45 19 37 9 27 5 Z"/>
+                        <path d="M14 35 C22 39 38 39 46 31"/>
+                        <path d="M23 49 C29 52 37 49 41 44"/>
+                    `,
+                    premolar: `
+                        <path d="M10 18 C9 8 19 7 25 13
+                                 C29 17 34 17 38 12
+                                 C47 5 56 13 53 25
+                                 C51 37 44 44 40 51
+                                 L37 87 C36 95 29 96 27 87
+                                 L26 60 L22 87 C20 95 13 94 13 85
+                                 L16 51 C11 42 9 30 10 18 Z"/>
+                        <path d="M11 27 C23 32 41 32 52 25"/>
+                        <path d="M27 34 L29 49"/>
+                    `,
+                    molar: `
+                        <path d="M8 20 C5 8 17 5 25 12
+                                 C30 16 35 16 40 11
+                                 C51 4 59 13 56 25
+                                 C54 38 48 44 45 52
+                                 L48 83 C49 93 41 97 37 86
+                                 L32 62 L28 87 C26 97 17 94 17 84
+                                 L20 53 C13 45 9 34 8 20 Z"/>
+                        <path d="M9 27 C21 32 43 33 55 25"/>
+                        <path d="M23 14 C23 23 27 27 32 29"/>
+                        <path d="M41 13 C39 22 36 26 32 29"/>
+                        <path d="M32 29 L32 42"/>
+                    `
+                };
+
+                const desenho = drawings[type] || drawings.incisor;
+                const rotacao = upper ? 'transform="rotate(180 32 48)"' : "";
+
+                return `
+                    <svg viewBox="0 0 64 100"
+                         role="img"
+                         aria-hidden="true"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <g transform="${upper ? 'rotate(180 32 48)' : ''}"
+                           fill="var(--tooth-fill, #fff)"
+                           stroke="currentColor"
+                           stroke-width="2.2"
+                           stroke-linecap="round"
+                           stroke-linejoin="round">
+                            ${desenho}
+                        </g>
+                    </svg>
+                `;
+            }
+
+            function renderTooth(number) {
+                const record = getRecord(number);
+                const condition = record?.condition || "healthy";
+                const quadrant = Math.floor(Number(number) / 10);
+                const upper = [1, 2, 5, 6].includes(quadrant);
+                const type = getToothType(number);
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "tooth-button";
+                button.dataset.tooth = number;
+                button.dataset.condition = condition;
+                button.setAttribute(
+                    "aria-label",
+                    `Dente ${number}: ${getToothName(number)}`
+                );
+                button.title = `Dente ${number} — ${getToothName(number)}`;
+
+                if (selectedTooth !== null &&
+                    String(selectedTooth) === String(number)) {
+                    button.classList.add("selected");
+                }
+
+                const numberLabel = document.createElement("span");
+                numberLabel.className = "tooth-number";
+                numberLabel.textContent = number;
+
+                const visual = document.createElement("span");
+                visual.className = "tooth-visual";
+                visual.innerHTML = getToothSvg(type, upper);
+
+                button.appendChild(numberLabel);
+                button.appendChild(visual);
+
+                button.addEventListener("click", () => selectTooth(number));
+
+                return button;
+            }
+
+            function renderDentition() {
+
+                upperTeeth.innerHTML = "";
+                lowerTeeth.innerHTML = "";
+
+                const teeth = getCurrentTeeth();
+
+                let upper = [];
+                let lower = [];
+
+                if (currentDentition === "permanent") {
+
+                    upper = teeth.slice(0, 16);
+                    lower = teeth.slice(16, 32);
+
+                } else {
+
+                    upper = teeth.slice(0, 10);
+                    lower = teeth.slice(10, 20);
+
+                }
+
+                upper.forEach(number => {
+                    upperTeeth.appendChild(renderTooth(number));
+                });
+
+                lower.forEach(number => {
+                    lowerTeeth.appendChild(renderTooth(number));
+                });
+
+                updateSummary();
+
+                applyConditionFilter();
+
+            }
+
+            // =====================================
+            // SELEÇÃO DO DENTE
+            // =====================================
+
+            function selectTooth(number) {
+                selectedTooth = number;
+
+                const tooth = dentalTeeth.find(
+                    item => Number(item.codigo_fdi) === Number(number)
+                );
+
+                document.getElementById("selectedToothTitle").textContent =
+                    `Dente ${number}`;
+
+                document.getElementById("selectedToothDescription").textContent =
+                    getToothName(number);
+
+                recordTypeInput.value = "";
+                recordDescriptionInput.value = "";
+                recordFaceInput.innerHTML =
+                    '<option value="">Sem face específica</option>';
+
+                const faces = dentalFaces.filter(
+                    face => String(face.dente) === String(tooth?.id)
+                );
+
+                faces.forEach(face => {
+                    const option = document.createElement("option");
+                    option.value = face.id;
+                    option.textContent = face.nome_display || face.nome;
+                    recordFaceInput.appendChild(option);
+                });
+
+                const usuario = window.AdminAuth.obterUsuario();
+                const permissoes = usuario?.permissoes || [];
+
+                submitRecordButton.disabled = !(
+                    odontogramaId &&
+                    tooth &&
+                    permissoes.includes("odontograma.add_registroodontologico")
+                );
+
+                renderDentition();
+            }
+
+            function clearToothForm() {
+                selectedTooth = null;
+                recordTypeInput.value = "";
+                recordDescriptionInput.value = "";
+                recordFaceInput.innerHTML =
+                    '<option value="">Sem face específica</option>';
+
+                document.getElementById("selectedToothTitle").textContent =
+                    "Nenhum dente selecionado";
+
+                document.getElementById("selectedToothDescription").textContent =
+                    "Clique em um dente no mapa odontológico.";
+
+                submitRecordButton.disabled = true;
+                renderDentition();
+            }
+
+            // =====================================
+            // DATA
+            // =====================================
+
+
+            function getToday() {
+
+                const date = new Date();
+
+                return [
+                    date.getFullYear(),
+                    String(date.getMonth() + 1).padStart(2, "0"),
+                    String(date.getDate()).padStart(2, "0")
+                ].join("-");
+
+            }
+
+            function formatDate(value) {
+
+                if (!value) return "Não informada";
+
+                const raw = String(value);
+                const date = new Date(
+                    raw.includes("T") ? raw : `${raw}T12:00:00`
+                );
+
+                return Number.isNaN(date.getTime())
+                    ? "Não informada"
+                    : date.toLocaleDateString("pt-BR");
+
+            }
+
+            // =====================================
+            // RESUMO
+            // =====================================
+
+            function updateSummary() {
+                const teeth = getCurrentTeeth();
+                const registered = new Set(
+                    currentRecords
+                        .map(record => Number(record.tooth))
+                        .filter(number => teeth.includes(number))
+                );
+
+                document.getElementById("totalTeeth").textContent = teeth.length;
+                document.getElementById("healthyTeeth").textContent =
+                    teeth.length - registered.size;
+                document.getElementById("affectedTeeth").textContent =
+                    registered.size;
+                document.getElementById("registeredTeeth").textContent =
+                    registered.size;
+            }
+
+            // =====================================
+            // FILTRO
+            // =====================================
+
+
+            function applyConditionFilter() {
+
+                const filter = document.getElementById(
+                    "toothConditionFilter"
+                ).value;
+
+                document.querySelectorAll(".tooth-button").forEach(button => {
+
+                    button.style.opacity =
+                        !filter || button.dataset.condition === filter
+                            ? "1"
+                            : ".25";
+
+                });
+
+            }
+
+            // =====================================
+            // HISTÓRICO CLÍNICO — SOMENTE LEITURA
+            // =====================================
+
+            function renderHistory() {
+                historyBody.innerHTML = "";
+
+                if (!currentRecords.length) {
+                    historyEmpty.style.display = "block";
+                    return;
+                }
+
+                historyEmpty.style.display = "none";
+
+                const sorted = [...currentRecords].sort(
+                    (a, b) => String(b.date).localeCompare(String(a.date))
+                );
+
+                sorted.forEach(record => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td><strong>${escapeHTML(record.tooth)}</strong></td>
+                        <td>${escapeHTML(record.conditionLabel || "Não informado")}</td>
+                        <td>—</td>
+                        <td>${escapeHTML(record.status || "Ativo")}</td>
+                        <td>${formatDate(record.date)}</td>
+                        <td>${escapeHTML(record.professional || "Não informado")}</td>
+                    `;
+                    historyBody.appendChild(row);
+                });
+            }
+
+            // =====================================
+            // REGISTRAR CONDIÇÃO PELA API
+            // =====================================
+
+            document.getElementById("toothForm")
+                .addEventListener("submit", async event => {
+                    event.preventDefault();
+
+                    if (selectedTooth === null || !odontogramaId) {
+                        alert("Selecione um dente em um odontograma cadastrado.");
+                        return;
+                    }
+
+                    const usuario = window.AdminAuth.obterUsuario();
+                    const permissoes = usuario?.permissoes || [];
+
+                    if (!permissoes.includes("odontograma.add_registroodontologico")) {
+                        alert("Você não possui permissão individual para registrar condições clínicas.");
+                        return;
+                    }
+
+                    const tooth = dentalTeeth.find(
+                        item => Number(item.codigo_fdi) === Number(selectedTooth)
+                    );
+
+                    if (!tooth) {
+                        alert("Não foi possível identificar o dente no catálogo oficial.");
+                        return;
+                    }
+
+                    const tipo = recordTypeInput.value;
+                    const descricao = recordDescriptionInput.value.trim();
+
+                    if (!tipo || !descricao) {
+                        alert("Informe a condição e a descrição clínica.");
+                        return;
+                    }
+
+                    submitRecordButton.disabled = true;
+
+                    try {
+                        const body = {
+                            odontograma: odontogramaId,
+                            dente: tooth.id,
+                            face: recordFaceInput.value || null,
+                            tipo,
+                            descricao
+                        };
+
+                        await window.AdminAuth.requisicaoAPI(
+                            "registros-odontologicos/",
+                            {
+                                method: "POST",
+                                body
+                            }
+                        );
+
+                        alert("Registro clínico enviado e salvo pela API.");
+                        await loadOdontogram();
+                        clearToothForm();
+
+                    } catch (error) {
+                        console.error("Erro ao registrar condição clínica:", error);
+                        alert(
+                            error.message ||
+                            "Não foi possível registrar a condição clínica."
+                        );
+                    } finally {
+                        submitRecordButton.disabled = false;
+                        if (selectedTooth !== null) {
+                            selectTooth(selectedTooth);
+                        }
+                    }
+                });
+
+            // =====================================
+            // CRIAR ODONTOGRAMA PELA API
+            // =====================================
+
+            const createOdontogramButton =
+                document.getElementById("createOdontogram");
+
+            function atualizarAcaoCriacaoOdontograma() {
+                const usuario = window.AdminAuth.obterUsuario();
+                const permissoes = usuario?.permissoes || [];
+
+                createOdontogramButton.hidden = Boolean(
+                    odontogramaId ||
+                    !currentProntuario ||
+                    !permissoes.includes("odontograma.add_odontograma")
+                );
+            }
+
+            createOdontogramButton.addEventListener("click", async () => {
+                const usuario = window.AdminAuth.obterUsuario();
+                const permissoes = usuario?.permissoes || [];
+
+                if (!permissoes.includes("odontograma.add_odontograma")) {
+                    alert("Você não possui permissão individual para criar odontogramas.");
+                    return;
+                }
+
+                if (!currentProntuario || odontogramaId) {
+                    alert("Não há prontuário válido disponível para esta operação.");
+                    return;
+                }
+
+                createOdontogramButton.disabled = true;
+
+                try {
+                    const resposta = await window.AdminAuth.requisicaoAPI(
+                        "odontogramas/",
+                        {
+                            method: "POST",
+                            body: {
+                                prontuario: currentProntuario.id
+                            }
+                        }
+                    );
+
+                    if (!resposta?.id) {
+                        throw new Error("A API não retornou a identificação do odontograma.");
+                    }
+
+                    odontogramaId = resposta.id;
+
+                    document.getElementById("odontogramStatus").textContent =
+                        "Odontograma criado pela API.";
+
+                    atualizarAcaoCriacaoOdontograma();
+                    await loadOdontogram();
+
+                } catch (error) {
+                    console.error("Erro ao criar odontograma:", error);
+                    alert(
+                        error.message ||
+                        "Não foi possível criar o odontograma. Verifique suas permissões e o acesso ao paciente."
+                    );
+                } finally {
+                    createOdontogramButton.disabled = false;
+                    atualizarAcaoCriacaoOdontograma();
+                }
+            });
+
+            async function loadDentalCatalogs() {
+                const [teethResponse, facesResponse] = await Promise.all([
+                    window.AdminAuth.requisicaoAPI("dentes/"),
+                    window.AdminAuth.requisicaoAPI("faces-dentarias/")
+                ]);
+
+                dentalTeeth = Array.isArray(teethResponse)
+                    ? teethResponse
+                    : (teethResponse?.results || []);
+
+                dentalFaces = Array.isArray(facesResponse)
+                    ? facesResponse
+                    : (facesResponse?.results || []);
+            }
+
+            // =====================================
+            // CARREGAR ODONTOGRAMA
+            // =====================================
+
+            async function loadOdontogram() {
+
+                currentRecords = [];
+
+                if (!currentProntuario) {
+                    document.getElementById("odontogramStatus").textContent =
+                        "Selecione um paciente com prontuário válido.";
+                    renderDentition();
+                    renderHistory();
+                    return;
+                }
+
+                try {
+                    const respostaOdontogramas =
+                        await window.AdminAuth.requisicaoAPI("odontogramas/");
+
+                    const odontogramas = Array.isArray(respostaOdontogramas)
+                        ? respostaOdontogramas
+                        : (respostaOdontogramas?.results || []);
+
+                    const odontograma = odontogramas.find(
+                        item => String(item.prontuario) === String(currentProntuario.id)
+                    );
+
+                    if (!odontograma) {
+                        odontogramaId = null;
+                        document.getElementById("odontogramStatus").textContent =
+                            "Este prontuário ainda não possui odontograma cadastrado.";
+                        renderDentition();
+                        renderHistory();
+                        return;
+                    }
+
+                    odontogramaId = odontograma.id;
+
+                    const respostaRegistros =
+                        await window.AdminAuth.requisicaoAPI("registros-odontologicos/");
+
+                    const registros = Array.isArray(respostaRegistros)
+                        ? respostaRegistros
+                        : (respostaRegistros?.results || []);
+
+                    const tipos = {
+                        CARIE: "caries",
+                        RESTAURACAO: "restoration",
+                        FRATURA: "other",
+                        AUSENTE: "missing",
+                        PROTESE: "other",
+                        IMPLANTE: "other",
+                        CANAL: "root-canal",
+                        INFLAMACAO: "other",
+                        OUTRO: "other"
+                    };
+
+                    currentRecords = registros
+                        .filter(item =>
+                            String(item.odontograma) === String(odontogramaId)
+                        )
+                        .map(item => ({
+                            id: item.id,
+                            tooth: Number(item.dente_codigo),
+                            condition: tipos[item.tipo] || "other",
+                            conditionLabel: item.tipo_display || "Condição registrada",
+                            procedure: "—",
+                            status: item.status_display || item.status || "Ativo",
+                            observations: [
+                                item.face_nome ? `Face: ${item.face_nome}` : "",
+                                item.descricao || ""
+                            ].filter(Boolean).join(" — "),
+                            date: item.registrado_em || "",
+                            professional: item.profissional_nome || ""
+                        }));
+
+                    document.getElementById("odontogramStatus").textContent =
+                        "Odontograma carregado da API.";
+
+                    renderDentition();
+                    renderHistory();
+
+                } catch (error) {
+                    console.error("Erro ao carregar odontograma pela API:", error);
+                    currentRecords = [];
+                    odontogramaId = null;
+                    document.getElementById("odontogramStatus").textContent =
+                        "Não foi possível carregar os registros clínicos. Verifique seu acesso.";
+                    renderDentition();
+                    renderHistory();
+                }
+            }
+
+            // =====================================
+            // TROCAR DENTIÇÃO
+            // =====================================
+
+            document.querySelectorAll("[data-dentition]")
+                .forEach(button => {
+
+                    button.addEventListener("click", () => {
+
+                        currentDentition = button.dataset.dentition;
+
+                        document.querySelectorAll("[data-dentition]")
+                            .forEach(item => item.classList.remove("active"));
+
+                        button.classList.add("active");
+
+                        clearToothForm();
+
+                    });
+
+                });
+
+            // =====================================
+            // LIMPAR SELEÇÃO — NÃO EXCLUI REGISTROS
+            // =====================================
+
+            document.getElementById("clearTooth")
+                .addEventListener("click", clearToothForm);
+
+            // =====================================
+            // FILTRO DE CONDIÇÃO
+            // =====================================
+
+
+            document.getElementById("toothConditionFilter")
+                .addEventListener("change", applyConditionFilter);
+
+            // =====================================
+            // IMPRESSÃO
+            // =====================================
+
+            document.getElementById("printOdontogram")
+                .addEventListener("click", () => {
+
+                    window.print();
+
+                });
+
+            // =====================================
+            // INICIALIZAÇÃO
+            // =====================================
+
+            await loadPatient();
+
+            await loadDentalCatalogs();
+
+            await loadOdontogram();
+
+            atualizarAcaoCriacaoOdontograma();
+
+            clearToothForm();
+
+            renderDentition();
+
+            renderHistory();
+
+        });
+
+    </script>
+
+</body>
+
+</html>

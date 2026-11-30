@@ -1,0 +1,1526 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel financeiro da Clínica Sorriso Perfeito.">
+    <title>Financeiro | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-heading h1 {
+            color: #172b4d;
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: .9rem;
+            margin: 0;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-custom {
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: white;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: .86rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .btn-light-custom {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: .86rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .btn-light-custom:hover {
+            background: #f8fafc;
+            color: #2563eb;
+        }
+
+        .demo-notice {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            color: #1e40af;
+            border-radius: 10px;
+            padding: 13px 15px;
+            font-size: .8rem;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .demo-notice i {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .period-filter {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .period-filter label {
+            color: #64748b;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+
+        .period-filter select {
+            min-width: 145px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: #475569;
+            font-size: .82rem;
+            background: white;
+        }
+
+        .financial-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .financial-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .financial-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .financial-card-label {
+            color: #64748b;
+            font-size: .8rem;
+            font-weight: 500;
+        }
+
+        .financial-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .icon-income {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .icon-expense {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .icon-balance {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .icon-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .financial-value {
+            color: #1e293b;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            overflow-wrap: anywhere;
+        }
+
+        .financial-description {
+            color: #94a3b8;
+            font-size: .75rem;
+            margin-top: 7px;
+        }
+
+        .financial-description strong {
+            color: #64748b;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .content-card-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf1f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .content-card-header h2 {
+            font-size: .98rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .content-card-header p {
+            color: #94a3b8;
+            font-size: .76rem;
+            margin: 5px 0 0;
+        }
+
+        .content-card-body {
+            padding: 20px;
+        }
+
+        .chart-summary {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: .76rem;
+            color: #64748b;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .legend-income {
+            background: #2563eb;
+        }
+
+        .legend-expense {
+            background: #f59e0b;
+        }
+
+        .chart-area {
+            display: grid;
+            grid-template-columns: 35px 1fr;
+            gap: 10px;
+            height: 220px;
+        }
+
+        .chart-y-axis {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 25px;
+            color: #94a3b8;
+            font-size: .65rem;
+        }
+
+        .chart-columns {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            background-image: linear-gradient(to bottom, #edf1f7 1px, transparent 1px);
+            background-size: 100% 25%;
+        }
+
+        .chart-month {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
+        .chart-bars {
+            width: 100%;
+            height: calc(100% - 25px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .chart-bar {
+            width: min(18px, 40%);
+            min-height: 2px;
+            border-radius: 5px 5px 0 0;
+            transition: height .3s ease;
+        }
+
+        .chart-bar.income {
+            background: #2563eb;
+        }
+
+        .chart-bar.expense {
+            background: #f59e0b;
+        }
+
+        .chart-month-label {
+            color: #94a3b8;
+            font-size: .68rem;
+            padding-top: 8px;
+        }
+
+        .chart-empty {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #94a3b8;
+            font-size: .8rem;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px;
+            border: 1px solid #edf1f7;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .quick-link:hover {
+            border-color: #bfdbfe;
+            background: #f8fbff;
+        }
+
+        .quick-link-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .quick-link-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .quick-link-info strong {
+            display: block;
+            color: #334155;
+            font-size: .82rem;
+        }
+
+        .quick-link-info span {
+            color: #94a3b8;
+            font-size: .73rem;
+        }
+
+        .quick-link > i {
+            color: #94a3b8;
+            font-size: .9rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .financial-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .financial-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: .72rem;
+            font-weight: 700;
+            text-align: left;
+            padding: 13px 17px;
+            white-space: nowrap;
+        }
+
+        .financial-table td {
+            color: #475569;
+            font-size: .79rem;
+            padding: 14px 17px;
+            border-top: 1px solid #edf1f7;
+            white-space: nowrap;
+        }
+
+        .financial-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .table-person {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .table-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            flex-shrink: 0;
+        }
+
+        .table-person strong {
+            display: block;
+            color: #334155;
+            font-size: .79rem;
+            font-weight: 600;
+        }
+
+        .table-person span {
+            display: block;
+            color: #94a3b8;
+            font-size: .68rem;
+            margin-top: 2px;
+        }
+
+        .amount-positive {
+            color: #16a34a !important;
+            font-weight: 700;
+        }
+
+        .amount-negative {
+            color: #dc2626 !important;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .68rem;
+            font-weight: 700;
+        }
+
+        .status-paid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty-table {
+            text-align: center !important;
+            color: #94a3b8 !important;
+            padding: 30px !important;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .view-all {
+            color: #2563eb;
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .view-all:hover {
+            color: #1d4ed8;
+        }
+
+        @media (max-width: 1200px) {
+            .financial-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .financial-grid {
+                gap: 10px;
+            }
+
+            .financial-card {
+                padding: 14px;
+            }
+
+            .financial-value {
+                font-size: 1.25rem;
+            }
+
+            .chart-columns {
+                gap: 5px;
+            }
+
+            .content-card-body {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .financial-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-actions {
+                width: 100%;
+            }
+
+            .page-actions a {
+                flex: 1;
+            }
+
+            .chart-area {
+                gap: 5px;
+            }
+        }
+
+        @media print {
+            .admin-sidebar,
+            .admin-header,
+            .admin-footer,
+            .page-actions,
+            .quick-links,
+            .view-all,
+            [data-component="sidebar"],
+            [data-component="header"],
+            [data-component="footer"] {
+                display: none !important;
+            }
+
+            .admin-main {
+                margin: 0 !important;
+                width: 100% !important;
+            }
+
+            .admin-content {
+                padding: 0 !important;
+            }
+
+            .content-card,
+            .financial-card {
+                break-inside: avoid;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+
+            <!-- CABEÇALHO -->
+
+            <section class="page-heading">
+                <div>
+                    <h1>Financeiro</h1>
+                    <p>Acompanhe as receitas, despesas e movimentações da clínica.</p>
+                </div>
+
+                <div class="page-actions">
+                    <button class="btn-light-custom" type="button" onclick="window.print()">
+                        <i class="bi bi-printer"></i>
+                        Imprimir
+                    </button>
+
+                    <a href="despesas.html" class="btn-light-custom">
+                        <i class="bi bi-dash-circle"></i>
+                        Nova despesa
+                    </a>
+
+                    <a href="pagamentos.html" class="btn-primary-custom">
+                        <i class="bi bi-plus-lg"></i>
+                        Novo pagamento
+                    </a>
+                </div>
+            </section>
+
+            <!-- AVISO -->
+
+            <div class="demo-notice">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>
+                    <strong>Painel demonstrativo:</strong>
+                    os valores apresentados são exemplos para desenvolvimento.
+                    As informações financeiras são armazenadas localmente no navegador,
+                    sem integração bancária ou processamento de pagamentos.
+                </div>
+            </div>
+
+            <!-- FILTRO DE PERÍODO -->
+
+            <section class="content-card mb-4">
+                <div class="content-card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <strong style="font-size:.88rem;color:#334155;">Visão financeira</strong>
+                        <p class="text-muted mb-0" style="font-size:.76rem;" id="periodDescription">
+                            Resumo do período selecionado
+                        </p>
+                    </div>
+
+                    <div class="period-filter">
+                        <label for="periodFilter">Período:</label>
+                        <select id="periodFilter">
+                            <option value="month">Este mês</option>
+                            <option value="lastMonth">Mês anterior</option>
+                            <option value="year">Este ano</option>
+                            <option value="all">Todo o período</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INDICADORES -->
+
+            <section class="financial-grid">
+
+                <article class="financial-card">
+                    <div class="financial-card-top">
+                        <span class="financial-card-label">Receitas recebidas</span>
+                        <div class="financial-icon icon-income">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="financial-value" id="totalIncome">R$ 0,00</div>
+                    <div class="financial-description">
+                        Pagamentos efetivamente recebidos
+                    </div>
+                </article>
+
+                <article class="financial-card">
+                    <div class="financial-card-top">
+                        <span class="financial-card-label">Despesas pagas</span>
+                        <div class="financial-icon icon-expense">
+                            <i class="bi bi-graph-down-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="financial-value" id="totalExpenses">R$ 0,00</div>
+                    <div class="financial-description">
+                        Despesas registradas como pagas
+                    </div>
+                </article>
+
+                <article class="financial-card">
+                    <div class="financial-card-top">
+                        <span class="financial-card-label">Saldo do período</span>
+                        <div class="financial-icon icon-balance">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                    </div>
+
+                    <div class="financial-value" id="totalBalance">R$ 0,00</div>
+                    <div class="financial-description">
+                        Receitas recebidas menos despesas pagas
+                    </div>
+                </article>
+
+                <article class="financial-card">
+                    <div class="financial-card-top">
+                        <span class="financial-card-label">Pagamentos pendentes</span>
+                        <div class="financial-icon icon-pending">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+
+                    <div class="financial-value" id="totalPending">R$ 0,00</div>
+                    <div class="financial-description">
+                        Valores aguardando recebimento
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- GRÁFICO E ATALHOS -->
+
+            <section class="dashboard-grid">
+
+                <article class="content-card">
+
+                    <div class="content-card-header">
+                        <div>
+                            <h2>Resumo financeiro</h2>
+                            <p>Comparativo mensal de receitas e despesas</p>
+                        </div>
+
+                        <span class="badge bg-primary-subtle text-primary">
+                            Últimos 6 meses
+                        </span>
+                    </div>
+
+                    <div class="content-card-body">
+
+                        <div class="chart-summary">
+                            <div class="chart-legend">
+                                <span class="legend-dot legend-income"></span>
+                                Receitas
+                            </div>
+
+                            <div class="chart-legend">
+                                <span class="legend-dot legend-expense"></span>
+                                Despesas
+                            </div>
+                        </div>
+
+                        <div class="chart-area">
+
+                            <div class="chart-y-axis" id="chartYAxis">
+                                <span>R$ 0</span>
+                                <span>R$ 0</span>
+                                <span>R$ 0</span>
+                                <span>R$ 0</span>
+                                <span>R$ 0</span>
+                            </div>
+
+                            <div class="chart-columns" id="financialChart">
+                                <div class="chart-empty">Carregando movimentações...</div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="content-card">
+
+                    <div class="content-card-header">
+                        <div>
+                            <h2>Acesso rápido</h2>
+                            <p>Gerencie as movimentações financeiras</p>
+                        </div>
+                    </div>
+
+                    <div class="content-card-body">
+
+                        <div class="quick-links">
+
+                            <a href="pagamentos.html" class="quick-link">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-cash-coin"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Pagamentos</strong>
+                                    <span>Consultar e registrar recebimentos</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                            <a href="despesas.html" class="quick-link">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-receipt"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Despesas</strong>
+                                    <span>Controlar gastos da clínica</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                            <a href="pagamentos.html" class="quick-link">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-hourglass-split"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Recebimentos pendentes</strong>
+                                    <span>Acompanhar valores em aberto</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- MOVIMENTAÇÕES RECENTES -->
+
+            <section class="bottom-grid">
+
+                <article class="content-card">
+
+                    <div class="content-card-header">
+                        <div>
+                            <h2>Últimos pagamentos</h2>
+                            <p>Recebimentos registrados recentemente</p>
+                        </div>
+
+                        <a href="pagamentos.html" class="view-all">
+                            Ver todos <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="financial-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Data</th>
+                                    <th>Valor</th>
+                                    <th>Situação</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentPayments">
+                                <tr>
+                                    <td colspan="4" class="empty-table">Nenhum pagamento registrado.</td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </article>
+
+                <article class="content-card">
+
+                    <div class="content-card-header">
+                        <div>
+                            <h2>Últimas despesas</h2>
+                            <p>Gastos registrados recentemente</p>
+                        </div>
+
+                        <a href="despesas.html" class="view-all">
+                            Ver todas <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="financial-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Data</th>
+                                    <th>Valor</th>
+                                    <th>Situação</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentExpenses">
+                                <tr>
+                                    <td colspan="4" class="empty-table">Nenhuma despesa registrada.</td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </article>
+
+            </section>
+
+        </main>
+
+        <div data-component="footer"></div>
+
+    </div>
+
+</div>
+
+<div data-component="modal"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    // =========================================
+    // 1. CONFIGURAÇÕES
+    // =========================================
+
+    const PAYMENT_KEY = "clinica_pagamentos";
+    const EXPENSE_KEY = "clinica_despesas";
+
+    const periodFilter = document.getElementById("periodFilter");
+
+    let payments = loadStorage(PAYMENT_KEY, null);
+    let expenses = loadStorage(EXPENSE_KEY, null);
+
+    // Dados fictícios para visualização inicial.
+    // Os módulos de pagamentos e despesas deverão utilizar
+    // as mesmas chaves e os mesmos campos.
+
+    if (!Array.isArray(payments)) {
+        payments = [
+            {
+                id: "demo-p1",
+                paciente: "Maria Oliveira",
+                descricao: "Consulta odontológica",
+                valor: 250,
+                data: getDateOffset(-2),
+                status: "Pago",
+                metodo: "Pix",
+                demonstrativo: true
+            },
+            {
+                id: "demo-p2",
+                paciente: "João Santos",
+                descricao: "Tratamento odontológico",
+                valor: 480,
+                data: getDateOffset(-5),
+                status: "Pendente",
+                metodo: "Cartão",
+                demonstrativo: true
+            },
+            {
+                id: "demo-p3",
+                paciente: "Ana Costa",
+                descricao: "Avaliação clínica",
+                valor: 150,
+                data: getDateOffset(-8),
+                status: "Pago",
+                metodo: "Dinheiro",
+                demonstrativo: true
+            }
+        ];
+
+        localStorage.setItem(PAYMENT_KEY, JSON.stringify(payments));
+    }
+
+    if (!Array.isArray(expenses)) {
+        expenses = [
+            {
+                id: "demo-d1",
+                descricao: "Materiais odontológicos",
+                categoria: "Materiais",
+                valor: 320,
+                data: getDateOffset(-3),
+                status: "Pago",
+                demonstrativo: true
+            },
+            {
+                id: "demo-d2",
+                descricao: "Energia elétrica",
+                categoria: "Contas",
+                valor: 180,
+                data: getDateOffset(-6),
+                status: "Pago",
+                demonstrativo: true
+            },
+            {
+                id: "demo-d3",
+                descricao: "Manutenção de equipamentos",
+                categoria: "Manutenção",
+                valor: 250,
+                data: getDateOffset(-9),
+                status: "Pendente",
+                demonstrativo: true
+            }
+        ];
+
+        localStorage.setItem(EXPENSE_KEY, JSON.stringify(expenses));
+    }
+
+    // =========================================
+    // 2. FUNÇÕES AUXILIARES
+    // =========================================
+
+    function loadStorage(key, fallback) {
+        try {
+            const value = localStorage.getItem(key);
+            return value === null ? fallback : JSON.parse(value);
+        } catch (error) {
+            console.error("Erro ao carregar:", key, error);
+            return fallback;
+        }
+    }
+
+    function getDateOffset(days) {
+        const date = new Date();
+        date.setDate(date.getDate() + days);
+
+        const localDate = new Date(
+            date.getTime() - date.getTimezoneOffset() * 60000
+        );
+
+        return localDate.toISOString().slice(0, 10);
+    }
+
+    function formatCurrency(value) {
+        return Number(value || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const parts = String(value).split("-");
+
+        if (parts.length !== 3) return value;
+
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function getPaymentName(payment) {
+        return payment.paciente ||
+            payment.patient ||
+            payment.nomePaciente ||
+            payment.nome ||
+            "Paciente não identificado";
+    }
+
+    function getPaymentStatus(payment) {
+        const status = String(payment.status || "").toLowerCase();
+
+        if (["pago", "recebido", "concluído", "concluido"].includes(status)) {
+            return "Pago";
+        }
+
+        if (["cancelado", "cancelada"].includes(status)) {
+            return "Cancelado";
+        }
+
+        return "Pendente";
+    }
+
+    function getExpenseStatus(expense) {
+        const status = String(expense.status || "").toLowerCase();
+
+        if (["pago", "quitado", "concluído", "concluido"].includes(status)) {
+            return "Pago";
+        }
+
+        if (["cancelado", "cancelada"].includes(status)) {
+            return "Cancelado";
+        }
+
+        return "Pendente";
+    }
+
+    function getStatusBadge(status) {
+        if (status === "Pago") {
+            return '<span class="status-badge status-paid">Pago</span>';
+        }
+
+        if (status === "Cancelado") {
+            return '<span class="status-badge status-cancelled">Cancelado</span>';
+        }
+
+        return '<span class="status-badge status-pending">Pendente</span>';
+    }
+
+    function parseLocalDate(value) {
+        if (!value) return null;
+
+        const parts = String(value).split("-");
+
+        if (parts.length !== 3) return null;
+
+        const date = new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            Number(parts[2])
+        );
+
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    // =========================================
+    // 3. FILTRO DE PERÍODO
+    // =========================================
+
+    function getPeriodDates() {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+
+        const period = periodFilter.value;
+
+        if (period === "month") {
+            return {
+                start: new Date(currentYear, currentMonth, 1),
+                end: new Date(currentYear, currentMonth + 1, 0, 23, 59, 59),
+                label: "Este mês"
+            };
+        }
+
+        if (period === "lastMonth") {
+            return {
+                start: new Date(currentYear, currentMonth - 1, 1),
+                end: new Date(currentYear, currentMonth, 0, 23, 59, 59),
+                label: "Mês anterior"
+            };
+        }
+
+        if (period === "year") {
+            return {
+                start: new Date(currentYear, 0, 1),
+                end: new Date(currentYear, 11, 31, 23, 59, 59),
+                label: "Este ano"
+            };
+        }
+
+        return {
+            start: null,
+            end: null,
+            label: "Todo o período"
+        };
+    }
+
+    function isWithinPeriod(dateValue, period) {
+        const date = parseLocalDate(dateValue);
+
+        if (!date) return false;
+
+        if (!period.start || !period.end) return true;
+
+        return date >= period.start && date <= period.end;
+    }
+
+    // =========================================
+    // 4. CALCULAR MOVIMENTAÇÕES
+    // =========================================
+
+    function getPeriodData() {
+        const period = getPeriodDates();
+
+        const filteredPayments = payments.filter(payment =>
+            isWithinPeriod(payment.data || payment.date, period)
+        );
+
+        const filteredExpenses = expenses.filter(expense =>
+            isWithinPeriod(expense.data || expense.date, period)
+        );
+
+        const received = filteredPayments
+            .filter(payment => getPaymentStatus(payment) === "Pago")
+            .reduce((total, payment) => total + Number(payment.valor || payment.value || 0), 0);
+
+        const pending = filteredPayments
+            .filter(payment => getPaymentStatus(payment) === "Pendente")
+            .reduce((total, payment) => total + Number(payment.valor || payment.value || 0), 0);
+
+        const paidExpenses = filteredExpenses
+            .filter(expense => getExpenseStatus(expense) === "Pago")
+            .reduce((total, expense) => total + Number(expense.valor || expense.value || 0), 0);
+
+        return {
+            period,
+            payments: filteredPayments,
+            expenses: filteredExpenses,
+            received,
+            pending,
+            paidExpenses,
+            balance: received - paidExpenses
+        };
+    }
+
+    // =========================================
+    // 5. ATUALIZAR INDICADORES
+    // =========================================
+
+    function renderIndicators() {
+        const data = getPeriodData();
+
+        document.getElementById("totalIncome").textContent =
+            formatCurrency(data.received);
+
+        document.getElementById("totalExpenses").textContent =
+            formatCurrency(data.paidExpenses);
+
+        document.getElementById("totalBalance").textContent =
+            formatCurrency(data.balance);
+
+        document.getElementById("totalPending").textContent =
+            formatCurrency(data.pending);
+
+        document.getElementById("totalBalance").style.color =
+            data.balance < 0 ? "#dc2626" : "#1e293b";
+
+        document.getElementById("periodDescription").textContent =
+            `Resumo financeiro: ${data.period.label.toLowerCase()}`;
+    }
+
+    // =========================================
+    // 6. GRÁFICO DOS ÚLTIMOS 6 MESES
+    // =========================================
+
+    function renderChart() {
+        const chart = document.getElementById("financialChart");
+        const yAxis = document.getElementById("chartYAxis");
+
+        const now = new Date();
+        const months = [];
+
+        for (let index = 5; index >= 0; index--) {
+            const date = new Date(
+                now.getFullYear(),
+                now.getMonth() - index,
+                1
+            );
+
+            months.push({
+                year: date.getFullYear(),
+                month: date.getMonth(),
+                label: date.toLocaleDateString("pt-BR", {
+                    month: "short"
+                }).replace(".", "")
+            });
+        }
+
+        const chartData = months.map(month => {
+            const income = payments
+                .filter(payment => {
+                    const date = parseLocalDate(payment.data || payment.date);
+
+                    return date &&
+                        date.getFullYear() === month.year &&
+                        date.getMonth() === month.month &&
+                        getPaymentStatus(payment) === "Pago";
+                })
+                .reduce((total, payment) =>
+                    total + Number(payment.valor || payment.value || 0), 0
+                );
+
+            const expense = expenses
+                .filter(item => {
+                    const date = parseLocalDate(item.data || item.date);
+
+                    return date &&
+                        date.getFullYear() === month.year &&
+                        date.getMonth() === month.month &&
+                        getExpenseStatus(item) === "Pago";
+                })
+                .reduce((total, item) =>
+                    total + Number(item.valor || item.value || 0), 0
+                );
+
+            return {
+                ...month,
+                income,
+                expense
+            };
+        });
+
+        const maxValue = Math.max(
+            ...chartData.map(item => Math.max(item.income, item.expense)),
+            100
+        );
+
+        const roundedMax = Math.ceil(maxValue / 4 / 100) * 100 || 100;
+
+        yAxis.innerHTML = [4, 3, 2, 1, 0].map(value => {
+            return `<span>${formatCompactCurrency(roundedMax * value / 4)}</span>`;
+        }).join("");
+
+        chart.innerHTML = chartData.map(item => {
+            const incomeHeight = Math.max((item.income / roundedMax) * 100, item.income > 0 ? 2 : 0);
+            const expenseHeight = Math.max((item.expense / roundedMax) * 100, item.expense > 0 ? 2 : 0);
+
+            return `
+                <div class="chart-month">
+                    <div class="chart-bars">
+                        <div
+                            class="chart-bar income"
+                            style="height:${incomeHeight}%"
+                            title="Receitas: ${escapeHTML(formatCurrency(item.income))}"
+                        ></div>
+
+                        <div
+                            class="chart-bar expense"
+                            style="height:${expenseHeight}%"
+                            title="Despesas: ${escapeHTML(formatCurrency(item.expense))}"
+                        ></div>
+                    </div>
+
+                    <span class="chart-month-label">${escapeHTML(item.label)}</span>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function formatCompactCurrency(value) {
+        if (value >= 1000) {
+            return `R$ ${(value / 1000).toLocaleString("pt-BR", {
+                maximumFractionDigits: 1
+            })} mil`;
+        }
+
+        return `R$ ${Math.round(value)}`;
+    }
+
+    // =========================================
+    // 7. TABELA DE PAGAMENTOS
+    // =========================================
+
+    function renderPayments() {
+        const container = document.getElementById("recentPayments");
+
+        const list = getPeriodData().payments
+            .sort((a, b) =>
+                String(b.data || b.date || "").localeCompare(String(a.data || a.date || ""))
+            )
+            .slice(0, 5);
+
+        if (list.length === 0) {
+            container.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty-table">
+                        Nenhum pagamento encontrado neste período.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        container.innerHTML = list.map(payment => {
+            const name = getPaymentName(payment);
+            const description = payment.descricao || payment.description || "Pagamento";
+            const status = getPaymentStatus(payment);
+            const value = Number(payment.valor || payment.value || 0);
+
+            return `
+                <tr>
+                    <td>
+                        <div class="table-person">
+                            <div class="table-avatar">
+                                <i class="bi bi-person"></i>
+                            </div>
+
+                            <div>
+                                <strong>${escapeHTML(name)}</strong>
+                                <span>${escapeHTML(description)}</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(formatDate(payment.data || payment.date))}</td>
+
+                    <td class="${status === "Pago" ? "amount-positive" : ""}">
+                        ${escapeHTML(formatCurrency(value))}
+                    </td>
+
+                    <td>${getStatusBadge(status)}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    // =========================================
+    // 8. TABELA DE DESPESAS
+    // =========================================
+
+    function renderExpenses() {
+        const container = document.getElementById("recentExpenses");
+
+        const list = getPeriodData().expenses
+            .sort((a, b) =>
+                String(b.data || b.date || "").localeCompare(String(a.data || a.date || ""))
+            )
+            .slice(0, 5);
+
+        if (list.length === 0) {
+            container.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty-table">
+                        Nenhuma despesa encontrada neste período.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        container.innerHTML = list.map(expense => {
+            const description = expense.descricao || expense.description || "Despesa";
+            const category = expense.categoria || expense.category || "Geral";
+            const status = getExpenseStatus(expense);
+            const value = Number(expense.valor || expense.value || 0);
+
+            return `
+                <tr>
+                    <td>
+                        <div class="table-person">
+                            <div class="table-avatar">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+
+                            <div>
+                                <strong>${escapeHTML(description)}</strong>
+                                <span>${escapeHTML(category)}</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(formatDate(expense.data || expense.date))}</td>
+
+                    <td class="${status === "Pago" ? "amount-negative" : ""}">
+                        ${escapeHTML(formatCurrency(value))}
+                    </td>
+
+                    <td>${getStatusBadge(status)}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    // =========================================
+    // 9. ATUALIZAR PAINEL
+    // =========================================
+
+    function renderDashboard() {
+        renderIndicators();
+        renderChart();
+        renderPayments();
+        renderExpenses();
+    }
+
+    // =========================================
+    // 10. EVENTOS
+    // =========================================
+
+    periodFilter.addEventListener("change", renderDashboard);
+
+    // =========================================
+    // 11. INICIALIZAÇÃO
+    // =========================================
+
+    renderDashboard();
+
+});
+</script>
+
+</body>
+</html>

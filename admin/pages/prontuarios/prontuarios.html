@@ -1,0 +1,1062 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prontuários | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        /* =========================================
+           PRONTUÁRIOS - ESTILIZAÇÃO
+        ========================================= */
+
+        .records-page {
+            width: 100%;
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .records-heading h2 {
+            font-size: 23px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .records-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .records-header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .records-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .records-btn:hover {
+            background: #f8fafc;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        .records-btn-primary {
+            background: #2563eb;
+            color: #fff;
+            border-color: #2563eb;
+        }
+
+        .records-btn-primary:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        /* INDICADORES */
+
+        .records-stats {
+            display: grid;
+            grid-template-columns: minmax(220px, 280px);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .records-stat-card {
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 13px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .records-stat-icon {
+            width: 47px;
+            height: 47px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .stat-blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-green {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .stat-orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .stat-purple {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        .records-stat-info span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .records-stat-info strong {
+            display: block;
+            font-size: 23px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* FILTROS */
+
+        .records-filter-card {
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 13px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .records-filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .records-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 7px;
+        }
+
+        .records-field .form-control,
+        .records-field .form-select {
+            min-height: 42px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
+            box-shadow: none;
+        }
+
+        .records-field .form-control:focus,
+        .records-field .form-select:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+        }
+
+        /* TABELA */
+
+        .records-table-card {
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 13px;
+            overflow: hidden;
+        }
+
+        .records-table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            border-bottom: 1px solid #edf0f5;
+            flex-wrap: wrap;
+        }
+
+        .records-table-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .records-table-header span {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .records-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .records-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .records-table thead {
+            background: #f8fafc;
+        }
+
+        .records-table th {
+            padding: 14px 18px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+        }
+
+        .records-table td {
+            padding: 15px 18px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 13px;
+            color: #475569;
+            vertical-align: middle;
+        }
+
+        .records-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .record-patient {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 190px;
+        }
+
+        .record-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .record-patient strong {
+            display: block;
+            color: #1e293b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .record-patient small {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .record-number {
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .record-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .record-action-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .record-action-btn:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+
+        /* ESTADO VAZIO */
+
+        .records-empty {
+            text-align: center;
+            padding: 55px 20px;
+            display: none;
+        }
+
+        .records-empty i {
+            display: block;
+            font-size: 42px;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+        }
+
+        .records-empty h4 {
+            font-size: 15px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .records-empty p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin: 0;
+        }
+
+        /* PAGINAÇÃO */
+
+        .records-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-top: 1px solid #edf0f5;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .records-pagination p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .records-pagination button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            border-radius: 7px;
+            color: #64748b;
+        }
+
+        /* MODAL */
+
+        .record-detail-section {
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .record-detail-section:last-child {
+            border-bottom: none;
+        }
+
+        .record-detail-section h6 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .record-detail-section p {
+            font-size: 13px;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .record-detail-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .record-detail-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 11px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .record-detail-links a:hover {
+            background: #eff6ff;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 1100px) {
+            .records-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .records-filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .records-heading h2 {
+                font-size: 20px;
+            }
+
+            .records-header-actions {
+                width: 100%;
+            }
+
+            .records-header-actions .records-btn {
+                flex: 1;
+            }
+
+            .records-stats {
+                gap: 10px;
+            }
+
+            .records-stat-card {
+                padding: 13px;
+                gap: 9px;
+            }
+
+            .records-stat-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 17px;
+            }
+
+            .records-stat-info strong {
+                font-size: 19px;
+            }
+
+            .records-stat-info span {
+                font-size: 10px;
+            }
+
+            .records-filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .records-filter-card {
+                padding: 15px;
+            }
+
+            .records-table-header {
+                padding: 15px;
+            }
+
+            .records-pagination {
+                padding: 13px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .records-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <div data-component="sidebar"></div>
+
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="records-page">
+
+                    <!-- CABEÇALHO -->
+                    <div class="records-header">
+
+                        <div class="records-heading">
+                            <h2>Prontuários</h2>
+                            <p>Gerencie os registros clínicos dos pacientes da clínica.</p>
+                        </div>
+
+                        <div class="records-header-actions">
+
+                            <button class="records-btn" id="refreshRecords" type="button">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                Atualizar
+                            </button>
+
+                            <button class="records-btn records-btn-primary"
+                                id="openCreateRecord" type="button" hidden>
+                                <i class="bi bi-plus-circle"></i>
+                                Novo prontuário
+                            </button>
+
+                            
+
+                        </div>
+
+                    </div>
+
+                    <!-- FORMULÁRIO DE CRIAÇÃO -->
+                    <section class="records-filter-card" id="createRecordCard" hidden>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div>
+                                <h3 class="h5 mb-1">Novo prontuário</h3>
+                                <p class="text-secondary small mb-0">
+                                    Preencha os dados clínicos do paciente.
+                                </p>
+                            </div>
+                            <button class="records-btn" id="cancelCreateRecord" type="button">
+                                <i class="bi bi-x-lg"></i>
+                                Fechar
+                            </button>
+                        </div>
+
+                        <form id="createRecordForm">
+                            <div class="records-field mb-3">
+                                <label for="newRecordPatient">Paciente *</label>
+                                <select class="form-select" id="newRecordPatient" required>
+                                    <option value="">Carregando pacientes...</option>
+                                </select>
+                                <small class="text-secondary" id="patientLoadMessage"></small>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="records-field">
+                                        <label for="newRecordAnamnesis">Anamnese</label>
+                                        <textarea class="form-control" id="newRecordAnamnesis"
+                                            rows="3"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="records-field">
+                                        <label for="newRecordHistory">Histórico médico</label>
+                                        <textarea class="form-control" id="newRecordHistory"
+                                            rows="3"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="records-field">
+                                        <label for="newRecordAllergies">Alergias</label>
+                                        <textarea class="form-control" id="newRecordAllergies"
+                                            rows="3"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="records-field">
+                                        <label for="newRecordMedication">Medicamentos em uso</label>
+                                        <textarea class="form-control" id="newRecordMedication"
+                                            rows="3"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="records-field">
+                                        <label for="newRecordNotes">Observações clínicas</label>
+                                        <textarea class="form-control" id="newRecordNotes"
+                                            rows="3"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="createRecordFeedback" class="small mt-3"
+                                role="status" aria-live="polite"></div>
+
+                            <div class="d-flex justify-content-end mt-3">
+                                <button class="records-btn records-btn-primary"
+                                    id="submitCreateRecord" type="submit">
+                                    <i class="bi bi-check-circle"></i>
+                                    Salvar prontuário
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- INDICADORES -->
+                    <section class="records-stats">
+        <div class="records-stat-card">
+            <div class="records-stat-icon stat-blue">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+            <div class="records-stat-info">
+                <span>Prontuários encontrados na API</span>
+                <strong id="totalRecords">0</strong>
+            </div>
+        </div>
+    </section>
+
+                    <!-- FILTROS -->
+                    <section class="records-filter-card">
+        <div class="records-filter-grid">
+            <div class="records-field">
+                <label for="searchRecords">Pesquisar paciente</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-search text-secondary"></i>
+                    </span>
+                    <input type="text" class="form-control" id="searchRecords"
+                        placeholder="Digite o nome do paciente...">
+                </div>
+            </div>
+            <button class="records-btn" id="clearFilters" type="button">
+                <i class="bi bi-x-circle"></i>
+                Limpar
+            </button>
+        </div>
+    </section>
+
+                    <!-- TABELA -->
+                    <section class="records-table-card">
+
+                        <div class="records-table-header">
+                            <h3>
+                                <i class="bi bi-clipboard2-pulse me-2 text-primary"></i>
+                                Registros clínicos
+                            </h3>
+
+                            <span id="recordsCount">0 registros encontrados</span>
+                        </div>
+
+                        <div class="records-table-wrapper">
+
+                            <table class="records-table">
+
+                                <thead>
+        <tr>
+            <th>Paciente</th>
+            <th>ID do prontuário</th>
+            <th>Criado em</th>
+            <th>Última atualização</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+                                <tbody id="recordsTableBody"></tbody>
+
+                            </table>
+
+                            <div class="records-empty" id="recordsEmpty">
+        <i class="bi bi-folder-x"></i>
+        <h4 id="recordsEmptyTitle">Nenhum prontuário encontrado</h4>
+        <p id="recordsEmptyMessage">Não há prontuários para exibir.</p>
+    </div>
+
+                        </div>
+
+                        </section>
+
+                    
+
+                </div>
+
+            </main>
+
+            <!-- FOOTER -->
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL COMPARTILHADO -->
+    <div data-component="modal"></div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ADMIN JS -->
+    <script src="../../assets/js/admin.js"></script>
+
+    <!-- =========================================
+         JAVASCRIPT - PRONTUÁRIOS
+    ========================================= -->
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+            const tableBody = document.getElementById("recordsTableBody");
+            const table = document.querySelector(".records-table");
+            const emptyState = document.getElementById("recordsEmpty");
+            const emptyTitle = document.getElementById("recordsEmptyTitle");
+            const emptyMessage = document.getElementById("recordsEmptyMessage");
+            const searchInput = document.getElementById("searchRecords");
+            const totalRecords = document.getElementById("totalRecords");
+            const recordsCount = document.getElementById("recordsCount");
+            const refreshButton = document.getElementById("refreshRecords");
+            const clearButton = document.getElementById("clearFilters");
+
+            let records = [];
+
+            const createButton = document.getElementById("openCreateRecord");
+            const createCard = document.getElementById("createRecordCard");
+            const createForm = document.getElementById("createRecordForm");
+            const cancelCreateButton = document.getElementById("cancelCreateRecord");
+            const patientSelect = document.getElementById("newRecordPatient");
+            const patientLoadMessage = document.getElementById("patientLoadMessage");
+            const createFeedback = document.getElementById("createRecordFeedback");
+            const submitCreateButton = document.getElementById("submitCreateRecord");
+
+            const usuario = window.AdminAuth.obterUsuario();
+            const podeCriarProntuario =
+                usuario?.tipo === "DENTISTA" &&
+                window.AdminAuth.possuiPermissao("prontuarios.add_prontuario");
+
+            const permissoesUsuario = Array.isArray(usuario?.permissoes)
+                ? usuario.permissoes
+                : [];
+            const podeVisualizarEvolucao =
+                permissoesUsuario.includes("prontuarios.view_evolucaoclinica");
+
+            if (podeCriarProntuario) {
+                createButton.hidden = false;
+            }
+
+            let patients = [];
+
+            async function loadPatients() {
+                patientSelect.innerHTML =
+                    '<option value="">Carregando pacientes...</option>';
+                patientSelect.disabled = true;
+                patientLoadMessage.textContent = "";
+
+                try {
+                    const resposta = await window.AdminAuth.requisicaoAPI("pacientes/");
+                    patients = Array.isArray(resposta)
+                        ? resposta
+                        : (resposta?.results || []);
+
+                    patientSelect.innerHTML =
+                        '<option value="">Selecione um paciente</option>';
+
+                    patients.forEach(patient => {
+                        const option = document.createElement("option");
+                        option.value = patient.id;
+                        option.textContent =
+                            patient.nome_completo || patient.nome || `Paciente #${patient.id}`;
+                        patientSelect.appendChild(option);
+                    });
+
+                    if (!patients.length) {
+                        patientLoadMessage.textContent =
+                            "Nenhum paciente disponível para sua conta. Verifique se há consultas vinculadas ao seu cadastro profissional.";
+                    }
+                } catch (error) {
+                    patients = [];
+                    patientSelect.innerHTML =
+                        '<option value="">Não foi possível carregar pacientes</option>';
+                    patientLoadMessage.textContent =
+                        error.message || "Erro ao consultar pacientes.";
+                } finally {
+                    patientSelect.disabled = patients.length === 0;
+                }
+            }
+
+            createButton.addEventListener("click", async () => {
+                createCard.hidden = false;
+                createFeedback.textContent = "";
+                await loadPatients();
+                createCard.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+
+            cancelCreateButton.addEventListener("click", () => {
+                createCard.hidden = true;
+                createForm.reset();
+                createFeedback.textContent = "";
+            });
+
+            createForm.addEventListener("submit", async event => {
+                event.preventDefault();
+
+                if (!podeCriarProntuario) {
+                    createFeedback.textContent =
+                        "Sua conta não possui autorização para criar prontuários.";
+                    return;
+                }
+
+                if (!patientSelect.value) {
+                    createFeedback.textContent = "Selecione um paciente.";
+                    return;
+                }
+
+                const payload = {
+                    paciente: Number(patientSelect.value),
+                    anamnese: document.getElementById("newRecordAnamnesis").value.trim(),
+                    historico_medico: document.getElementById("newRecordHistory").value.trim(),
+                    alergias: document.getElementById("newRecordAllergies").value.trim(),
+                    medicamentos_em_uso: document.getElementById("newRecordMedication").value.trim(),
+                    observacoes_clinicas: document.getElementById("newRecordNotes").value.trim()
+                };
+
+                submitCreateButton.disabled = true;
+                submitCreateButton.innerHTML =
+                    '<i class="bi bi-arrow-repeat"></i> Salvando...';
+                createFeedback.textContent = "";
+
+                try {
+                    await window.AdminAuth.requisicaoAPI("prontuarios/", {
+                        method: "POST",
+                        body: payload
+                    });
+
+                    createFeedback.textContent = "Prontuário criado com sucesso.";
+                    createForm.reset();
+                    createCard.hidden = true;
+                    await loadRecords();
+
+                } catch (error) {
+                    console.error("Erro ao criar prontuário:", error);
+                    createFeedback.textContent =
+                        error.message || "Não foi possível criar o prontuário.";
+                } finally {
+                    submitCreateButton.disabled = false;
+                    submitCreateButton.innerHTML =
+                        '<i class="bi bi-check-circle"></i> Salvar prontuário';
+                }
+            });
+
+
+
+            function escapeHTML(value) {
+                return String(value ?? "").replace(/[&<>"']/g, character => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                })[character]);
+            }
+
+            function formatDate(value) {
+                if (!value) return "Não informado";
+
+                const date = new Date(value);
+                if (Number.isNaN(date.getTime())) return "Não informado";
+
+                return date.toLocaleString("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short"
+                });
+            }
+
+            function setEmptyState(title, message) {
+                tableBody.innerHTML = "";
+                table.style.display = "none";
+                emptyTitle.textContent = title;
+                emptyMessage.textContent = message;
+                emptyState.style.display = "block";
+                recordsCount.textContent = "0 registros encontrados";
+            }
+
+            function renderRecords() {
+                const search = searchInput.value.trim().toLocaleLowerCase("pt-BR");
+
+                const filtered = records.filter(record =>
+                    String(record.paciente_nome || "")
+                        .toLocaleLowerCase("pt-BR")
+                        .includes(search)
+                );
+
+                tableBody.innerHTML = "";
+
+                filtered.forEach(record => {
+                    const patientName = record.paciente_nome || "Nome não disponível";
+                    const initials = patientName
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map(part => part.charAt(0))
+                        .join("")
+                        .toUpperCase();
+
+                    const params = new URLSearchParams({
+                        prontuario_id: String(record.id),
+                        paciente_id: String(record.paciente)
+                    });
+
+                    const query = params.toString();
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+                        <td>
+                            <div class="record-patient">
+                                <div class="record-avatar">${escapeHTML(initials)}</div>
+                                <div>
+                                    <strong>${escapeHTML(patientName)}</strong>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="record-number">#${escapeHTML(record.id)}</span>
+                        </td>
+                        <td>${formatDate(record.criado_em)}</td>
+                        <td>${formatDate(record.atualizado_em)}</td>
+                        <td>
+                            <a
+                                href="anamnese.html?prontuario_id=${encodeURIComponent(record.id)}"
+                                class="btn btn-sm btn-outline-secondary"
+                                aria-label="Ver anamnese de ${escapeHTML(patientName)}"
+                            >
+                                <i class="bi bi-clipboard2-pulse"></i>
+                                Ver Anamnese
+                            </a>
+                            ${podeVisualizarEvolucao ? `
+                            <a
+                                href="evolucao.html?${escapeHTML(query)}"
+                                class="btn btn-sm btn-outline-success"
+                                aria-label="Ver evolução clínica de ${escapeHTML(patientName)}"
+                            >
+                                <i class="bi bi-journal-medical"></i>
+                                Evolução clínica
+                            </a>
+                            ` : ""}
+                            <a
+                                href="odontograma.html?${escapeHTML(query)}"
+                                class="btn btn-sm btn-outline-primary"
+                                aria-label="Abrir odontograma de ${escapeHTML(patientName)}"
+                            >
+                                <i class="bi bi-clipboard2-check"></i>
+                                Abrir odontograma
+                            </a>
+                        </td>
+                    `;
+
+                    tableBody.appendChild(row);
+                });
+
+                totalRecords.textContent = records.length;
+                recordsCount.textContent =
+                    `${filtered.length} de ${records.length} prontuário(s)`;
+
+                if (filtered.length === 0) {
+                    setEmptyState(
+                        records.length === 0
+                            ? "Nenhum prontuário cadastrado"
+                            : "Nenhum resultado encontrado",
+                        records.length === 0
+                            ? "A API não retornou prontuários disponíveis para sua conta."
+                            : "Tente pesquisar por outro nome de paciente."
+                    );
+                    totalRecords.textContent = records.length;
+                    return;
+                }
+
+                emptyState.style.display = "none";
+                table.style.display = "table";
+            }
+
+            async function loadRecords() {
+                refreshButton.disabled = true;
+                refreshButton.innerHTML =
+                    '<i class="bi bi-arrow-repeat"></i> Carregando...';
+
+                setEmptyState(
+                    "Carregando prontuários",
+                    "Consultando os registros disponíveis na API."
+                );
+
+                try {
+                    const response = await window.AdminAuth.requisicaoAPI(
+                        "prontuarios/"
+                    );
+
+                    if (!Array.isArray(response)) {
+                        throw new Error(
+                            "A API retornou um formato inesperado para os prontuários."
+                        );
+                    }
+
+                    records = response;
+                    renderRecords();
+
+                } catch (error) {
+                    console.error("Erro ao carregar prontuários:", error);
+                    records = [];
+                    totalRecords.textContent = "—";
+
+                    setEmptyState(
+                        "Não foi possível carregar os prontuários",
+                        error.message || "Verifique sua sessão e tente novamente."
+                    );
+
+                } finally {
+                    refreshButton.disabled = false;
+                    refreshButton.innerHTML =
+                        '<i class="bi bi-arrow-clockwise"></i> Atualizar';
+                }
+            }
+
+            searchInput.addEventListener("input", renderRecords);
+
+            clearButton.addEventListener("click", () => {
+                searchInput.value = "";
+                renderRecords();
+            });
+
+            refreshButton.addEventListener("click", loadRecords);
+
+            await loadRecords();
+        });
+    </script>
+
+</body>
+
+</html>

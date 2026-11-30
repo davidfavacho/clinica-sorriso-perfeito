@@ -1,0 +1,1258 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Registro de evolução clínica dos pacientes.">
+    <title>Evolução Clínica | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .page-heading h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: #172b4d;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: .9rem;
+            margin: 0;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-custom {
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: white;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .btn-light-custom {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        .btn-light-custom:hover {
+            background: #f8fafc;
+        }
+
+        .patient-summary {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .patient-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            background: #eaf1ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .patient-info {
+            min-width: 0;
+        }
+
+        .patient-info h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0 0 5px;
+            color: #1e293b;
+        }
+
+        .patient-info p {
+            margin: 0;
+            color: #64748b;
+            font-size: .82rem;
+        }
+
+        .patient-status {
+            margin-left: auto;
+            color: #2563eb;
+            background: #eff6ff;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .evolution-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 17px;
+        }
+
+        .stat-card .stat-label {
+            font-size: .8rem;
+            color: #64748b;
+            margin-bottom: 9px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+
+        .content-card {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .content-card-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf1f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .content-card-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .content-card-body {
+            padding: 20px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-label {
+            color: #475569;
+            font-size: .82rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 43px;
+            border: 1px solid #dfe6ef;
+            border-radius: 8px;
+            font-size: .86rem;
+            color: #334155;
+        }
+
+        textarea.form-control {
+            min-height: 105px;
+            resize: vertical;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #93b4f8;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+        }
+
+        .evolution-list {
+            padding: 20px;
+        }
+
+        .evolution-item {
+            display: grid;
+            grid-template-columns: 52px 1fr;
+            gap: 15px;
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .evolution-item:not(:last-child)::before {
+            content: "";
+            position: absolute;
+            left: 25px;
+            top: 52px;
+            bottom: 0;
+            width: 2px;
+            background: #e7edf6;
+        }
+
+        .evolution-date {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .evolution-date strong {
+            font-size: 1.05rem;
+            line-height: 1.1;
+        }
+
+        .evolution-date span {
+            font-size: .65rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .evolution-content {
+            border: 1px solid #e8edf5;
+            border-radius: 11px;
+            padding: 16px;
+            min-width: 0;
+        }
+
+        .evolution-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .evolution-top h3 {
+            font-size: .95rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 5px;
+        }
+
+        .evolution-meta {
+            font-size: .77rem;
+            color: #64748b;
+        }
+
+        .evolution-description {
+            font-size: .84rem;
+            line-height: 1.65;
+            color: #475569;
+            margin: 12px 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .evolution-detail {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 11px 13px;
+            margin-top: 10px;
+        }
+
+        .evolution-detail strong {
+            display: block;
+            color: #334155;
+            font-size: .78rem;
+            margin-bottom: 4px;
+        }
+
+        .evolution-detail p {
+            color: #64748b;
+            font-size: .81rem;
+            margin: 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .evolution-actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .action-btn {
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            border-radius: 7px;
+            width: 33px;
+            height: 33px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+
+        .action-btn.delete:hover {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .7rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-concluido {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-pendente {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status-retorno {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .empty-state h3 {
+            color: #475569;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            font-size: .84rem;
+            margin: 0;
+        }
+
+        .form-section-title {
+            font-size: .92rem;
+            font-weight: 700;
+            color: #1e293b;
+            padding-bottom: 11px;
+            border-bottom: 1px solid #edf1f7;
+            margin: 22px 0 17px;
+        }
+
+        .form-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .required-mark {
+            color: #dc2626;
+        }
+
+        .notice-box {
+            display: flex;
+            gap: 10px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            padding: 13px;
+            color: #1e40af;
+            font-size: .8rem;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .notice-box i {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 20px;
+            border-top: 1px solid #edf1f7;
+            margin-top: 22px;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 13px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #edf1f7;
+            padding: 18px 20px;
+        }
+
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* Permite que o formulário respeite a altura e role dentro do modal. */
+        #evolutionModal .modal-content {
+            max-height: calc(100vh - 2rem);
+        }
+
+        #evolutionModal #evolutionForm {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        #evolutionModal .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #edf1f7;
+            padding: 15px 20px;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .page-actions {
+                width: 100%;
+            }
+
+            .page-actions button {
+                flex: 1;
+            }
+
+            .evolution-stats {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+            }
+
+            .stat-icon {
+                margin: 0;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-summary {
+                align-items: flex-start;
+            }
+
+            .patient-status {
+                display: none;
+            }
+
+            .evolution-item {
+                grid-template-columns: 42px 1fr;
+                gap: 10px;
+            }
+
+            .evolution-date {
+                width: 42px;
+                height: 46px;
+            }
+
+            .evolution-item:not(:last-child)::before {
+                left: 20px;
+                top: 46px;
+            }
+
+            .evolution-content {
+                padding: 12px;
+            }
+
+            .content-card-body {
+                padding: 14px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white !important;
+            }
+
+            .admin-sidebar,
+            .admin-header,
+            .admin-footer,
+            .page-actions,
+            .filters-card,
+            .evolution-actions,
+            .no-print,
+            [data-component="sidebar"],
+            [data-component="header"],
+            [data-component="footer"] {
+                display: none !important;
+            }
+
+            .admin-main {
+                margin: 0 !important;
+                width: 100% !important;
+            }
+
+            .admin-content {
+                padding: 0 !important;
+            }
+
+            .content-card,
+            .patient-summary,
+            .stat-card,
+            .evolution-content {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                break-inside: avoid;
+            }
+
+            .print-only {
+                display: block;
+            }
+
+            .evolution-item {
+                break-inside: avoid;
+            }
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Evolução clínica</h1>
+                    <p>Histórico de procedimentos e acompanhamentos dos pacientes.</p>
+                </div>
+
+                <div class="page-actions">
+                    <button class="btn-light-custom" type="button" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+
+                    <button class="btn-primary-custom" type="button" id="newEvolutionBtn">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Nova evolução
+                    </button>
+                </div>
+            </div>
+
+            <!-- PACIENTE -->
+
+            <section class="patient-summary">
+                <div class="patient-avatar">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <div class="patient-info">
+                    <h3 id="patientName">Todos os pacientes</h3>
+                    <p id="patientDetails">Selecione um paciente para visualizar seu histórico individual.</p>
+                </div>
+
+                <span class="patient-status" id="patientStatus">
+                    <i class="bi bi-clipboard2-pulse me-1"></i>
+                    Prontuário
+                </span>
+            </section>
+
+            <!-- INDICADOR E FILTROS REAIS -->
+
+            <section class="evolution-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-journal-medical"></i>
+                    </div>
+                    <div>
+                        <div class="stat-label">Evoluções encontradas</div>
+                        <div class="stat-value" id="totalEvolutions">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-card filters-card">
+                <div class="content-card-header">
+                    <h2>
+                        <i class="bi bi-funnel me-2 text-primary"></i>
+                        Filtrar evoluções
+                    </h2>
+                </div>
+                <div class="content-card-body">
+                    <div class="filter-grid">
+                        <div>
+                            <label class="form-label" for="searchEvolution">Pesquisar</label>
+                            <input
+                                type="search"
+                                class="form-control"
+                                id="searchEvolution"
+                                placeholder="Paciente, profissional ou conteúdo clínico..."
+                            >
+                        </div>
+                        <div>
+                            <label class="form-label" for="filterDate">Data do registro</label>
+                            <input type="date" class="form-control" id="filterDate">
+                        </div>
+                        <div>
+                            <button class="btn-light-custom w-100" type="button" id="clearFilters">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Limpar filtros
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HISTÓRICO -->
+
+            <section class="content-card">
+
+                <div class="content-card-header">
+                    <div>
+                        <h2>Histórico de evoluções</h2>
+                        <small class="text-muted" id="historySubtitle">Registros disponíveis no sistema</small>
+                    </div>
+
+                    <span class="badge bg-primary-subtle text-primary" id="resultCount">
+                        0 registros
+                    </span>
+                </div>
+
+                <div class="evolution-list" id="evolutionList">
+
+                    <div class="empty-state">
+                        <i class="bi bi-hourglass-split"></i>
+                        <h3>Carregando evoluções</h3>
+                        <p>Consultando os registros disponíveis na API.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <div class="notice-box">
+                <i class="bi bi-shield-lock"></i>
+                <div>
+                    <strong>Registro clínico oficial:</strong>
+                    as informações exibidas são obtidas da API da clínica.
+                    Evoluções registradas não podem ser editadas ou excluídas por esta tela.
+                    O profissional responsável e a data do registro são definidos pelo sistema.
+                </div>
+            </div>
+
+        </main>
+
+        <div data-component="footer"></div>
+
+    </div>
+
+</div>
+
+<div data-component="modal"></div>
+
+<!-- MODAL DE CADASTRO DE EVOLUÇÃO -->
+
+<div class="modal fade" id="evolutionModal" tabindex="-1"
+     aria-labelledby="evolutionModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="evolutionModalTitle">Nova evolução clínica</h5>
+                    <small class="text-muted">Registre informações verificadas do atendimento.</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Fechar"></button>
+            </div>
+
+            <form id="evolutionForm">
+                <div class="modal-body">
+                    <div class="notice-box">
+                        <i class="bi bi-shield-check"></i>
+                        <div>
+                            O profissional responsável e a data do registro serão identificados
+                            automaticamente pelo sistema. Evoluções salvas não poderão ser editadas
+                            ou excluídas nesta interface.
+                        </div>
+                    </div>
+
+                    <div id="evolutionFormError" class="alert alert-danger" role="alert" hidden></div>
+
+                    <h6 class="form-section-title">Identificação do prontuário</h6>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="formPatient">
+                                Prontuário do paciente <span class="required-mark">*</span>
+                            </label>
+                            <select class="form-select" id="formPatient" required>
+                                <option value="">Carregando prontuários disponíveis...</option>
+                            </select>
+                            <small class="text-muted">
+                                Somente prontuários disponibilizados pela API para sua conta.
+                            </small>
+                        </div>
+                    </div>
+
+                    <h6 class="form-section-title">Informações clínicas</h6>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="formComplaint">Queixa principal</label>
+                            <textarea class="form-control" id="formComplaint" rows="2"
+                                      placeholder="Queixa relatada pelo paciente..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="formDiagnosis">Diagnóstico</label>
+                            <textarea class="form-control" id="formDiagnosis" rows="2"
+                                      placeholder="Diagnóstico clínico..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="formProcedure">Procedimento realizado</label>
+                            <textarea class="form-control" id="formProcedure" rows="2"
+                                      placeholder="Descreva o procedimento efetivamente realizado..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="formEvolution">
+                                Evolução clínica <span class="required-mark">*</span>
+                            </label>
+                            <textarea class="form-control" id="formEvolution" rows="5"
+                                      placeholder="Descreva a evolução clínica do atendimento..."
+                                      required></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="formOrientations">
+                                Prescrição e orientações
+                            </label>
+                            <textarea class="form-control" id="formOrientations" rows="3"
+                                      placeholder="Prescrições e orientações fornecidas..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="formObservations">Observações</label>
+                            <textarea class="form-control" id="formObservations" rows="3"
+                                      placeholder="Outras observações clínicas..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-footer">
+                        <button type="button" class="btn-light-custom" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary-custom" id="submitEvolutionBtn">
+                            <i class="bi bi-check-lg me-1"></i>
+                            Registrar evolução
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    const API = window.AdminAuth;
+    const usuario = API.obterUsuario();
+    const permissoes = Array.isArray(usuario?.permissoes)
+        ? usuario.permissoes
+        : [];
+
+    // Não usar possuiPermissao(): ela pode conceder bypass implícito a superusuários.
+    const podeVisualizar = permissoes.includes("prontuarios.view_evolucaoclinica");
+    const podeCadastrar =
+        usuario?.tipo === "DENTISTA" &&
+        permissoes.includes("prontuarios.add_evolucaoclinica");
+
+    const modalElemento = document.getElementById("evolutionModal");
+    const modal = new bootstrap.Modal(modalElemento);
+    const listaElemento = document.getElementById("evolutionList");
+    const botaoNova = document.getElementById("newEvolutionBtn");
+    const formulario = document.getElementById("evolutionForm");
+    const seletorProntuario = document.getElementById("formPatient");
+    const botaoSalvar = document.getElementById("submitEvolutionBtn");
+    const erroFormulario = document.getElementById("evolutionFormError");
+
+    const parametros = new URLSearchParams(window.location.search);
+    const identificadorInicial =
+        parametros.get("prontuario_id") || parametros.get("id") || "";
+    const pacienteInicial = parametros.get("paciente_id") || "";
+
+    let evolucoes = [];
+    let prontuarios = [];
+    let prontuarioSelecionado = "";
+
+    function escapar(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[caractere]);
+    }
+
+    function colecao(resposta) {
+        if (Array.isArray(resposta)) return resposta;
+        if (Array.isArray(resposta?.results)) return resposta.results;
+        return [];
+    }
+
+    function dataLocal(valor) {
+        if (!valor) return "";
+        const data = new Date(valor);
+        if (Number.isNaN(data.getTime())) return "";
+        const ano = data.getFullYear();
+        const mes = String(data.getMonth() + 1).padStart(2, "0");
+        const dia = String(data.getDate()).padStart(2, "0");
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    function dataHoraFormatada(valor) {
+        if (!valor) return "Data não informada";
+        const data = new Date(valor);
+        if (Number.isNaN(data.getTime())) return "Data não disponível";
+        return new Intl.DateTimeFormat("pt-BR", {
+            dateStyle: "short",
+            timeStyle: "short"
+        }).format(data);
+    }
+
+    function dataPartes(valor) {
+        if (!valor) return { dia: "—", mes: "" };
+        const data = new Date(valor);
+        if (Number.isNaN(data.getTime())) return { dia: "—", mes: "" };
+        return {
+            dia: String(data.getDate()).padStart(2, "0"),
+            mes: new Intl.DateTimeFormat("pt-BR", { month: "short" })
+                .format(data).replace(".", "").toUpperCase()
+        };
+    }
+
+    function campo(texto, valor) {
+        if (!valor || !String(valor).trim()) return "";
+        return `
+            <div class="evolution-detail">
+                <strong>${texto}</strong>
+                <p>${escapar(valor).replace(/\n/g, "<br>")}</p>
+            </div>
+        `;
+    }
+
+    function prontuarioDoPaciente(id) {
+        return prontuarios.find(item => String(item.id) === String(id));
+    }
+
+    function renderizarResumoPaciente() {
+        const prontuario = prontuarioDoPaciente(prontuarioSelecionado);
+        const nome = prontuario?.paciente_nome || "";
+
+        document.getElementById("patientName").textContent =
+            nome || "Todos os pacientes";
+
+        document.getElementById("patientDetails").textContent = prontuario
+            ? `Prontuário nº ${prontuario.id}`
+            : "Exibindo os registros permitidos para sua conta.";
+
+        document.getElementById("patientStatus").textContent = "Prontuário";
+    }
+
+    function evolucoesFiltradas() {
+        const pesquisa = document.getElementById("searchEvolution")
+            .value.trim().toLocaleLowerCase("pt-BR");
+        const dataFiltro = document.getElementById("filterDate").value;
+
+        return evolucoes.filter(item => {
+            if (
+                prontuarioSelecionado &&
+                String(item.prontuario) !== String(prontuarioSelecionado)
+            ) return false;
+
+            if (dataFiltro && dataLocal(item.data_registro) !== dataFiltro) {
+                return false;
+            }
+
+            const conteudo = [
+                item.paciente_nome,
+                item.profissional_nome,
+                item.queixa_principal,
+                item.diagnostico,
+                item.procedimento_realizado,
+                item.evolucao,
+                item.prescricao_orientacoes,
+                item.observacoes
+            ].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+
+            return conteudo.includes(pesquisa);
+        }).sort((a, b) =>
+            String(b.data_registro || "").localeCompare(String(a.data_registro || ""))
+        );
+    }
+
+    function renderizarHistorico() {
+        const lista = evolucoesFiltradas();
+
+        document.getElementById("totalEvolutions").textContent = lista.length;
+        document.getElementById("resultCount").textContent =
+            `${lista.length} ${lista.length === 1 ? "registro" : "registros"}`;
+
+        document.getElementById("historySubtitle").textContent =
+            prontuarioSelecionado
+                ? "Histórico do prontuário selecionado"
+                : "Evoluções clínicas disponíveis conforme suas permissões";
+
+        if (!lista.length) {
+            const semRegistros = evolucoes.length === 0;
+            listaElemento.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-journal-medical"></i>
+                    <h3>${semRegistros
+                        ? "Nenhuma evolução registrada"
+                        : "Nenhuma evolução encontrada"}</h3>
+                    <p>${semRegistros
+                        ? "A API não retornou evoluções clínicas disponíveis para sua conta."
+                        : "Não há registros correspondentes aos filtros informados."}</p>
+                </div>
+            `;
+            return;
+        }
+
+        listaElemento.innerHTML = lista.map(item => {
+            const partes = dataPartes(item.data_registro);
+            return `
+                <article class="evolution-item">
+                    <div class="evolution-date">
+                        <strong>${escapar(partes.dia)}</strong>
+                        <span>${escapar(partes.mes)}</span>
+                    </div>
+
+                    <div class="evolution-content">
+                        <div class="evolution-top">
+                            <div>
+                                <h3>${escapar(item.procedimento_realizado || "Evolução clínica")}</h3>
+                                <div class="evolution-meta">
+                                    <i class="bi bi-person me-1"></i>
+                                    ${escapar(item.paciente_nome || "Paciente")}
+                                </div>
+                                <div class="evolution-meta mt-1">
+                                    <i class="bi bi-person-badge me-1"></i>
+                                    ${escapar(item.profissional_nome || "Profissional não informado")}
+                                    <span class="mx-1">•</span>
+                                    <i class="bi bi-clock me-1"></i>
+                                    ${escapar(dataHoraFormatada(item.data_registro))}
+                                </div>
+                            </div>
+                        </div>
+
+                        ${campo('<i class="bi bi-chat-left-text me-1"></i> Queixa principal', item.queixa_principal)}
+                        ${campo('<i class="bi bi-clipboard2-pulse me-1"></i> Diagnóstico', item.diagnostico)}
+                        ${campo('<i class="bi bi-journal-text me-1"></i> Evolução clínica', item.evolucao)}
+                        ${campo('<i class="bi bi-prescription2 me-1"></i> Prescrição e orientações', item.prescricao_orientacoes)}
+                        ${campo('<i class="bi bi-info-circle me-1"></i> Observações', item.observacoes)}
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    function preencherSeletorProntuarios() {
+        seletorProntuario.innerHTML =
+            '<option value="">Selecione um prontuário</option>';
+
+        prontuarios.forEach(prontuario => {
+            const opcao = document.createElement("option");
+            opcao.value = prontuario.id;
+            opcao.textContent =
+                `${prontuario.paciente_nome || "Paciente"} — Prontuário ${prontuario.id}`;
+            seletorProntuario.appendChild(opcao);
+        });
+
+        if (prontuarioSelecionado) {
+            seletorProntuario.value = prontuarioSelecionado;
+        }
+
+        if (!prontuarios.length) {
+            seletorProntuario.innerHTML =
+                '<option value="">Nenhum prontuário disponível para sua conta</option>';
+        }
+    }
+
+    async function carregarDados() {
+        if (!podeVisualizar) {
+            listaElemento.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-lock"></i>
+                    <h3>Acesso não autorizado</h3>
+                    <p>Sua conta não possui a permissão individual de consulta de evoluções clínicas.</p>
+                </div>
+            `;
+            return;
+        }
+
+        listaElemento.innerHTML = `
+            <div class="empty-state">
+                <i class="bi bi-hourglass-split"></i>
+                <h3>Carregando evoluções</h3>
+                <p>Consultando a API da clínica.</p>
+            </div>
+        `;
+
+        const resultados = await Promise.allSettled([
+            API.requisicaoAPI("evolucoes-clinicas/"),
+            API.requisicaoAPI("prontuarios/")
+        ]);
+
+        if (resultados[0].status === "fulfilled") {
+            evolucoes = colecao(resultados[0].value);
+        } else {
+            evolucoes = [];
+            listaElemento.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <h3>Não foi possível carregar as evoluções</h3>
+                    <p>${escapar(resultados[0].reason?.message || "Erro ao consultar a API.")}</p>
+                </div>
+            `;
+            return;
+        }
+
+        if (resultados[1].status === "fulfilled") {
+            prontuarios = colecao(resultados[1].value);
+        } else {
+            prontuarios = [];
+            console.error("Falha ao carregar prontuários:", resultados[1].reason);
+        }
+
+        if (!prontuarioSelecionado && (identificadorInicial || pacienteInicial)) {
+            const encontrado = prontuarios.find(item =>
+                (identificadorInicial && (
+                    String(item.id) === String(identificadorInicial) ||
+                    String(item.paciente) === String(identificadorInicial)
+                )) ||
+                (pacienteInicial && String(item.paciente) === String(pacienteInicial))
+            );
+            if (encontrado) prontuarioSelecionado = String(encontrado.id);
+        }
+
+        preencherSeletorProntuarios();
+        renderizarResumoPaciente();
+        renderizarHistorico();
+    }
+
+    function abrirCadastro() {
+        if (!podeCadastrar) return;
+
+        formulario.reset();
+        erroFormulario.hidden = true;
+        erroFormulario.textContent = "";
+        preencherSeletorProntuarios();
+
+        if (!prontuarios.length) {
+            erroFormulario.textContent =
+                "Não há prontuários disponíveis para sua conta. Nenhum registro foi criado.";
+            erroFormulario.hidden = false;
+        }
+
+        botaoSalvar.disabled = !prontuarios.length;
+        modal.show();
+    }
+
+    formulario.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        if (!podeCadastrar) return;
+
+        const prontuarioId = seletorProntuario.value;
+        const evolucao = document.getElementById("formEvolution").value.trim();
+
+        if (!prontuarioId || !prontuarioDoPaciente(prontuarioId)) {
+            erroFormulario.textContent = "Selecione um prontuário real disponível para sua conta.";
+            erroFormulario.hidden = false;
+            return;
+        }
+
+        if (!evolucao) {
+            erroFormulario.textContent = "O campo evolução clínica é obrigatório.";
+            erroFormulario.hidden = false;
+            return;
+        }
+
+        const dados = {
+            prontuario: Number(prontuarioId),
+            queixa_principal: document.getElementById("formComplaint").value.trim(),
+            diagnostico: document.getElementById("formDiagnosis").value.trim(),
+            procedimento_realizado: document.getElementById("formProcedure").value.trim(),
+            evolucao,
+            prescricao_orientacoes: document.getElementById("formOrientations").value.trim(),
+            observacoes: document.getElementById("formObservations").value.trim()
+        };
+
+        botaoSalvar.disabled = true;
+        botaoSalvar.textContent = "Registrando...";
+
+        try {
+            await API.requisicaoAPI("evolucoes-clinicas/", {
+                method: "POST",
+                body: dados
+            });
+
+            prontuarioSelecionado = String(prontuarioId);
+            await carregarDados();
+            renderizarResumoPaciente();
+            modal.hide();
+        } catch (erro) {
+            const detalhe = erro?.dados
+                ? (typeof erro.dados === "string" ? erro.dados : JSON.stringify(erro.dados))
+                : erro.message;
+
+            erroFormulario.textContent =
+                `Não foi possível registrar a evolução: ${detalhe}`;
+            erroFormulario.hidden = false;
+        } finally {
+            botaoSalvar.disabled = false;
+            botaoSalvar.innerHTML = '<i class="bi bi-check-lg me-1"></i> Registrar evolução';
+        }
+    });
+
+    botaoNova.style.display = podeCadastrar ? "" : "none";
+    botaoNova.disabled = !podeCadastrar;
+
+    botaoNova.addEventListener("click", abrirCadastro);
+    document.getElementById("searchEvolution")
+        .addEventListener("input", renderizarHistorico);
+    document.getElementById("filterDate")
+        .addEventListener("change", renderizarHistorico);
+
+    document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("searchEvolution").value = "";
+        document.getElementById("filterDate").value = "";
+        renderizarHistorico();
+    });
+
+    await carregarDados();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1200 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Gestão de profissionais da Clínica Sorriso Perfeito.">
+
+    <title>Profissionais | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        /* =========================================
+           GESTÃO DE PROFISSIONAIS
+        ========================================= */
+
+        .professionals-page {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .professionals-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .professionals-heading h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .professionals-heading p {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .btn-new-professional {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-new-professional:hover {
+            background: #1d4ed8;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* INDICADORES */
+
+        .professional-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .professional-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .professional-stat-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 1.35rem;
+        }
+
+        .stat-blue {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .stat-green {
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .stat-orange {
+            color: #ea580c;
+            background: #fff7ed;
+        }
+
+        .stat-purple {
+            color: #7c3aed;
+            background: #f5f3ff;
+        }
+
+        .professional-stat-info {
+            min-width: 0;
+        }
+
+        .professional-stat-info span {
+            display: block;
+            color: #64748b;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+        }
+
+        .professional-stat-info strong {
+            display: block;
+            color: #1e293b;
+            font-size: 1.45rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        /* PAINEL */
+
+        .professionals-panel {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .professionals-panel-header {
+            padding: 20px 22px;
+            border-bottom: 1px solid #edf0f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .professionals-panel-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 4px;
+        }
+
+        .professionals-panel-header p {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .professionals-count {
+            color: #64748b;
+            font-size: 0.82rem;
+        }
+
+        /* FILTROS */
+
+        .professionals-filters {
+            padding: 18px 22px;
+            display: grid;
+            grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(160px, 1fr));
+            gap: 12px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .professional-search {
+            position: relative;
+        }
+
+        .professional-search i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .professional-search input {
+            padding-left: 39px;
+        }
+
+        .professionals-filters .form-control,
+        .professionals-filters .form-select {
+            min-height: 42px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            box-shadow: none;
+        }
+
+        .professionals-filters .form-control:focus,
+        .professionals-filters .form-select:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+
+        /* TABELA */
+
+        .professionals-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .professionals-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .professionals-table thead {
+            background: #f8fafc;
+        }
+
+        .professionals-table th {
+            padding: 14px 18px;
+            color: #64748b;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.035em;
+            white-space: nowrap;
+            border-bottom: 1px solid #e8edf4;
+        }
+
+        .professionals-table td {
+            padding: 15px 18px;
+            color: #475569;
+            font-size: 0.83rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .professionals-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .professionals-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .professional-person {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 210px;
+        }
+
+        .professional-avatar {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .professional-person-info strong {
+            display: block;
+            color: #1e293b;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .professional-person-info span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.73rem;
+        }
+
+        .professional-specialty {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 0.74rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .professional-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 600;
+        }
+
+        .professional-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-active {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .status-inactive {
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        .professional-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .professional-action-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: #64748b;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .professional-action-btn:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .professional-action-btn.danger:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        /* ESTADO VAZIO */
+
+        .professionals-empty {
+            display: none;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .professionals-empty i {
+            display: block;
+            color: #cbd5e1;
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .professionals-empty h4 {
+            color: #334155;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .professionals-empty p {
+            color: #94a3b8;
+            font-size: 0.82rem;
+            margin: 0;
+        }
+
+        /* RODAPÉ DA TABELA */
+
+        .professionals-table-footer {
+            padding: 15px 22px;
+            border-top: 1px solid #edf0f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .professionals-table-footer p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.78rem;
+        }
+
+        .professionals-demo-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 14px 16px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 9px;
+            color: #92400e;
+            font-size: 0.8rem;
+        }
+
+        .professionals-demo-notice i {
+            font-size: 1rem;
+            margin-top: 1px;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 1100px) {
+            .professional-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .professionals-filters {
+                grid-template-columns: 1fr 1fr;
+                padding: 16px;
+            }
+
+            .professional-search {
+                grid-column: 1 / -1;
+            }
+
+            .professionals-panel-header {
+                padding: 17px;
+            }
+
+            .professionals-table-footer {
+                padding: 14px 17px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .professionals-page {
+                gap: 18px;
+            }
+
+            .professionals-heading {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .professionals-heading h2 {
+                font-size: 1.15rem;
+            }
+
+            .btn-new-professional {
+                width: 100%;
+            }
+
+            .professional-stats {
+                gap: 10px;
+            }
+
+            .professional-stat-card {
+                padding: 13px 11px;
+                gap: 9px;
+            }
+
+            .professional-stat-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+                border-radius: 9px;
+            }
+
+            .professional-stat-info span {
+                font-size: 0.68rem;
+            }
+
+            .professional-stat-info strong {
+                font-size: 1.15rem;
+            }
+
+            .professionals-filters {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .professional-search {
+                grid-column: auto;
+            }
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <!-- =========================================
+         ESTRUTURA ADMINISTRATIVA
+    ========================================== -->
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <div data-component="sidebar"></div>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="admin-page-container professionals-page">
+
+                    <!-- CABEÇALHO DA PÁGINA -->
+                    <section class="professionals-heading">
+
+                        <div>
+                            <h2>Gestão de profissionais</h2>
+
+                            <p>
+                                Gerencie os dentistas cadastrados na clínica.
+                            </p>
+                        </div>
+
+                        <a href="cadastrar.html" class="btn-new-professional">
+                            <i class="bi bi-plus-lg"></i>
+                            Novo profissional
+                        </a>
+
+                    </section>
+
+                    <!-- INDICADORES -->
+                    <section class="professional-stats">
+
+                        <article class="professional-stat-card">
+
+                            <div class="professional-stat-icon stat-blue">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                            <div class="professional-stat-info">
+                                <span>Total de profissionais</span>
+                                <strong id="totalProfessionals">00</strong>
+                            </div>
+
+                        </article>
+
+                        <article class="professional-stat-card">
+
+                            <div class="professional-stat-icon stat-green">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+
+                            <div class="professional-stat-info">
+                                <span>Profissionais ativos</span>
+                                <strong id="activeProfessionals">00</strong>
+                            </div>
+
+                        </article>
+
+                        <article class="professional-stat-card">
+
+                            <div class="professional-stat-icon stat-orange">
+                                <i class="bi bi-person-dash"></i>
+                            </div>
+
+                            <div class="professional-stat-info">
+                                <span>Profissionais inativos</span>
+                                <strong id="inactiveProfessionals">00</strong>
+                            </div>
+
+                        </article>
+
+                        <article class="professional-stat-card">
+
+                            <div class="professional-stat-icon stat-purple">
+                                <i class="bi bi-award"></i>
+                            </div>
+
+                            <div class="professional-stat-info">
+                                <span>Especialidades</span>
+                                <strong id="totalSpecialties">00</strong>
+                            </div>
+
+                        </article>
+
+                    </section>
+
+                    <!-- PAINEL DE PROFISSIONAIS -->
+                    <section class="professionals-panel">
+
+                        <div class="professionals-panel-header">
+
+                            <div>
+                                <h3>Profissionais cadastrados</h3>
+
+                                <p>
+                                    Consulte e gerencie os profissionais da clínica.
+                                </p>
+                            </div>
+
+                            <span class="professionals-count" id="professionalsCount">
+                                0 registros
+                            </span>
+
+                        </div>
+
+                        <!-- PESQUISA E FILTROS -->
+                        <div class="professionals-filters">
+
+                            <div class="professional-search">
+
+                                <i class="bi bi-search"></i>
+
+                                <input
+                                    type="search"
+                                    class="form-control"
+                                    id="searchProfessional"
+                                    placeholder="Pesquisar por nome, CRO ou e-mail..."
+                                    aria-label="Pesquisar profissionais"
+                                >
+
+                            </div>
+
+                            <select
+                                class="form-select"
+                                id="filterSpecialty"
+                                aria-label="Filtrar por especialidade"
+                            >
+                                <option value="">Todas as especialidades</option>
+                            </select>
+
+                            <select
+                                class="form-select"
+                                id="filterStatus"
+                                aria-label="Filtrar por situação"
+                            >
+                                <option value="">Todas as situações</option>
+                                <option value="ativo">Ativos</option>
+                                <option value="inativo">Inativos</option>
+                            </select>
+
+                        </div>
+
+                        <!-- TABELA -->
+                        <div class="professionals-table-wrapper">
+
+                            <table class="professionals-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Profissional</th>
+                                        <th>Especialidade</th>
+                                        <th>Registro CRO</th>
+                                        <th>Contato</th>
+                                        <th>Situação</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="professionalsTableBody">
+                                    <!-- Preenchido pelo JavaScript -->
+                                </tbody>
+
+                            </table>
+
+                            <!-- ESTADO VAZIO -->
+                            <div class="professionals-empty" id="professionalsEmpty">
+
+                                <i class="bi bi-person-x"></i>
+
+                                <h4>Nenhum profissional encontrado</h4>
+
+                                <p>
+                                    Tente alterar os filtros ou realizar outra pesquisa.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <!-- RODAPÉ -->
+                        <div class="professionals-table-footer">
+
+                            <p id="professionalsResult">
+                                Carregando dentistas...
+                            </p>
+
+                            <a href="especialidades.html" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-award me-1"></i>
+                                Gerenciar especialidades
+                            </a>
+
+                        </div>
+
+                    </section>
+
+
+
+                    </div>
+
+                </div>
+
+            </main>
+
+            <!-- FOOTER -->
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL COMPARTILHADO -->
+    <div data-component="modal"></div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JAVASCRIPT ADMINISTRATIVO -->
+    <script src="../../assets/js/admin.js"></script>
+
+    <!-- JAVASCRIPT DA PÁGINA -->
+    <script>
+        /* =========================================
+           DADOS REAIS DA API
+        ========================================= */
+
+        let professionals = [];
+
+        const API_ENDPOINT = "/profissionais/";
+
+        /* =========================================
+           ELEMENTOS
+        ========================================= */
+
+        const tableBody = document.getElementById("professionalsTableBody");
+        const searchInput = document.getElementById("searchProfessional");
+        const specialtyFilter = document.getElementById("filterSpecialty");
+        const statusFilter = document.getElementById("filterStatus");
+        const emptyState = document.getElementById("professionalsEmpty");
+        const table = document.querySelector(".professionals-table");
+
+        /* =========================================
+           ESPECIALIDADES
+        ========================================= */
+
+        function initializeSpecialties() {
+            specialtyFilter.replaceChildren();
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Todas as especialidades";
+            specialtyFilter.appendChild(defaultOption);
+
+            const specialties = [
+                ...new Set(professionals.map(item => item.specialty).filter(Boolean))
+            ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+            specialties.forEach(specialty => {
+                const option = document.createElement("option");
+                option.value = specialty;
+                option.textContent = specialty;
+                specialtyFilter.appendChild(option);
+            });
+        }
+
+        /* =========================================
+           INDICADORES
+        ========================================= */
+
+        function updateStatistics() {
+            const total = professionals.length;
+            const active = professionals.filter(item => item.status === "ativo").length;
+            const inactive = professionals.filter(item => item.status === "inativo").length;
+            const specialties = new Set(
+                professionals.map(item => item.specialty).filter(Boolean)
+            ).size;
+
+            document.getElementById("totalProfessionals").textContent =
+                String(total).padStart(2, "0");
+
+            document.getElementById("activeProfessionals").textContent =
+                String(active).padStart(2, "0");
+
+            document.getElementById("inactiveProfessionals").textContent =
+                String(inactive).padStart(2, "0");
+
+            document.getElementById("totalSpecialties").textContent =
+                String(specialties).padStart(2, "0");
+        }
+
+        /* =========================================
+           TABELA
+        ========================================= */
+
+        function renderProfessionals(data) {
+            tableBody.replaceChildren();
+
+            data.forEach(professional => {
+                const initials = professional.name
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(name => name[0])
+                    .join("")
+                    .toUpperCase();
+
+                const row = document.createElement("tr");
+
+                const personCell = document.createElement("td");
+                const person = document.createElement("div");
+                person.className = "professional-person";
+
+                const avatar = document.createElement("div");
+                avatar.className = "professional-avatar";
+                avatar.textContent = initials;
+
+                const personInfo = document.createElement("div");
+                personInfo.className = "professional-person-info";
+
+                const personName = document.createElement("strong");
+                personName.textContent = professional.name;
+
+                const personEmail = document.createElement("span");
+                personEmail.textContent = professional.email;
+
+                personInfo.append(personName, personEmail);
+                person.append(avatar, personInfo);
+                personCell.appendChild(person);
+
+                const specialtyCell = document.createElement("td");
+                const specialty = document.createElement("span");
+                specialty.className = "professional-specialty";
+                specialty.textContent = professional.specialty;
+                specialtyCell.appendChild(specialty);
+
+                const croCell = document.createElement("td");
+                croCell.textContent = `CRO-${professional.state} ${professional.cro}`;
+
+                const phoneCell = document.createElement("td");
+                phoneCell.textContent = professional.phone;
+
+                const statusCell = document.createElement("td");
+                const status = document.createElement("span");
+
+                status.className = professional.status === "ativo"
+                    ? "professional-status status-active"
+                    : "professional-status status-inactive";
+
+                status.textContent = professional.status === "ativo" ? "Ativo" : "Inativo";
+                statusCell.appendChild(status);
+
+                const actionsCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "professional-actions";
+
+                const viewButton = createActionButton(
+                    "bi-eye",
+                    "Visualizar profissional",
+                    () => showProfessionalDetails(professional.id)
+                );
+
+                actions.appendChild(viewButton);
+
+                if (window.AdminAuth?.possuiPermissao("profissionais.change_profissional")) {
+                    const editButton = createActionButton(
+                        "bi-pencil",
+                        "Editar profissional",
+                        () => editProfessional(professional.id)
+                    );
+
+                    const toggleButton = createActionButton(
+                        professional.status === "ativo" ? "bi-person-dash" : "bi-person-check",
+                        professional.status === "ativo" ? "Inativar profissional" : "Ativar profissional",
+                        () => toggleProfessionalStatus(professional.id)
+                    );
+
+                    if (professional.status === "ativo") {
+                        toggleButton.classList.add("danger");
+                    }
+
+                    actions.append(editButton, toggleButton);
+                }
+
+                actionsCell.appendChild(actions);
+
+                row.append(
+                    personCell,
+                    specialtyCell,
+                    croCell,
+                    phoneCell,
+                    statusCell,
+                    actionsCell
+                );
+
+                tableBody.appendChild(row);
+            });
+
+            emptyState.style.display = data.length === 0 ? "block" : "none";
+            table.style.display = data.length === 0 ? "none" : "table";
+
+            document.getElementById("professionalsCount").textContent =
+                `${data.length} ${data.length === 1 ? "registro" : "registros"}`;
+
+            document.getElementById("professionalsResult").textContent =
+                `Exibindo ${data.length} de ${professionals.length} profissionais.`;
+        }
+
+        /* =========================================
+           BOTÕES
+        ========================================= */
+
+        function createActionButton(icon, label, callback) {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "professional-action-btn";
+            button.setAttribute("aria-label", label);
+            button.title = label;
+
+            const iconElement = document.createElement("i");
+            iconElement.className = `bi ${icon}`;
+            iconElement.setAttribute("aria-hidden", "true");
+
+            button.appendChild(iconElement);
+            button.addEventListener("click", callback);
+
+            return button;
+        }
+
+        /* =========================================
+           FILTROS E PESQUISA
+        ========================================= */
+
+        function filterProfessionals() {
+            const search = searchInput.value.trim().toLowerCase();
+            const specialty = specialtyFilter.value;
+            const status = statusFilter.value;
+
+            const filtered = professionals.filter(professional => {
+                const matchesSearch =
+                    professional.name.toLowerCase().includes(search) ||
+                    professional.email.toLowerCase().includes(search) ||
+                    professional.cro.toLowerCase().includes(search) ||
+                    professional.specialty.toLowerCase().includes(search);
+
+                const matchesSpecialty =
+                    !specialty || professional.specialty === specialty;
+
+                const matchesStatus =
+                    !status || professional.status === status;
+
+                return matchesSearch && matchesSpecialty && matchesStatus;
+            });
+
+            renderProfessionals(filtered);
+        }
+
+        /* =========================================
+           DETALHES
+        ========================================= */
+
+        function showProfessionalDetails(id) {
+            const professional = professionals.find(item => item.id === id);
+            if (!professional) return;
+
+            const content = `
+                <div class="professional-details">
+                    <p><strong>Nome:</strong> ${escapeHTML(professional.name)}</p>
+                    <p><strong>E-mail:</strong> ${escapeHTML(professional.email)}</p>
+                    <p><strong>Telefone:</strong> ${escapeHTML(professional.phone)}</p>
+                    <p><strong>Especialidade:</strong> ${escapeHTML(professional.specialty)}</p>
+                    <p><strong>Registro:</strong> CRO-${escapeHTML(professional.state)} ${escapeHTML(professional.cro)}</p>
+                    <p><strong>Situação:</strong> ${professional.status === "ativo" ? "Ativo" : "Inativo"}</p>
+                </div>
+            `;
+
+            if (window.AdminModal) {
+                window.AdminModal.open({
+                    title: "Dados do profissional",
+                    description: "Informações cadastrais do profissional.",
+                    content,
+                    icon: "bi-person-badge",
+                    showCancel: false,
+                    confirmText: "Fechar"
+                });
+            } else {
+                alert(`${professional.name}\n${professional.specialty}\nCRO-${professional.state} ${professional.cro}`);
+            }
+        }
+
+        /* =========================================
+           EDIÇÃO
+        ========================================= */
+
+        function editProfessional(id) {
+            window.location.href = `cadastrar.html?id=${id}`;
+        }
+
+        /* =========================================
+           ATIVAR / INATIVAR NA API
+        ========================================= */
+
+        async function persistProfessionalStatus(id, newStatus) {
+            try {
+                await window.AdminAuth.requisicaoAPI(`${API_ENDPOINT}${id}/`, {
+                    method: "PATCH",
+                    body: { ativo: newStatus === "ativo" }
+                });
+
+                const professional = professionals.find(item => item.id === id);
+                if (professional) {
+                    professional.status = newStatus;
+                }
+
+                updateStatistics();
+                filterProfessionals();
+
+                window.AdminModal?.close();
+            } catch (error) {
+                console.error("Erro ao alterar situação do dentista:", error);
+
+                alert(
+                    error.message ||
+                    "Não foi possível alterar a situação. Tente novamente."
+                );
+            }
+        }
+
+        function toggleProfessionalStatus(id) {
+            const professional = professionals.find(item => item.id === id);
+            if (!professional) return;
+
+            const newStatus = professional.status === "ativo" ? "inativo" : "ativo";
+
+            const message = newStatus === "ativo"
+                ? "Deseja ativar este dentista?"
+                : "Deseja inativar este dentista?";
+
+            const confirmChange = () => {
+                persistProfessionalStatus(id, newStatus);
+                return false;
+            };
+
+            if (window.AdminModal) {
+                window.AdminModal.open({
+                    title: "Alterar situação",
+                    description: message,
+                    icon: "bi-exclamation-circle",
+                    confirmText: "Confirmar",
+                    onConfirm: confirmChange
+                });
+            } else if (confirm(message)) {
+                persistProfessionalStatus(id, newStatus);
+            }
+        }
+
+        /* =========================================
+           PROTEÇÃO DE TEXTO HTML
+        ========================================= */
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => {
+                const entities = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                };
+
+                return entities[character];
+            });
+        }
+
+        /* =========================================
+           CARREGAR DENTISTAS DA API
+        ========================================= */
+
+        async function loadProfessionals() {
+            tableBody.replaceChildren();
+
+            const loadingRow = document.createElement("tr");
+            const loadingCell = document.createElement("td");
+            loadingCell.colSpan = 6;
+            loadingCell.textContent = "Carregando dentistas...";
+            loadingCell.style.textAlign = "center";
+            loadingRow.appendChild(loadingCell);
+            tableBody.appendChild(loadingRow);
+
+            try {
+                const autenticado = await window.AdminAuth.aguardarAutenticacao();
+
+                if (!autenticado) {
+                    throw new Error("Sua sessão não está autenticada. Faça login novamente.");
+                }
+
+                const botaoNovoProfissional = document.querySelector(".btn-new-professional");
+
+                if (
+                    botaoNovoProfissional &&
+                    !window.AdminAuth.possuiPermissao("profissionais.add_profissional")
+                ) {
+                    botaoNovoProfissional.style.display = "none";
+                }
+
+                const resposta = await window.AdminAuth.requisicaoAPI(API_ENDPOINT);
+
+                const registros = Array.isArray(resposta)
+                    ? resposta
+                    : resposta?.results;
+
+                if (!Array.isArray(registros)) {
+                    throw new Error("A API retornou um formato de dados inesperado.");
+                }
+
+                professionals = registros.map(professional => ({
+                    id: professional.id,
+                    name: professional.nome_completo || "",
+                    email: professional.email || "",
+                    phone: professional.telefone || "",
+                    specialty: professional.especialidade_display || professional.especialidade || "",
+                    cro: professional.cro || "",
+                    state: professional.cro_uf || "",
+                    status: professional.ativo ? "ativo" : "inativo"
+                }));
+
+                initializeSpecialties();
+                updateStatistics();
+                filterProfessionals();
+
+            } catch (error) {
+                console.error("Erro ao carregar dentistas:", error);
+
+                professionals = [];
+                initializeSpecialties();
+                updateStatistics();
+
+                tableBody.replaceChildren();
+                table.style.display = "none";
+                emptyState.style.display = "block";
+
+                const titulo = emptyState.querySelector("h4");
+                const descricao = emptyState.querySelector("p");
+
+                if (titulo) titulo.textContent = "Não foi possível carregar os dentistas";
+                if (descricao) {
+                    descricao.textContent =
+                        error.message || "Verifique sua conexão e tente novamente.";
+                }
+
+                document.getElementById("professionalsCount").textContent = "0 registros";
+                document.getElementById("professionalsResult").textContent =
+                    "Não foi possível consultar os registros.";
+            }
+        }
+
+        /* =========================================
+           EVENTOS E INICIALIZAÇÃO
+        ========================================= */
+
+        searchInput.addEventListener("input", filterProfessionals);
+        specialtyFilter.addEventListener("change", filterProfessionals);
+        statusFilter.addEventListener("change", filterProfessionals);
+
+        loadProfessionals();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,719 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Consultas | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .consultations-page {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .consultation-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-icon.orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .stat-icon.green {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .stat-icon.red {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 23px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .stat-card span {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .consultations-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .consultations-card-header {
+            padding: 20px;
+            border-bottom: 1px solid #edf0f5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .consultations-card-header h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .consultations-card-header p {
+            font-size: 12px;
+            color: #64748b;
+            margin: 5px 0 0;
+        }
+
+        .consultations-filters {
+            display: grid;
+            grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(140px, 1fr));
+            gap: 12px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .filter-search {
+            position: relative;
+        }
+
+        .filter-search i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .filter-search input {
+            width: 100%;
+            padding: 10px 12px 10px 37px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .filter-search input:focus,
+        .consultations-filters select:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+        }
+
+        .consultations-filters select,
+        .consultations-filters input[type="date"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #475569;
+            background: #fff;
+            min-width: 0;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .consultations-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .consultations-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            font-weight: 700;
+            padding: 14px 16px;
+            white-space: nowrap;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .consultations-table td {
+            padding: 15px 16px;
+            border-bottom: 1px solid #edf0f5;
+            vertical-align: middle;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .consultations-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .patient-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 170px;
+        }
+
+        .patient-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .patient-cell strong {
+            display: block;
+            color: #1e293b;
+            font-size: 12px;
+        }
+
+        .patient-cell small {
+            display: block;
+            color: #94a3b8;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .professional-cell strong {
+            display: block;
+            color: #334155;
+            font-size: 11px;
+        }
+
+        .professional-cell small {
+            display: block;
+            color: #94a3b8;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .appointment-date {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .appointment-date strong {
+            color: #334155;
+            font-size: 11px;
+        }
+
+        .appointment-date small {
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-badge.agendada {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .status-badge.confirmada {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .status-badge.em_andamento {
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+
+        .status-badge.concluida {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .status-badge.cancelada {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .status-badge.faltou {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            border-radius: 7px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .action-btn:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+
+        .table-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .table-footer span {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            color: #cbd5e1;
+        }
+
+        .empty-state h3 {
+            font-size: 15px;
+            color: #334155;
+            margin-top: 12px;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+            margin: 5px 0 0;
+        }
+
+        .modal-info-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .modal-info-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .modal-info-item i {
+            font-size: 17px;
+            color: #2563eb;
+            width: 22px;
+        }
+
+        .modal-info-item strong {
+            display: block;
+            font-size: 12px;
+            color: #334155;
+        }
+
+        .modal-info-item span {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 1100px) {
+            .consultation-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .consultations-filters {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .consultation-stats {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 12px;
+                gap: 8px;
+            }
+
+            .stat-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+
+            .stat-card strong {
+                font-size: 18px;
+            }
+
+            .stat-card span {
+                font-size: 10px;
+            }
+
+            .consultations-filters {
+                grid-template-columns: 1fr;
+                padding: 14px;
+            }
+
+            .consultations-card-header {
+                padding: 16px;
+            }
+
+            .table-footer {
+                padding: 14px;
+            }
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+
+            <div class="consultations-page">
+
+                <!-- CABEÇALHO -->
+
+                <section class="page-heading">
+
+                    <div>
+                        <h1>Consultas</h1>
+                        <p>Gerencie os atendimentos e acompanhe os agendamentos.</p>
+                    </div>
+
+                    <a href="cadastrar.html" class="btn btn-primary" data-permission-access="agenda.add_consulta">
+                        <i class="bi bi-plus-lg me-2"></i>
+                        Nova consulta
+                    </a>
+
+                </section>
+
+                <!-- INDICADORES -->
+
+                <section class="consultation-stats">
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="bi bi-calendar2-week"></i>
+                        </div>
+                        <div>
+                            <strong id="totalCount">0</strong>
+                            <span>Total de consultas</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <div>
+                            <strong id="pendingCount">0</strong>
+                            <span>Pendentes</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div>
+                            <strong id="completedCount">0</strong>
+                            <span>Realizadas</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                        <div>
+                            <strong id="cancelledCount">0</strong>
+                            <span>Canceladas</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- LISTAGEM -->
+
+                <section class="consultations-card">
+
+                    <div class="consultations-card-header">
+
+                        <div>
+                            <h2>Lista de consultas</h2>
+                            <p>Consulte e gerencie os agendamentos cadastrados.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- FILTROS -->
+
+                    <div class="consultations-filters">
+
+                        <div class="filter-search">
+                            <i class="bi bi-search"></i>
+                            <input
+                                type="search"
+                                id="searchInput"
+                                placeholder="Buscar paciente ou profissional..."
+                            >
+                        </div>
+
+                        <input type="date" id="dateFilter" aria-label="Filtrar por data">
+
+                        <select id="professionalFilter">
+                            <option value="">Todos os profissionais</option>
+                            <option value="Dra. Ana Paula">Dra. Ana Paula</option>
+                            <option value="Dr. Carlos Mendes">Dr. Carlos Mendes</option>
+                            <option value="Dra. Juliana Costa">Dra. Juliana Costa</option>
+                        </select>
+
+                        <select id="statusFilter">
+                            <option value="">Todos os status</option>
+                            <option value="confirmada">Confirmadas</option>
+                            <option value="pendente">Pendentes</option>
+                            <option value="realizada">Realizadas</option>
+                            <option value="cancelada">Canceladas</option>
+                        </select>
+
+                    </div>
+
+                    <!-- TABELA -->
+
+                    <div class="table-responsive">
+
+                        <table class="consultations-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Profissional</th>
+                                    <th>Data e horário</th>
+                                    <th>Especialidade</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="consultationsTableBody"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="table-footer">
+                        <span id="resultsCount">0 consultas encontradas</span>
+                        <button type="button" class="btn btn-light btn-sm" id="clearFilters">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Limpar filtros
+                        </button>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+        <div data-component="footer"></div>
+
+    </div>
+
+</div>
+
+<!-- MODAL DETALHES -->
+
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Detalhes da consulta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-info-grid" id="modalDetails"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    Fechar
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL STATUS -->
+
+<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Atualizar situação</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <label for="newStatus" class="form-label small fw-semibold">
+                    Selecione o novo status
+                </label>
+
+                <select class="form-select" id="newStatus">
+                    <option value="">Selecione um status</option>
+                </select>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    Voltar
+                </button>
+
+                <button type="button" class="btn btn-primary" id="saveStatus">
+                    Salvar alteração
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div data-component="modal"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="../../assets/js/admin.js"></script>
+
+<script src="../../assets/js/consultations.js"></script>
+
+</body>
+</html>

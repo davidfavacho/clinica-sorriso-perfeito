@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cadastro e edição de colaboradores da Clínica Sorriso Perfeito.">
+
+    <title>Cadastrar colaborador | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .collaborator-form-page {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .collaborator-form-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .collaborator-form-heading h2 {
+            color: #1e293b;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .collaborator-form-heading p {
+            color: #64748b;
+            font-size: 0.88rem;
+            margin: 0;
+        }
+
+        .btn-back-collaborators {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-back-collaborators:hover {
+            color: #2563eb;
+        }
+
+        .collaborator-form-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .collaborator-form-section {
+            padding: 24px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .collaborator-form-section:last-child {
+            border-bottom: none;
+        }
+
+        .collaborator-section-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .collaborator-section-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 1.1rem;
+        }
+
+        .collaborator-section-heading h3 {
+            color: #1e293b;
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 1px 0 4px;
+        }
+
+        .collaborator-section-heading p {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin: 0;
+        }
+
+        .collaborator-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .collaborator-form-group {
+            min-width: 0;
+        }
+
+        .collaborator-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .collaborator-form-group label {
+            display: block;
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .collaborator-form-group label .required {
+            color: #dc2626;
+        }
+
+        .collaborator-form-group .form-control,
+        .collaborator-form-group .form-select {
+            min-height: 43px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            color: #334155;
+            font-size: 0.85rem;
+            box-shadow: none;
+        }
+
+        .collaborator-form-group textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .collaborator-form-group .form-control:focus,
+        .collaborator-form-group .form-select:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+
+        .collaborator-form-group .form-control::placeholder {
+            color: #a1aab8;
+        }
+
+        .collaborator-field-hint {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.73rem;
+            margin-top: 6px;
+        }
+
+        .collaborator-status-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .collaborator-status-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            color: #475569;
+        }
+
+        .collaborator-status-option input {
+            accent-color: #2563eb;
+        }
+
+        .collaborator-form-footer {
+            padding: 20px 24px;
+            background: #fafbfc;
+            border-top: 1px solid #edf0f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .collaborator-form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-collaborator-cancel,
+        .btn-collaborator-save {
+            min-height: 42px;
+            padding: 10px 17px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-collaborator-cancel {
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            background: #fff;
+        }
+
+        .btn-collaborator-cancel:hover {
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .btn-collaborator-save {
+            border: 1px solid #2563eb;
+            color: #fff;
+            background: #2563eb;
+            cursor: pointer;
+        }
+
+        .btn-collaborator-save:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-collaborator-save:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .collaborator-feedback {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            margin-bottom: 18px;
+        }
+
+        .collaborator-feedback.success {
+            display: block;
+            color: #166534;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .collaborator-feedback.error {
+            display: block;
+            color: #991b1b;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .collaborator-access-note {
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 0.78rem;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .collaborator-form-section {
+                padding: 20px 17px;
+            }
+
+            .collaborator-form-footer {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .collaborator-form-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .collaborator-form-heading h2 {
+                font-size: 1.15rem;
+            }
+
+            .collaborator-form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .collaborator-form-group.full-width {
+                grid-column: auto;
+            }
+
+            .collaborator-form-footer {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .collaborator-form-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .collaborator-form-actions button,
+            .collaborator-form-actions a {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <div data-component="sidebar"></div>
+
+        <div class="admin-main">
+
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="admin-page-container collaborator-form-page">
+
+                    <section class="collaborator-form-heading">
+
+                        <div>
+                            <h2 id="pageTitle">Cadastrar colaborador</h2>
+                            <p id="pageDescription">
+                                Preencha as informações para cadastrar um novo colaborador.
+                            </p>
+                        </div>
+
+                        <a href="colaboradores.html" class="btn-back-collaborators">
+                            <i class="bi bi-arrow-left"></i>
+                            Voltar para colaboradores
+                        </a>
+
+                    </section>
+
+                    <div
+                        class="collaborator-feedback"
+                        id="collaboratorFeedback"
+                        role="status"
+                        aria-live="polite"
+                    ></div>
+
+                    <form id="collaboratorForm" novalidate>
+
+                        <input type="hidden" id="collaboratorId">
+
+                        <div class="collaborator-form-card">
+
+                            <!-- DADOS PESSOAIS -->
+
+                            <section class="collaborator-form-section">
+
+                                <div class="collaborator-section-heading">
+                                    <div class="collaborator-section-icon">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Dados pessoais</h3>
+                                        <p>Informações de identificação do colaborador.</p>
+                                    </div>
+                                </div>
+
+                                <div class="collaborator-form-grid">
+
+                                    <div class="collaborator-form-group full-width">
+                                        <label for="collaboratorName">
+                                            Nome completo <span class="required">*</span>
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorName"
+                                            placeholder="Digite o nome completo"
+                                            maxlength="150"
+                                            autocomplete="name"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorCPF">CPF</label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorCPF"
+                                            placeholder="000.000.000-00"
+                                            maxlength="14"
+                                            inputmode="numeric"
+                                        >
+
+                                        <small class="collaborator-field-hint">
+                                            Opcional. Se informado, deverá ser válido e único.
+                                        </small>
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorBirth">Data de nascimento</label>
+
+                                        <input
+                                            type="date"
+                                            class="form-control"
+                                            id="collaboratorBirth"
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorGender">Sexo</label>
+
+                                        <select class="form-select" id="collaboratorGender">
+                                            <option value="">Selecione</option>
+                                            <option value="FEMININO">Feminino</option>
+                                            <option value="MASCULINO">Masculino</option>
+                                            <option value="NAO_INFORMADO">Prefiro não informar</option>
+                                        </select>
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- DADOS PROFISSIONAIS -->
+
+                            <section class="collaborator-form-section">
+
+                                <div class="collaborator-section-heading">
+                                    <div class="collaborator-section-icon">
+                                        <i class="bi bi-briefcase"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Informações profissionais</h3>
+                                        <p>Cargo, departamento e vínculo de trabalho.</p>
+                                    </div>
+                                </div>
+
+                                <div class="collaborator-form-grid">
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorRole">
+                                            Cargo <span class="required">*</span>
+                                        </label>
+
+                                        <select class="form-select" id="collaboratorRole" required>
+                                            <option value="">Selecione o cargo</option>
+                                            <option value="RECEPCIONISTA">Recepcionista</option>
+                                            <option value="ASB">Auxiliar de Saúde Bucal (ASB)</option>
+                                            <option value="TSB">Técnico em Saúde Bucal (TSB)</option>
+                                            <option value="AUXILIAR_ADMIN">Auxiliar administrativo</option>
+                                            <option value="GERENTE">Gerente</option>
+                                            <option value="FINANCEIRO">Financeiro</option>
+                                            <option value="SERVICOS_GERAIS">Serviços gerais</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorDepartment">
+                                            Departamento <span class="required">*</span>
+                                        </label>
+
+                                        <select class="form-select" id="collaboratorDepartment" required>
+                                            <option value="">Selecione o departamento</option>
+                                            <option value="ATENDIMENTO">Atendimento</option>
+                                            <option value="CLINICO">Clínico</option>
+                                            <option value="ADMINISTRATIVO">Administrativo</option>
+                                            <option value="FINANCEIRO">Financeiro</option>
+                                            <option value="SERVICOS_GERAIS">Serviços gerais</option>
+                                        </select>
+
+                                        <small class="collaborator-field-hint">
+                                            O departamento é sugerido pelo cargo e pode ser alterado.
+                                        </small>
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorHiringDate">Data de contratação</label>
+
+                                        <input
+                                            type="date"
+                                            class="form-control"
+                                            id="collaboratorHiringDate"
+                                        >
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- CONTATO -->
+
+                            <section class="collaborator-form-section">
+
+                                <div class="collaborator-section-heading">
+                                    <div class="collaborator-section-icon">
+                                        <i class="bi bi-telephone"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Contato</h3>
+                                        <p>Informações para comunicação com o colaborador.</p>
+                                    </div>
+                                </div>
+
+                                <div class="collaborator-form-grid">
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorPhone">Telefone</label>
+
+                                        <input
+                                            type="tel"
+                                            class="form-control"
+                                            id="collaboratorPhone"
+                                            placeholder="(00) 00000-0000"
+                                            maxlength="15"
+                                            autocomplete="tel"
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorEmail">E-mail</label>
+
+                                        <input
+                                            type="email"
+                                            class="form-control"
+                                            id="collaboratorEmail"
+                                            placeholder="exemplo@email.com"
+                                            maxlength="254"
+                                            autocomplete="email"
+                                        >
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- ENDEREÇO -->
+
+                            <section class="collaborator-form-section">
+
+                                <div class="collaborator-section-heading">
+                                    <div class="collaborator-section-icon">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Endereço</h3>
+                                        <p>Endereço residencial para contato.</p>
+                                    </div>
+                                </div>
+
+                                <div class="collaborator-form-grid">
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorCEP">CEP</label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorCEP"
+                                            placeholder="00000-000"
+                                            maxlength="9"
+                                            inputmode="numeric"
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorState">Estado</label>
+
+                                        <select class="form-select" id="collaboratorState">
+                                            <option value="">Selecione</option>
+                                            <option value="AC">Acre</option>
+                                            <option value="AL">Alagoas</option>
+                                            <option value="AP">Amapá</option>
+                                            <option value="AM">Amazonas</option>
+                                            <option value="BA">Bahia</option>
+                                            <option value="CE">Ceará</option>
+                                            <option value="DF">Distrito Federal</option>
+                                            <option value="ES">Espírito Santo</option>
+                                            <option value="GO">Goiás</option>
+                                            <option value="MA">Maranhão</option>
+                                            <option value="MT">Mato Grosso</option>
+                                            <option value="MS">Mato Grosso do Sul</option>
+                                            <option value="MG">Minas Gerais</option>
+                                            <option value="PA">Pará</option>
+                                            <option value="PB">Paraíba</option>
+                                            <option value="PR">Paraná</option>
+                                            <option value="PE">Pernambuco</option>
+                                            <option value="PI">Piauí</option>
+                                            <option value="RJ">Rio de Janeiro</option>
+                                            <option value="RN">Rio Grande do Norte</option>
+                                            <option value="RS">Rio Grande do Sul</option>
+                                            <option value="RO">Rondônia</option>
+                                            <option value="RR">Roraima</option>
+                                            <option value="SC">Santa Catarina</option>
+                                            <option value="SP">São Paulo</option>
+                                            <option value="SE">Sergipe</option>
+                                            <option value="TO">Tocantins</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorCity">Cidade</label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorCity"
+                                            placeholder="Digite a cidade"
+                                            maxlength="100"
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorNeighborhood">Bairro</label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorNeighborhood"
+                                            placeholder="Digite o bairro"
+                                            maxlength="100"
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorStreet">Rua / Avenida</label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorStreet"
+                                            placeholder="Nome da rua"
+                                            maxlength="150"
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group">
+                                        <label for="collaboratorNumber">Número</label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorNumber"
+                                            placeholder="Número"
+                                            maxlength="20"
+                                        >
+                                    </div>
+
+                                    <div class="collaborator-form-group full-width">
+                                        <label for="collaboratorComplement">Complemento</label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="collaboratorComplement"
+                                            placeholder="Apartamento, sala, referência..."
+                                            maxlength="100"
+                                        >
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <section class="collaborator-form-section">
+
+                                <div class="collaborator-form-grid">
+
+                                    <div class="collaborator-form-group full-width">
+                                        <label for="collaboratorNotes">Observações</label>
+
+                                        <textarea
+                                            class="form-control"
+                                            id="collaboratorNotes"
+                                            placeholder="Informações adicionais sobre o colaborador..."
+                                            maxlength="5000"
+                                        ></textarea>
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- SITUAÇÃO -->
+
+                            <section class="collaborator-form-section">
+
+                                <div class="collaborator-section-heading">
+                                    <div class="collaborator-section-icon">
+                                        <i class="bi bi-toggle-on"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Situação do colaborador</h3>
+                                        <p>Defina a situação atual do cadastro.</p>
+                                    </div>
+                                </div>
+
+                                <div class="collaborator-status-options">
+
+                                    <label class="collaborator-status-option">
+                                        <input
+                                            type="radio"
+                                            name="collaboratorStatus"
+                                            value="ativo"
+                                            checked
+                                        >
+                                        <span>Ativo</span>
+                                    </label>
+
+                                    <label class="collaborator-status-option">
+                                        <input
+                                            type="radio"
+                                            name="collaboratorStatus"
+                                            value="inativo"
+                                        >
+                                        <span>Inativo</span>
+                                    </label>
+
+                                </div>
+
+                            </section>
+
+                            <!-- BOTÕES -->
+
+                            <div class="collaborator-form-footer">
+
+                                <small class="text-secondary">
+                                    <span class="text-danger">*</span>
+                                    Campos obrigatórios.
+                                </small>
+
+                                <div class="collaborator-form-actions">
+
+                                    <a
+                                        href="colaboradores.html"
+                                        class="btn-collaborator-cancel"
+                                    >
+                                        Cancelar
+                                    </a>
+
+                                    <button
+                                        type="submit"
+                                        class="btn-collaborator-save"
+                                        id="saveCollaboratorButton"
+                                    >
+                                        <i class="bi bi-check-lg"></i>
+                                        <span>Salvar colaborador</span>
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </main>
+
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <div data-component="modal"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/admin.js"></script>
+
+    <script>
+        const collaboratorForm = document.getElementById("collaboratorForm");
+        const feedback = document.getElementById("collaboratorFeedback");
+        const params = new URLSearchParams(window.location.search);
+        const collaboratorId = params.get("id");
+        const API_ENDPOINT = "/colaboradores/";
+
+        const saveButton = document.getElementById("saveCollaboratorButton");
+        const roleField = document.getElementById("collaboratorRole");
+        const departmentField = document.getElementById("collaboratorDepartment");
+
+        let departmentManuallyChanged = false;
+
+        const departmentByRole = {
+            RECEPCIONISTA: "ATENDIMENTO",
+            ASB: "CLINICO",
+            TSB: "CLINICO",
+            AUXILIAR_ADMIN: "ADMINISTRATIVO",
+            GERENTE: "ADMINISTRATIVO",
+            FINANCEIRO: "FINANCEIRO",
+            SERVICOS_GERAIS: "SERVICOS_GERAIS"
+        };
+
+        function showFeedback(message, type) {
+            feedback.textContent = message;
+            feedback.className = `collaborator-feedback ${type}`;
+
+            feedback.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
+        function formatarErroAPI(error) {
+            if (typeof error === "string") return error;
+
+            if (error && typeof error === "object") {
+                const mensagens = [];
+
+                Object.entries(error).forEach(([campo, valor]) => {
+                    const texto = Array.isArray(valor)
+                        ? valor.join(" ")
+                        : typeof valor === "object"
+                            ? JSON.stringify(valor)
+                            : String(valor);
+
+                    mensagens.push(`${campo}: ${texto}`);
+                });
+
+                if (mensagens.length) return mensagens.join(" | ");
+            }
+
+            return "Não foi possível concluir a operação. Verifique os dados e tente novamente.";
+        }
+
+        function applyDepartmentSuggestion() {
+            const suggestedDepartment = departmentByRole[roleField.value];
+
+            if (suggestedDepartment && !departmentManuallyChanged) {
+                departmentField.value = suggestedDepartment;
+            }
+        }
+
+        roleField.addEventListener("change", applyDepartmentSuggestion);
+
+        departmentField.addEventListener("change", function () {
+            departmentManuallyChanged = true;
+        });
+
+        function applyMask(element, pattern) {
+            element.addEventListener("input", function () {
+                let value = this.value.replace(/\D/g, "");
+
+                if (pattern === "cpf") {
+                    value = value.slice(0, 11);
+                    value = value.replace(/(\d{3})(\d)/, "$1.$2");
+                    value = value.replace(/(\d{3})(\d)/, "$1.$2");
+                    value = value.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+                }
+
+                if (pattern === "phone") {
+                    value = value.slice(0, 11);
+
+                    if (value.length > 10) {
+                        value = value.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+                    } else if (value.length > 6) {
+                        value = value.replace(/^(\d{2})(\d{4})(\d{1,4})$/, "($1) $2-$3");
+                    } else if (value.length > 2) {
+                        value = value.replace(/^(\d{2})(\d)/, "($1) $2");
+                    }
+                }
+
+                if (pattern === "cep") {
+                    value = value.slice(0, 8);
+
+                    if (value.length > 5) {
+                        value = value.replace(/^(\d{5})(\d{1,3})$/, "$1-$2");
+                    }
+                }
+
+                this.value = value;
+            });
+        }
+
+        applyMask(document.getElementById("collaboratorCPF"), "cpf");
+        applyMask(document.getElementById("collaboratorPhone"), "phone");
+        applyMask(document.getElementById("collaboratorCEP"), "cep");
+
+        function fillForm(collaborator) {
+            const fields = {
+                collaboratorId: collaborator.id,
+                collaboratorName: collaborator.nome_completo,
+                collaboratorCPF: collaborator.cpf || "",
+                collaboratorBirth: collaborator.data_nascimento || "",
+                collaboratorGender: collaborator.sexo || "",
+                collaboratorRole: collaborator.cargo || "",
+                collaboratorDepartment: collaborator.departamento || "",
+                collaboratorHiringDate: collaborator.data_contratacao || "",
+                collaboratorPhone: collaborator.telefone || "",
+                collaboratorEmail: collaborator.email || "",
+                collaboratorCEP: collaborator.cep || "",
+                collaboratorState: collaborator.estado || "",
+                collaboratorCity: collaborator.cidade || "",
+                collaboratorNeighborhood: collaborator.bairro || "",
+                collaboratorStreet: collaborator.endereco || "",
+                collaboratorNumber: collaborator.numero || "",
+                collaboratorComplement: collaborator.complemento || "",
+                collaboratorNotes: collaborator.observacoes || ""
+            };
+
+            Object.entries(fields).forEach(([id, value]) => {
+                const field = document.getElementById(id);
+
+                if (field) {
+                    field.value = value ?? "";
+                }
+            });
+
+            departmentManuallyChanged = false;
+
+            const status = collaborator.ativo ? "ativo" : "inativo";
+
+            const statusInput = document.querySelector(
+                `input[name="collaboratorStatus"][value="${status}"]`
+            );
+
+            if (statusInput) {
+                statusInput.checked = true;
+            }
+
+
+        }
+
+        async function loadCollaboratorForEditing() {
+            if (!collaboratorId) return;
+
+            try {
+                const collaborator = await window.AdminAuth.requisicaoAPI(
+                    `${API_ENDPOINT}${encodeURIComponent(collaboratorId)}/`,
+                    { method: "GET" }
+                );
+
+                fillForm(collaborator);
+
+                document.getElementById("pageTitle").textContent =
+                    "Editar colaborador";
+
+                document.getElementById("pageDescription").textContent =
+                    "Atualize as informações cadastrais do colaborador.";
+
+                saveButton.innerHTML =
+                    '<i class="bi bi-check-lg"></i><span>Salvar alterações</span>';
+
+                document.title =
+                    "Editar colaborador | Clínica Sorriso Perfeito";
+
+            } catch (error) {
+                console.error("Erro ao carregar colaborador:", error);
+
+                showFeedback(
+                    formatarErroAPI(error),
+                    "error"
+                );
+            }
+        }
+
+        function collectCollaboratorData() {
+            const statusInput = document.querySelector(
+                'input[name="collaboratorStatus"]:checked'
+            );
+
+
+            return {
+                nome_completo: document.getElementById("collaboratorName").value.trim(),
+                cpf: document.getElementById("collaboratorCPF").value.replace(/\D/g, "") || null,
+                data_nascimento: document.getElementById("collaboratorBirth").value || null,
+                sexo: document.getElementById("collaboratorGender").value,
+                cargo: roleField.value,
+                departamento: departmentField.value,
+                data_contratacao: document.getElementById("collaboratorHiringDate").value || null,
+                telefone: document.getElementById("collaboratorPhone").value.trim(),
+                email: document.getElementById("collaboratorEmail").value.trim(),
+                cep: document.getElementById("collaboratorCEP").value.trim(),
+                estado: document.getElementById("collaboratorState").value,
+                cidade: document.getElementById("collaboratorCity").value.trim(),
+                bairro: document.getElementById("collaboratorNeighborhood").value.trim(),
+                endereco: document.getElementById("collaboratorStreet").value.trim(),
+                numero: document.getElementById("collaboratorNumber").value.trim(),
+                complemento: document.getElementById("collaboratorComplement").value.trim(),
+                observacoes: document.getElementById("collaboratorNotes").value.trim(),
+                ativo: statusInput ? statusInput.value === "ativo" : true
+            };
+        }
+
+        collaboratorForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (!collaboratorForm.reportValidity()) return;
+
+            const payload = collectCollaboratorData();
+
+            saveButton.disabled = true;
+
+            try {
+                await window.AdminAuth.aguardarAutenticacao();
+
+                const endpoint = collaboratorId
+                    ? `${API_ENDPOINT}${encodeURIComponent(collaboratorId)}/`
+                    : API_ENDPOINT;
+
+                await window.AdminAuth.requisicaoAPI(endpoint, {
+                    method: collaboratorId ? "PATCH" : "POST",
+                    body: payload
+                });
+
+                showFeedback(
+                    collaboratorId
+                        ? "Colaborador atualizado com sucesso."
+                        : "Colaborador cadastrado com sucesso.",
+                    "success"
+                );
+
+                setTimeout(() => {
+                    window.location.href = "colaboradores.html";
+                }, 1200);
+
+            } catch (error) {
+                console.error("Erro ao salvar colaborador:", error);
+
+                showFeedback(
+                    formatarErroAPI(error),
+                    "error"
+                );
+
+                saveButton.disabled = false;
+            }
+        });
+
+        async function initializeCollaboratorForm() {
+            try {
+                await window.AdminAuth.aguardarAutenticacao();
+
+                const permissaoNecessaria = collaboratorId
+                    ? "colaboradores.change_colaborador"
+                    : "colaboradores.add_colaborador";
+
+                if (!window.AdminAuth.possuiPermissao(permissaoNecessaria)) {
+                    showFeedback(
+                        "Você não possui permissão para cadastrar ou editar colaboradores.",
+                        "error"
+                    );
+
+                    saveButton.disabled = true;
+                    return;
+                }
+
+                if (collaboratorId) {
+                    await loadCollaboratorForEditing();
+                }
+
+            } catch (error) {
+                console.error("Erro ao inicializar formulário:", error);
+
+                showFeedback(
+                    formatarErroAPI(error),
+                    "error"
+                );
+
+                saveButton.disabled = true;
+            }
+        }
+
+        initializeCollaboratorForm();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1521 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Gerenciamento de especialidades odontológicas da Clínica Sorriso Perfeito.">
+
+    <title>Especialidades | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+
+        /* =========================================
+           ESPECIALIDADES
+        ========================================= */
+
+        .specialties-page {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .specialties-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .specialties-heading h2 {
+            color: #1e293b;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .specialties-heading p {
+            color: #64748b;
+            font-size: 0.88rem;
+            margin: 0;
+        }
+
+        .btn-new-specialty {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-new-specialty:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        /* INDICADORES */
+
+        .specialties-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .specialty-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+        }
+
+        .specialty-stat-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 1.3rem;
+        }
+
+        .specialty-stat-icon.blue {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .specialty-stat-icon.green {
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .specialty-stat-icon.orange {
+            color: #ea580c;
+            background: #fff7ed;
+        }
+
+        .specialty-stat-info span {
+            display: block;
+            color: #64748b;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+        }
+
+        .specialty-stat-info strong {
+            display: block;
+            color: #1e293b;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        /* PAINEL */
+
+        .specialties-panel {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .specialties-panel-header {
+            padding: 20px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .specialties-panel-header h3 {
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .specialties-panel-header p {
+            color: #64748b;
+            font-size: 0.82rem;
+            margin: 0;
+        }
+
+        /* PESQUISA */
+
+        .specialties-search-area {
+            padding: 17px 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .specialties-search {
+            position: relative;
+            max-width: 420px;
+        }
+
+        .specialties-search i {
+            position: absolute;
+            top: 50%;
+            left: 13px;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .specialties-search input {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px 10px 39px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .specialties-search input:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+
+        /* CARDS */
+
+        .specialties-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            padding: 22px;
+        }
+
+        .specialty-card {
+            padding: 19px;
+            border: 1px solid #e8edf4;
+            border-radius: 11px;
+            transition: 0.2s;
+            min-width: 0;
+        }
+
+        .specialty-card:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .specialty-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .specialty-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 1.2rem;
+        }
+
+        .specialty-card h4 {
+            color: #1e293b;
+            font-size: 0.94rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .specialty-card-description {
+            min-height: 54px;
+            color: #64748b;
+            font-size: 0.79rem;
+            line-height: 1.6;
+            margin-bottom: 17px;
+        }
+
+        .specialty-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-top: 13px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .specialty-professional-count {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+
+        .specialty-professional-count strong {
+            color: #334155;
+        }
+
+        .specialty-card-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .specialty-action-btn {
+            width: 31px;
+            height: 31px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .specialty-action-btn:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .specialty-action-btn.danger:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        /* STATUS */
+
+        .specialty-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .specialty-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .specialty-status.active {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .specialty-status.inactive {
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        /* VAZIO */
+
+        .specialties-empty {
+            display: none;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .specialties-empty i {
+            display: block;
+            color: #cbd5e1;
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .specialties-empty h4 {
+            color: #334155;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .specialties-empty p {
+            color: #94a3b8;
+            font-size: 0.82rem;
+        }
+
+        /* MODAL DE CADASTRO */
+
+        .specialty-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .specialty-modal-overlay.active {
+            display: flex;
+        }
+
+        .specialty-modal {
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 13px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+        }
+
+        .specialty-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .specialty-modal-header h3 {
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .specialty-modal-close {
+            width: 33px;
+            height: 33px;
+            border: none;
+            border-radius: 7px;
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .specialty-modal-body {
+            padding: 22px;
+        }
+
+        .specialty-modal-body .form-label {
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .specialty-modal-body .form-control,
+        .specialty-modal-body .form-select {
+            min-height: 42px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            box-shadow: none;
+        }
+
+        .specialty-modal-body textarea.form-control {
+            min-height: 95px;
+        }
+
+        .specialty-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 17px 22px;
+            background: #fafbfc;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .specialty-modal-footer button {
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .btn-specialty-modal-cancel {
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+        }
+
+        .btn-specialty-modal-save {
+            border: 1px solid #2563eb;
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .btn-specialty-modal-save:hover {
+            background: #1d4ed8;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 1100px) {
+            .specialties-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .specialties-panel-header,
+            .specialties-search-area {
+                padding: 17px;
+            }
+
+            .specialties-grid {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .specialties-heading {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .specialties-heading h2 {
+                font-size: 1.15rem;
+            }
+
+            .btn-new-specialty {
+                width: 100%;
+            }
+
+            .specialties-stats {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .specialty-stat-card {
+                padding: 14px;
+            }
+
+            .specialties-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .specialty-card-description {
+                min-height: auto;
+            }
+
+            .specialty-modal-footer {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+    </style>
+
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <!-- ESTRUTURA ADMINISTRATIVA -->
+
+    <div class="admin-layout">
+
+        <div data-component="sidebar"></div>
+
+        <div class="admin-main">
+
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="admin-page-container specialties-page">
+
+                    <!-- CABEÇALHO -->
+
+                    <section class="specialties-heading">
+
+                        <div>
+
+                            <h2>Especialidades odontológicas</h2>
+
+                            <p>
+                                Gerencie as especialidades oferecidas pela clínica.
+                            </p>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn-new-specialty"
+                            id="newSpecialtyButton"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                            Nova especialidade
+                        </button>
+
+                    </section>
+
+
+                    <!-- INDICADORES -->
+
+                    <section class="specialties-stats">
+
+                        <article class="specialty-stat-card">
+
+                            <div class="specialty-stat-icon blue">
+                                <i class="bi bi-award"></i>
+                            </div>
+
+                            <div class="specialty-stat-info">
+                                <span>Total de especialidades</span>
+                                <strong id="totalSpecialties">05</strong>
+                            </div>
+
+                        </article>
+
+                        <article class="specialty-stat-card">
+
+                            <div class="specialty-stat-icon green">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+
+                            <div class="specialty-stat-info">
+                                <span>Especialidades ativas</span>
+                                <strong id="activeSpecialties">05</strong>
+                            </div>
+
+                        </article>
+
+                        <article class="specialty-stat-card">
+
+                            <div class="specialty-stat-icon orange">
+                                <i class="bi bi-pause-circle"></i>
+                            </div>
+
+                            <div class="specialty-stat-info">
+                                <span>Especialidades inativas</span>
+                                <strong id="inactiveSpecialties">00</strong>
+                            </div>
+
+                        </article>
+
+                    </section>
+
+
+                    <!-- PAINEL -->
+
+                    <section class="specialties-panel">
+
+                        <div class="specialties-panel-header">
+
+                            <div>
+                                <h3>Especialidades cadastradas</h3>
+
+                                <p>
+                                    Consulte, edite e organize as especialidades.
+                                </p>
+                            </div>
+
+                            <span class="text-secondary small" id="specialtiesCount">
+                                5 especialidades
+                            </span>
+
+                        </div>
+
+
+                        <!-- PESQUISA -->
+
+                        <div class="specialties-search-area">
+
+                            <div class="specialties-search">
+
+                                <i class="bi bi-search"></i>
+
+                                <input
+                                    type="search"
+                                    id="searchSpecialty"
+                                    placeholder="Pesquisar especialidade..."
+                                    aria-label="Pesquisar especialidades"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CARDS -->
+
+                        <div class="specialties-grid" id="specialtiesGrid">
+                        </div>
+
+
+                        <!-- ESTADO VAZIO -->
+
+                        <div class="specialties-empty" id="specialtiesEmpty">
+
+                            <i class="bi bi-award"></i>
+
+                            <h4>Nenhuma especialidade encontrada</h4>
+
+                            <p>
+                                Tente realizar outra pesquisa ou cadastre uma nova especialidade.
+                            </p>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- AVISO -->
+
+                    <div class="alert alert-light border small mb-0">
+
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+
+                        Os dados desta página são demonstrativos e ficam armazenados
+                        localmente neste navegador.
+
+                    </div>
+
+                </div>
+
+            </main>
+
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODAL COMPARTILHADO -->
+
+    <div data-component="modal"></div>
+
+
+    <!-- MODAL DA ESPECIALIDADE -->
+
+    <div
+        class="specialty-modal-overlay"
+        id="specialtyModalOverlay"
+        aria-hidden="true"
+    >
+
+        <div
+            class="specialty-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="specialtyModalTitle"
+        >
+
+            <div class="specialty-modal-header">
+
+                <h3 id="specialtyModalTitle">
+                    Nova especialidade
+                </h3>
+
+                <button
+                    type="button"
+                    class="specialty-modal-close"
+                    id="closeSpecialtyModal"
+                    aria-label="Fechar"
+                >
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+
+            <form id="specialtyForm">
+
+                <div class="specialty-modal-body">
+
+                    <input type="hidden" id="specialtyId">
+
+                    <div class="mb-3">
+
+                        <label for="specialtyName" class="form-label">
+                            Nome da especialidade *
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="specialtyName"
+                            placeholder="Ex.: Ortodontia"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label for="specialtyDescription" class="form-label">
+                            Descrição
+                        </label>
+
+                        <textarea
+                            class="form-control"
+                            id="specialtyDescription"
+                            placeholder="Descreva os serviços relacionados à especialidade..."
+                            maxlength="500"
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label for="specialtyIcon" class="form-label">
+                            Ícone
+                        </label>
+
+                        <select class="form-select" id="specialtyIcon">
+
+                            <option value="bi-tooth">Odontologia</option>
+                            <option value="bi-activity">Saúde</option>
+                            <option value="bi-heart-pulse">Saúde bucal</option>
+                            <option value="bi-emoji-smile">Sorriso</option>
+                            <option value="bi-award">Especialidade</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div>
+
+                        <label for="specialtyStatus" class="form-label">
+                            Situação
+                        </label>
+
+                        <select class="form-select" id="specialtyStatus">
+
+                            <option value="ativo">Ativa</option>
+                            <option value="inativo">Inativa</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="specialty-modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn-specialty-modal-cancel"
+                        id="cancelSpecialtyModal"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-specialty-modal-save"
+                    >
+                        <i class="bi bi-check-lg me-1"></i>
+                        Salvar especialidade
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOOTSTRAP -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JS ADMINISTRATIVO -->
+
+    <script src="../../assets/js/admin.js"></script>
+
+
+    <!-- JAVASCRIPT DA PÁGINA -->
+
+    <script>
+
+        /* =========================================
+           CONFIGURAÇÕES
+        ========================================= */
+
+        const SPECIALTY_STORAGE_KEY = "clinica_especialidades";
+
+        const PROFESSIONAL_STORAGE_KEY = "clinica_profissionais";
+
+
+        /* =========================================
+           DADOS INICIAIS
+        ========================================= */
+
+        const defaultSpecialties = [
+
+            {
+                id: 1,
+                name: "Clínica Geral",
+                description: "Atendimento odontológico preventivo, avaliações e cuidados gerais com a saúde bucal.",
+                icon: "bi-tooth",
+                status: "ativo"
+            },
+
+            {
+                id: 2,
+                name: "Ortodontia",
+                description: "Correção da posição dos dentes e dos problemas relacionados à mordida.",
+                icon: "bi-activity",
+                status: "ativo"
+            },
+
+            {
+                id: 3,
+                name: "Endodontia",
+                description: "Tratamento de alterações e doenças que afetam a polpa dentária.",
+                icon: "bi-heart-pulse",
+                status: "ativo"
+            },
+
+            {
+                id: 4,
+                name: "Implantodontia",
+                description: "Reabilitação oral por meio de implantes dentários.",
+                icon: "bi-award",
+                status: "ativo"
+            },
+
+            {
+                id: 5,
+                name: "Odontopediatria",
+                description: "Cuidados odontológicos voltados à saúde bucal de crianças e adolescentes.",
+                icon: "bi-emoji-smile",
+                status: "ativo"
+            }
+
+        ];
+
+
+        /* =========================================
+           ELEMENTOS
+        ========================================= */
+
+        const specialtiesGrid = document.getElementById("specialtiesGrid");
+
+        const specialtiesEmpty = document.getElementById("specialtiesEmpty");
+
+        const specialtyModal = document.getElementById("specialtyModalOverlay");
+
+        const specialtyForm = document.getElementById("specialtyForm");
+
+        const searchSpecialty = document.getElementById("searchSpecialty");
+
+
+        /* =========================================
+           ARMAZENAMENTO
+        ========================================= */
+
+        function getSpecialties() {
+
+            try {
+
+                const stored = localStorage.getItem(SPECIALTY_STORAGE_KEY);
+
+                if (stored === null) {
+
+                    localStorage.setItem(
+                        SPECIALTY_STORAGE_KEY,
+                        JSON.stringify(defaultSpecialties)
+                    );
+
+                    return [...defaultSpecialties];
+
+                }
+
+                const parsed = JSON.parse(stored);
+
+                return Array.isArray(parsed) ? parsed : [...defaultSpecialties];
+
+            } catch (error) {
+
+                console.error("Erro ao carregar especialidades:", error);
+
+                return [...defaultSpecialties];
+
+            }
+
+        }
+
+
+        function saveSpecialties(data) {
+
+            localStorage.setItem(
+                SPECIALTY_STORAGE_KEY,
+                JSON.stringify(data)
+            );
+
+        }
+
+
+        /* =========================================
+           DADOS
+        ========================================= */
+
+        let specialties = getSpecialties();
+
+
+        /* =========================================
+           CONTAGEM DE PROFISSIONAIS
+        ========================================= */
+
+        function countProfessionals(specialtyName) {
+
+            try {
+
+                const stored = localStorage.getItem(PROFESSIONAL_STORAGE_KEY);
+
+                const professionals = stored ? JSON.parse(stored) : [];
+
+                if (!Array.isArray(professionals)) return 0;
+
+                return professionals.filter(professional =>
+                    professional.specialty === specialtyName &&
+                    professional.status === "ativo"
+                ).length;
+
+            } catch {
+
+                return 0;
+
+            }
+
+        }
+
+
+        /* =========================================
+           INDICADORES
+        ========================================= */
+
+        function updateStatistics() {
+
+            const total = specialties.length;
+
+            const active = specialties.filter(
+                specialty => specialty.status === "ativo"
+            ).length;
+
+            const inactive = specialties.filter(
+                specialty => specialty.status === "inativo"
+            ).length;
+
+            document.getElementById("totalSpecialties").textContent =
+                String(total).padStart(2, "0");
+
+            document.getElementById("activeSpecialties").textContent =
+                String(active).padStart(2, "0");
+
+            document.getElementById("inactiveSpecialties").textContent =
+                String(inactive).padStart(2, "0");
+
+            document.getElementById("specialtiesCount").textContent =
+                `${total} ${total === 1 ? "especialidade" : "especialidades"}`;
+
+        }
+
+
+        /* =========================================
+           CRIAR ELEMENTO
+        ========================================= */
+
+        function createElement(tag, className, content) {
+
+            const element = document.createElement(tag);
+
+            if (className) element.className = className;
+
+            if (content !== undefined) element.textContent = content;
+
+            return element;
+
+        }
+
+
+        /* =========================================
+           RENDERIZAR ESPECIALIDADES
+        ========================================= */
+
+        function renderSpecialties(data = specialties) {
+
+            specialtiesGrid.replaceChildren();
+
+            data.forEach(specialty => {
+
+                const card = createElement("article", "specialty-card");
+
+                const top = createElement("div", "specialty-card-top");
+
+                const icon = createElement("div", "specialty-icon");
+
+                const iconElement = createElement("i");
+
+                iconElement.className = `bi ${specialty.icon || "bi-award"}`;
+
+                icon.appendChild(iconElement);
+
+                const status = createElement(
+                    "span",
+                    `specialty-status ${specialty.status === "ativo" ? "active" : "inactive"}`,
+                    specialty.status === "ativo" ? "Ativa" : "Inativa"
+                );
+
+                top.append(icon, status);
+
+                const name = createElement("h4", "", specialty.name);
+
+                const description = createElement(
+                    "p",
+                    "specialty-card-description",
+                    specialty.description || "Nenhuma descrição informada."
+                );
+
+                const footer = createElement("div", "specialty-card-footer");
+
+                const professionalCount = createElement(
+                    "span",
+                    "specialty-professional-count"
+                );
+
+                const count = countProfessionals(specialty.name);
+
+                const countText = createElement(
+                    "strong",
+                    "",
+                    String(count)
+                );
+
+                professionalCount.append(
+                    countText,
+                    document.createTextNode(
+                        count === 1 ? " profissional" : " profissionais"
+                    )
+                );
+
+                const actions = createElement("div", "specialty-card-actions");
+
+                const editButton = createActionButton(
+                    "bi-pencil",
+                    "Editar especialidade",
+                    () => editSpecialty(specialty.id)
+                );
+
+                const toggleButton = createActionButton(
+                    specialty.status === "ativo"
+                        ? "bi-pause-circle"
+                        : "bi-play-circle",
+                    specialty.status === "ativo"
+                        ? "Inativar especialidade"
+                        : "Ativar especialidade",
+                    () => toggleSpecialty(specialty.id)
+                );
+
+                if (specialty.status === "ativo") {
+                    toggleButton.classList.add("danger");
+                }
+
+                actions.append(editButton, toggleButton);
+
+                footer.append(professionalCount, actions);
+
+                card.append(top, name, description, footer);
+
+                specialtiesGrid.appendChild(card);
+
+            });
+
+            specialtiesEmpty.style.display =
+                data.length === 0 ? "block" : "none";
+
+            specialtiesGrid.style.display =
+                data.length === 0 ? "none" : "grid";
+
+            updateStatistics();
+
+        }
+
+
+        /* =========================================
+           BOTÕES DE AÇÃO
+        ========================================= */
+
+        function createActionButton(icon, label, callback) {
+
+            const button = createElement(
+                "button",
+                "specialty-action-btn"
+            );
+
+            button.type = "button";
+            button.title = label;
+            button.setAttribute("aria-label", label);
+
+            const iconElement = createElement("i");
+
+            iconElement.className = `bi ${icon}`;
+
+            button.appendChild(iconElement);
+
+            button.addEventListener("click", callback);
+
+            return button;
+
+        }
+
+
+        /* =========================================
+           ABRIR MODAL
+        ========================================= */
+
+        function openSpecialtyModal() {
+
+            specialtyForm.reset();
+
+            document.getElementById("specialtyId").value = "";
+
+            document.getElementById("specialtyModalTitle").textContent =
+                "Nova especialidade";
+
+            document.getElementById("specialtyStatus").value = "ativo";
+
+            specialtyModal.classList.add("active");
+
+            specialtyModal.setAttribute("aria-hidden", "false");
+
+            document.getElementById("specialtyName").focus();
+
+            document.body.style.overflow = "hidden";
+
+        }
+
+
+        /* =========================================
+           FECHAR MODAL
+        ========================================= */
+
+        function closeSpecialtyModal() {
+
+            specialtyModal.classList.remove("active");
+
+            specialtyModal.setAttribute("aria-hidden", "true");
+
+            document.body.style.overflow = "";
+
+        }
+
+
+        /* =========================================
+           EDITAR ESPECIALIDADE
+        ========================================= */
+
+        function editSpecialty(id) {
+
+            const specialty = specialties.find(
+                item => item.id === id
+            );
+
+            if (!specialty) return;
+
+            document.getElementById("specialtyId").value = specialty.id;
+
+            document.getElementById("specialtyName").value = specialty.name;
+
+            document.getElementById("specialtyDescription").value =
+                specialty.description || "";
+
+            document.getElementById("specialtyIcon").value =
+                specialty.icon || "bi-award";
+
+            document.getElementById("specialtyStatus").value =
+                specialty.status;
+
+            document.getElementById("specialtyModalTitle").textContent =
+                "Editar especialidade";
+
+            specialtyModal.classList.add("active");
+
+            specialtyModal.setAttribute("aria-hidden", "false");
+
+            document.body.style.overflow = "hidden";
+
+            document.getElementById("specialtyName").focus();
+
+        }
+
+
+        /* =========================================
+           SALVAR ESPECIALIDADE
+        ========================================= */
+
+        specialtyForm.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            if (!specialtyForm.reportValidity()) return;
+
+            const id = document.getElementById("specialtyId").value;
+
+            const name = document.getElementById("specialtyName").value.trim();
+
+            const description = document.getElementById("specialtyDescription").value.trim();
+
+            const icon = document.getElementById("specialtyIcon").value;
+
+            const status = document.getElementById("specialtyStatus").value;
+
+            const duplicated = specialties.some(specialty =>
+
+                specialty.name.toLowerCase() === name.toLowerCase() &&
+                String(specialty.id) !== String(id)
+
+            );
+
+            if (duplicated) {
+
+                alert("Já existe uma especialidade cadastrada com esse nome.");
+
+                return;
+
+            }
+
+            const specialtyData = {
+
+                id: id ? Number(id) : Date.now(),
+
+                name,
+
+                description,
+
+                icon,
+
+                status
+
+            };
+
+            const previousName = id
+                ? specialties.find(item => String(item.id) === String(id))?.name
+                : null;
+
+            if (id) {
+
+                specialties = specialties.map(specialty =>
+
+                    specialty.id === Number(id)
+                        ? specialtyData
+                        : specialty
+
+                );
+
+            } else {
+
+                specialties.push(specialtyData);
+
+            }
+
+            try {
+
+                saveSpecialties(specialties);
+
+                // Atualiza o nome da especialidade nos cadastros
+                // armazenados localmente, quando ela for renomeada.
+
+                if (previousName && previousName !== name) {
+
+                    const storedProfessionals = JSON.parse(
+                        localStorage.getItem(PROFESSIONAL_STORAGE_KEY) || "[]"
+                    );
+
+                    const updatedProfessionals = storedProfessionals.map(professional => {
+
+                        if (professional.specialty === previousName) {
+
+                            return {
+                                ...professional,
+                                specialty: name
+                            };
+
+                        }
+
+                        return professional;
+
+                    });
+
+                    localStorage.setItem(
+                        PROFESSIONAL_STORAGE_KEY,
+                        JSON.stringify(updatedProfessionals)
+                    );
+
+                }
+
+                closeSpecialtyModal();
+
+                renderSpecialties();
+
+            } catch (error) {
+
+                console.error("Erro ao salvar especialidade:", error);
+
+                alert("Não foi possível salvar a especialidade neste navegador.");
+
+            }
+
+        });
+
+
+        /* =========================================
+           ALTERAR SITUAÇÃO
+        ========================================= */
+
+        function toggleSpecialty(id) {
+
+            const specialty = specialties.find(
+                item => item.id === id
+            );
+
+            if (!specialty) return;
+
+            const newStatus = specialty.status === "ativo"
+                ? "inativo"
+                : "ativo";
+
+            if (newStatus === "inativo") {
+
+                const linkedProfessionals = countProfessionals(specialty.name);
+
+                if (linkedProfessionals > 0) {
+
+                    alert(
+                        "Existem profissionais ativos vinculados a esta especialidade. Atualize os vínculos antes de inativá-la."
+                    );
+
+                    return;
+
+                }
+
+            }
+
+            const message = newStatus === "ativo"
+                ? "Deseja ativar esta especialidade?"
+                : "Deseja inativar esta especialidade?";
+
+            if (!confirm(message)) return;
+
+            specialty.status = newStatus;
+
+            try {
+
+                saveSpecialties(specialties);
+
+                renderSpecialties();
+
+            } catch (error) {
+
+                console.error("Erro ao alterar situação:", error);
+
+                alert("Não foi possível atualizar a situação.");
+
+            }
+
+        }
+
+
+        /* =========================================
+           PESQUISA
+        ========================================= */
+
+        searchSpecialty.addEventListener("input", function () {
+
+            const search = this.value.trim().toLowerCase();
+
+            const filtered = specialties.filter(specialty =>
+
+                specialty.name.toLowerCase().includes(search) ||
+
+                (specialty.description || "").toLowerCase().includes(search)
+
+            );
+
+            renderSpecialties(filtered);
+
+        });
+
+
+        /* =========================================
+           EVENTOS DO MODAL
+        ========================================= */
+
+        document.getElementById("newSpecialtyButton")
+            .addEventListener("click", openSpecialtyModal);
+
+        document.getElementById("closeSpecialtyModal")
+            .addEventListener("click", closeSpecialtyModal);
+
+        document.getElementById("cancelSpecialtyModal")
+            .addEventListener("click", closeSpecialtyModal);
+
+        specialtyModal.addEventListener("click", function (event) {
+
+            if (event.target === specialtyModal) {
+                closeSpecialtyModal();
+            }
+
+        });
+
+        document.addEventListener("keydown", function (event) {
+
+            if (
+                event.key === "Escape" &&
+                specialtyModal.classList.contains("active")
+            ) {
+
+                closeSpecialtyModal();
+
+            }
+
+        });
+
+
+        /* =========================================
+           INICIALIZAÇÃO
+        ========================================= */
+
+        renderSpecialties();
+
+    </script>
+
+</body>
+</html>

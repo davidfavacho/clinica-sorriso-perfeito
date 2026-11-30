@@ -1,0 +1,1731 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Painel administrativo da Clínica Sorriso Perfeito.">
+    <meta name="author" content="Clínica Sorriso Perfeito">
+    <meta name="theme-color" content="#2563eb">
+
+    <title>Dashboard | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- BOOTSTRAP -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- BOOTSTRAP ICONS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="assets/css/admin.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+
+    <style>
+
+        /* =========================================
+           DASHBOARD - ESTILOS GERAIS
+        ========================================= */
+
+        .dashboard-page {
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .dashboard-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .dashboard-heading h1 {
+            color: #172b4d;
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .dashboard-heading p {
+            color: #718096;
+            font-size: .86rem;
+            margin: 0;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dashboard-date {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 9px 13px;
+            color: #475569;
+            font-size: .78rem;
+            font-weight: 600;
+        }
+
+        .dashboard-primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: #fff;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: .81rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .dashboard-primary-btn:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        /* =========================================
+           INDICADORES
+        ========================================= */
+
+        .dashboard-stat-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 20px;
+            transition: .2s;
+        }
+
+        .dashboard-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, .05);
+        }
+
+        .dashboard-stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .dashboard-stat-label {
+            color: #718096;
+            font-size: .78rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-stat-value {
+            color: #172b4d;
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin-bottom: 7px;
+            line-height: 1.2;
+        }
+
+        .dashboard-stat-description {
+            color: #94a3b8;
+            font-size: .71rem;
+            margin: 0;
+        }
+
+        .dashboard-stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 11px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .stat-blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-green {
+            background: #ecfdf5;
+            color: #16a34a;
+        }
+
+        .stat-cyan {
+            background: #ecfeff;
+            color: #0891b2;
+        }
+
+        .stat-orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        /* =========================================
+           CARDS
+        ========================================= */
+
+        .dashboard-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 21px;
+        }
+
+        .dashboard-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-card-title {
+            color: #1e293b;
+            font-size: .94rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-card-description {
+            color: #94a3b8;
+            font-size: .74rem;
+            margin: 0;
+        }
+
+        .dashboard-link {
+            color: #2563eb;
+            font-size: .76rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .dashboard-link:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+        /* =========================================
+           TABELA DE CONSULTAS
+        ========================================= */
+
+        .dashboard-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .dashboard-table {
+            width: 100%;
+            min-width: 620px;
+            border-collapse: collapse;
+        }
+
+        .dashboard-table th {
+            padding: 12px 10px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: .7rem;
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        .dashboard-table td {
+            padding: 13px 10px;
+            color: #475569;
+            font-size: .76rem;
+            border-bottom: 1px solid #edf1f7;
+            white-space: nowrap;
+        }
+
+        .dashboard-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dashboard-table .patient-name {
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .dashboard-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .67rem;
+            font-weight: 700;
+        }
+
+        .status-success {
+            color: #15803d;
+            background: #dcfce7;
+        }
+
+        .status-warning {
+            color: #a16207;
+            background: #fef9c3;
+        }
+
+        .status-info {
+            color: #0369a1;
+            background: #e0f2fe;
+        }
+
+        .status-danger {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .status-secondary {
+            color: #475569;
+            background: #f1f5f9;
+        }
+
+        .dashboard-empty {
+            padding: 32px 15px !important;
+            text-align: center;
+            color: #94a3b8 !important;
+            white-space: normal !important;
+        }
+
+        .dashboard-empty i {
+            display: block;
+            font-size: 1.8rem;
+            margin-bottom: 9px;
+        }
+
+        /* =========================================
+           RESUMO DE ATENDIMENTOS
+        ========================================= */
+
+        .dashboard-progress-item {
+            margin-bottom: 21px;
+        }
+
+        .dashboard-progress-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .dashboard-progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 9px;
+        }
+
+        .dashboard-progress-heading span {
+            color: #475569;
+            font-size: .76rem;
+            font-weight: 600;
+        }
+
+        .dashboard-progress-heading strong {
+            color: #1e293b;
+            font-size: .76rem;
+        }
+
+        .dashboard-progress-track {
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .dashboard-progress-bar {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            transition: width .3s;
+        }
+
+        .progress-green {
+            background: #16a34a;
+        }
+
+        .progress-orange {
+            background: #f59e0b;
+        }
+
+        .progress-red {
+            background: #ef4444;
+        }
+
+        /* =========================================
+           ATIVIDADES RECENTES
+        ========================================= */
+
+        .dashboard-activity {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf1f7;
+        }
+
+        .dashboard-activity:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .dashboard-activity-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .dashboard-activity-content {
+            min-width: 0;
+        }
+
+        .dashboard-activity-content strong {
+            display: block;
+            color: #334155;
+            font-size: .77rem;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-activity-content p {
+            color: #94a3b8;
+            font-size: .71rem;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        /* =========================================
+           ACESSOS RÁPIDOS
+        ========================================= */
+
+        .dashboard-shortcut {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 110px;
+            height: 100%;
+            padding: 15px 10px;
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 10px;
+            color: #475569;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .dashboard-shortcut:hover {
+            background: #f8fafc;
+            border-color: #bfdbfe;
+            transform: translateY(-2px);
+            color: #2563eb;
+        }
+
+        .dashboard-shortcut i {
+            font-size: 1.65rem;
+        }
+
+        .dashboard-shortcut span {
+            font-size: .75rem;
+            font-weight: 700;
+        }
+
+        /* =========================================
+           AVISOS
+        ========================================= */
+
+        .dashboard-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            color: #1e40af;
+        }
+
+        .dashboard-notice i {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .dashboard-notice strong {
+            display: block;
+            font-size: .77rem;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-notice p {
+            font-size: .72rem;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* =========================================
+           RESPONSIVIDADE
+        ========================================= */
+
+        @media (max-width: 768px) {
+
+            .dashboard-heading {
+                align-items: flex-start;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 1.3rem;
+            }
+
+            .dashboard-actions {
+                width: 100%;
+            }
+
+            .dashboard-date {
+                flex: 1;
+                text-align: center;
+            }
+
+            .dashboard-primary-btn {
+                flex: 1;
+            }
+
+            .dashboard-stat-card {
+                padding: 16px;
+            }
+
+            .dashboard-stat-value {
+                font-size: 1.4rem;
+            }
+
+            .dashboard-card {
+                padding: 16px;
+            }
+
+        }
+
+        @media (max-width: 480px) {
+
+            .dashboard-stat-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            .dashboard-stat-label {
+                font-size: .7rem;
+            }
+
+            .dashboard-stat-description {
+                font-size: .65rem;
+            }
+
+            .dashboard-shortcut {
+                min-height: 95px;
+            }
+
+        }
+
+    </style>
+
+    <!-- BARREIRA DE AUTENTICAÇÃO -->
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/auth-guard.js"></script>
+
+</head>
+
+<body>
+
+    <!-- =========================================
+         ESTRUTURA PRINCIPAL
+    ========================================= -->
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <div data-component="sidebar"></div>
+
+        <!-- ÁREA PRINCIPAL -->
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="dashboard-page">
+
+                    <!-- =================================
+                         01. CABEÇALHO
+                    ================================== -->
+
+                    <section class="dashboard-heading">
+
+                        <div>
+
+                            <h1>Bem-vindo ao painel!</h1>
+
+                            <p>
+                                Acompanhe os principais indicadores da clínica.
+                            </p>
+
+                        </div>
+
+                        <div class="dashboard-actions">
+
+                            <div class="dashboard-date">
+
+                                <i class="bi bi-calendar3 me-1"></i>
+
+                                <span id="dashboardDate">
+                                    Carregando data...
+                                </span>
+
+                            </div>
+
+                            <a
+                                href="pages/agenda/cadastrar.html" data-route="nova-consulta"
+                                class="dashboard-primary-btn"
+                            >
+
+                                <i class="bi bi-plus-lg"></i>
+
+                                Nova consulta
+
+                            </a>
+
+                        </div>
+
+                    </section>
+
+                    <!-- =================================
+                         02. INDICADORES
+                    ================================== -->
+
+                    <section class="mb-4">
+
+                        <div class="row g-3">
+
+                            <!-- PACIENTES -->
+
+                            <div class="col-12 col-sm-6 col-xl-3">
+
+                                <div class="dashboard-stat-card">
+
+                                    <div class="dashboard-stat-top">
+
+                                        <div>
+
+                                            <p class="dashboard-stat-label">
+                                                Total de pacientes
+                                            </p>
+
+                                            <h2
+                                                class="dashboard-stat-value"
+                                                id="totalPatients"
+                                            >
+                                                —
+                                            </h2>
+
+                                            <p class="dashboard-stat-description">
+                                                Registros disponíveis no navegador
+                                            </p>
+
+                                        </div>
+
+                                        <div class="dashboard-stat-icon stat-blue">
+                                            <i class="bi bi-people"></i>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- CONSULTAS -->
+
+                            <div class="col-12 col-sm-6 col-xl-3">
+
+                                <div class="dashboard-stat-card">
+
+                                    <div class="dashboard-stat-top">
+
+                                        <div>
+
+                                            <p class="dashboard-stat-label">
+                                                Consultas de hoje
+                                            </p>
+
+                                            <h2
+                                                class="dashboard-stat-value"
+                                                id="totalAppointments"
+                                            >
+                                                —
+                                            </h2>
+
+                                            <p class="dashboard-stat-description">
+                                                Agendamentos para hoje
+                                            </p>
+
+                                        </div>
+
+                                        <div class="dashboard-stat-icon stat-green">
+                                            <i class="bi bi-calendar-check"></i>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- PROFISSIONAIS -->
+
+                            <div class="col-12 col-sm-6 col-xl-3">
+
+                                <div class="dashboard-stat-card">
+
+                                    <div class="dashboard-stat-top">
+
+                                        <div>
+
+                                            <p class="dashboard-stat-label">
+                                                Profissionais ativos
+                                            </p>
+
+                                            <h2
+                                                class="dashboard-stat-value"
+                                                id="totalProfessionals"
+                                            >
+                                                —
+                                            </h2>
+
+                                            <p class="dashboard-stat-description">
+                                                Equipe cadastrada
+                                            </p>
+
+                                        </div>
+
+                                        <div class="dashboard-stat-icon stat-cyan">
+                                            <i class="bi bi-person-badge"></i>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- FATURAMENTO -->
+
+                            <div
+                                class="col-12 col-sm-6 col-xl-3"
+                                data-role-access="ADMIN,RECEP"
+                                hidden
+                            >
+
+                                <div class="dashboard-stat-card">
+
+                                    <div class="dashboard-stat-top">
+
+                                        <div>
+
+                                            <p class="dashboard-stat-label">
+                                                Pagamentos registrados
+                                            </p>
+
+                                            <h2
+                                                class="dashboard-stat-value"
+                                                id="totalRevenue"
+                                            >
+                                                R$ —
+                                            </h2>
+
+                                            <p class="dashboard-stat-description">
+                                                Total de pagamentos armazenados
+                                            </p>
+
+                                        </div>
+
+                                        <div class="dashboard-stat-icon stat-orange">
+                                            <i class="bi bi-cash-stack"></i>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- =================================
+                         03. AGENDA E RESUMO
+                    ================================== -->
+
+                    <section class="mb-4">
+
+                        <div class="row g-3">
+
+                            <!-- AGENDA -->
+
+                            <div class="col-12 col-xl-8">
+
+                                <div class="dashboard-card">
+
+                                    <div class="dashboard-card-header">
+
+                                        <div>
+
+                                            <h2 class="dashboard-card-title">
+                                                Agenda de hoje
+                                            </h2>
+
+                                            <p class="dashboard-card-description">
+                                                Acompanhamento dos atendimentos programados.
+                                            </p>
+
+                                        </div>
+
+                                        <a
+                                            href="pages/agenda/calendario.html" data-route="agenda"
+                                            class="dashboard-link"
+                                        >
+
+                                            Ver agenda
+
+                                            <i class="bi bi-arrow-right ms-1"></i>
+
+                                        </a>
+
+                                    </div>
+
+                                    <div class="dashboard-table-wrapper">
+
+                                        <table class="dashboard-table">
+
+                                            <thead>
+
+                                                <tr>
+                                                    <th>Horário</th>
+                                                    <th>Paciente</th>
+                                                    <th>Profissional</th>
+                                                    <th>Especialidade</th>
+                                                    <th>Status</th>
+                                                </tr>
+
+                                            </thead>
+
+                                            <tbody id="todayAppointments">
+
+                                                <tr>
+                                                    <td colspan="5" class="dashboard-empty">
+                                                        <i class="bi bi-calendar2-week"></i>
+                                                        Carregando consultas...
+                                                    </td>
+                                                </tr>
+
+                                            </tbody>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- RESUMO -->
+
+                            <div class="col-12 col-xl-4">
+
+                                <div class="dashboard-card">
+
+                                    <div class="dashboard-card-header">
+
+                                        <div>
+
+                                            <h2 class="dashboard-card-title">
+                                                Resumo dos atendimentos
+                                            </h2>
+
+                                            <p class="dashboard-card-description">
+                                                Situação das consultas de hoje.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- REALIZADAS -->
+
+                                    <div class="dashboard-progress-item">
+
+                                        <div class="dashboard-progress-heading">
+
+                                            <span>Realizadas</span>
+
+                                            <strong id="completedCount">0</strong>
+
+                                        </div>
+
+                                        <div class="dashboard-progress-track">
+
+                                            <div
+                                                class="dashboard-progress-bar progress-green"
+                                                id="completedProgress"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- PENDENTES -->
+
+                                    <div class="dashboard-progress-item">
+
+                                        <div class="dashboard-progress-heading">
+
+                                            <span>Pendentes</span>
+
+                                            <strong id="pendingCount">0</strong>
+
+                                        </div>
+
+                                        <div class="dashboard-progress-track">
+
+                                            <div
+                                                class="dashboard-progress-bar progress-orange"
+                                                id="pendingProgress"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- CANCELADAS -->
+
+                                    <div class="dashboard-progress-item">
+
+                                        <div class="dashboard-progress-heading">
+
+                                            <span>Canceladas</span>
+
+                                            <strong id="cancelledCount">0</strong>
+
+                                        </div>
+
+                                        <div class="dashboard-progress-track">
+
+                                            <div
+                                                class="dashboard-progress-bar progress-red"
+                                                id="cancelledProgress"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <hr class="my-4">
+
+                                    <div class="d-flex justify-content-between align-items-center">
+
+                                        <span class="fw-bold small text-secondary">
+                                            Total de consultas
+                                        </span>
+
+                                        <strong
+                                            class="fs-5"
+                                            id="appointmentsSummaryTotal"
+                                        >
+                                            0
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- =================================
+                         04. ATIVIDADES E ACESSOS
+                    ================================== -->
+
+                    <section class="mb-4">
+
+                        <div class="row g-3">
+
+                            <!-- ATIVIDADES -->
+
+                            <div class="col-12 col-lg-7">
+
+                                <div class="dashboard-card">
+
+                                    <div class="dashboard-card-header">
+
+                                        <div>
+
+                                            <h2 class="dashboard-card-title">
+                                                Visão geral do sistema
+                                            </h2>
+
+                                            <p class="dashboard-card-description">
+                                                Informações dos módulos administrativos.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="dashboard-activity">
+
+                                        <div class="dashboard-activity-icon stat-blue">
+                                            <i class="bi bi-people"></i>
+                                        </div>
+
+                                        <div class="dashboard-activity-content">
+
+                                            <strong>Gestão de pacientes</strong>
+
+                                            <p id="activityPatients">
+                                                Aguardando leitura dos registros.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="dashboard-activity">
+
+                                        <div class="dashboard-activity-icon stat-green">
+                                            <i class="bi bi-calendar-check"></i>
+                                        </div>
+
+                                        <div class="dashboard-activity-content">
+
+                                            <strong>Agenda e consultas</strong>
+
+                                            <p id="activityAppointments">
+                                                Aguardando leitura dos registros.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="dashboard-activity">
+
+                                        <div class="dashboard-activity-icon stat-cyan">
+                                            <i class="bi bi-person-badge"></i>
+                                        </div>
+
+                                        <div class="dashboard-activity-content">
+
+                                            <strong>Equipe profissional</strong>
+
+                                            <p id="activityProfessionals">
+                                                Aguardando leitura dos registros.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div
+                                        class="dashboard-activity"
+                                        data-role-access="ADMIN,RECEP"
+                                        hidden
+                                    >
+
+                                        <div class="dashboard-activity-icon stat-orange">
+                                            <i class="bi bi-wallet2"></i>
+                                        </div>
+
+                                        <div class="dashboard-activity-content">
+
+                                            <strong>Gestão financeira</strong>
+
+                                            <p id="activityFinance">
+                                                Aguardando leitura dos registros.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- ACESSOS RÁPIDOS -->
+
+                            <div class="col-12 col-lg-5">
+
+                                <div class="dashboard-card">
+
+                                    <div class="dashboard-card-header">
+
+                                        <div>
+
+                                            <h2 class="dashboard-card-title">
+                                                Acessos rápidos
+                                            </h2>
+
+                                            <p class="dashboard-card-description">
+                                                Acesse os principais recursos da clínica.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="row g-3">
+
+                                        <div class="col-6">
+
+                                            <a
+                                                href="pages/pacientes/pacientes.html" data-route="pacientes"
+                                                class="dashboard-shortcut"
+                                            >
+
+                                                <i class="bi bi-people text-primary"></i>
+
+                                                <span>Pacientes</span>
+
+                                            </a>
+
+                                        </div>
+
+                                        <div class="col-6">
+
+                                            <a
+                                                href="pages/agenda/calendario.html" data-route="agenda"
+                                                class="dashboard-shortcut"
+                                            >
+
+                                                <i class="bi bi-calendar-week text-success"></i>
+
+                                                <span>Agenda</span>
+
+                                            </a>
+
+                                        </div>
+
+                                        <div class="col-6">
+
+                                            <a
+                                                href="pages/profissionais/dentistas.html" data-route="profissionais"
+                                                class="dashboard-shortcut"
+                                            >
+
+                                                <i class="bi bi-person-badge text-info"></i>
+
+                                                <span>Profissionais</span>
+
+                                            </a>
+
+                                        </div>
+
+                                        <div class="col-6">
+
+                                            <a
+                                                href="pages/financeiro/financeiro.html" data-route="financeiro"
+                                                class="dashboard-shortcut"
+                                            >
+
+                                                <i class="bi bi-cash-stack text-warning"></i>
+
+                                                <span>Financeiro</span>
+
+                                            </a>
+
+                                        </div>
+
+                                        <div class="col-6">
+
+                                            <a
+                                                href="pages/prontuarios/prontuarios.html" data-route="prontuarios"
+                                                class="dashboard-shortcut"
+                                            >
+
+                                                <i class="bi bi-file-earmark-medical text-primary"></i>
+
+                                                <span>Prontuários</span>
+
+                                            </a>
+
+                                        </div>
+
+                                        <div class="col-6">
+
+                                            <a
+                                                href="pages/configuracoes/configuracoes.html" data-route="configuracoes"
+                                                class="dashboard-shortcut"
+                                            >
+
+                                                <i class="bi bi-gear text-secondary"></i>
+
+                                                <span>Configurações</span>
+
+                                            </a>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- =================================
+                         05. AVISO DO SISTEMA
+                    ================================== -->
+
+                    <section class="mb-4">
+
+                        <div class="dashboard-notice">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            <div>
+
+                                <strong>Informações do painel</strong>
+
+                                <p>
+                                    Os indicadores são carregados dos registros locais
+                                    disponíveis neste navegador. Os dados ainda não estão
+                                    conectados a um banco de dados centralizado.
+                                    A integração definitiva será realizada na etapa de backend.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </main>
+
+            <!-- FOOTER -->
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL GLOBAL -->
+    <div data-component="modal"></div>
+
+    <!-- BOOTSTRAP -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AUTENTICAÇÃO E CONTROLE DE SESSÃO -->
+
+    <!-- JAVASCRIPT ADMINISTRATIVO -->
+    <script src="assets/js/admin.js"></script>
+
+    <!-- =========================================
+         DASHBOARD - JAVASCRIPT
+    ========================================= -->
+
+    <script>
+
+    document.addEventListener("DOMContentLoaded", async () => {
+
+        // Aguardar a validação da sessão antes de acessar o dashboard.
+        try {
+            const usuario = await window.AdminAuth?.verificarSessao();
+
+            if (!usuario) {
+                return;
+            }
+        } catch (erro) {
+            console.error("Dashboard bloqueado: sessão não validada.", erro);
+            return;
+        }
+
+        // =====================================
+        // 1. ELEMENTOS
+        // =====================================
+
+        const elements = {
+            date: document.getElementById("dashboardDate"),
+
+            patients: document.getElementById("totalPatients"),
+            appointments: document.getElementById("totalAppointments"),
+            professionals: document.getElementById("totalProfessionals"),
+            revenue: document.getElementById("totalRevenue"),
+
+            appointmentTable: document.getElementById("todayAppointments"),
+
+            completedCount: document.getElementById("completedCount"),
+            pendingCount: document.getElementById("pendingCount"),
+            cancelledCount: document.getElementById("cancelledCount"),
+
+            completedProgress: document.getElementById("completedProgress"),
+            pendingProgress: document.getElementById("pendingProgress"),
+            cancelledProgress: document.getElementById("cancelledProgress"),
+
+            summaryTotal: document.getElementById("appointmentsSummaryTotal")
+        };
+
+        // =====================================
+        // 2. UTILITÁRIOS
+        // =====================================
+
+        function readStorage(key) {
+
+            try {
+
+                const value = localStorage.getItem(key);
+
+                if (!value) return [];
+
+                const parsed = JSON.parse(value);
+
+                return Array.isArray(parsed) ? parsed : [];
+
+            } catch (error) {
+
+                console.error(`Erro ao ler ${key}:`, error);
+
+                return [];
+
+            }
+
+        }
+
+        function formatCurrency(value) {
+
+            return Number(value || 0).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
+
+        }
+
+        function escapeHTML(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+
+        }
+
+        function normalizeText(value) {
+
+            return String(value || "")
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+
+        }
+
+        function getToday() {
+
+            const date = new Date();
+
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+
+        }
+
+        function getName(item) {
+
+            return item?.nome
+                || item?.name
+                || item?.nomeCompleto
+                || item?.fullName
+                || item?.nome_completo
+                || item?.paciente
+                || "Não informado";
+
+        }
+
+        // =====================================
+        // 3. DATA ATUAL
+        // =====================================
+
+        function updateDate() {
+
+            const today = new Date();
+
+            elements.date.textContent = today.toLocaleDateString(
+                "pt-BR",
+                {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+        }
+
+        // =====================================
+        // 4. CARREGAR REGISTROS
+        // =====================================
+
+        function loadDashboardData() {
+
+            const patients = readStorage("clinica_pacientes");
+
+            const professionals = readStorage("clinica_profissionais");
+
+            const appointments = readStorage("clinica_consultas");
+
+            const payments = readStorage("clinica_pagamentos");
+
+            const today = getToday();
+
+            // PACIENTES
+
+            elements.patients.textContent = patients.length.toLocaleString("pt-BR");
+
+            // PROFISSIONAIS ATIVOS
+
+            const activeProfessionals = professionals.filter(item => {
+
+                const status = normalizeText(item.status || item.situacao || "ativo");
+
+                return !["inativo", "desativado", "cancelado"].includes(status);
+
+            });
+
+            elements.professionals.textContent =
+                activeProfessionals.length.toLocaleString("pt-BR");
+
+            // CONSULTAS DE HOJE
+
+            const todayAppointments = appointments.filter(item => {
+
+                return item.date === today;
+
+            });
+
+            elements.appointments.textContent =
+                todayAppointments.length.toLocaleString("pt-BR");
+
+            // PAGAMENTOS REGISTRADOS
+
+            const revenue = payments.reduce((total, item) => {
+
+                const status = normalizeText(item.status || "pago");
+
+                if (
+                    status !== "pago"
+                    && status !== "concluido"
+                    && status !== "confirmado"
+                ) {
+                    return total;
+                }
+
+                const amount = Number(
+                    item.amount ?? item.valor ?? item.value ?? 0
+                );
+
+                return total + (Number.isFinite(amount) ? amount : 0);
+
+            }, 0);
+
+            elements.revenue.textContent = formatCurrency(revenue);
+
+            // ATUALIZAR TABELA E RESUMO
+
+            renderAppointments(todayAppointments);
+
+            updateAppointmentSummary(todayAppointments);
+
+            updateOverview(
+                patients,
+                professionals,
+                appointments,
+                payments
+            );
+
+        }
+
+        // =====================================
+        // 5. STATUS DAS CONSULTAS
+        // =====================================
+
+        function getAppointmentStatus(status) {
+
+            const normalized = normalizeText(status);
+
+            if (
+                normalized.includes("realizada")
+                || normalized.includes("concluida")
+            ) {
+                return {
+                    label: "Realizada",
+                    className: "status-success"
+                };
+            }
+
+            if (
+                normalized.includes("atendimento")
+                || normalized.includes("andamento")
+            ) {
+                return {
+                    label: "Em atendimento",
+                    className: "status-info"
+                };
+            }
+
+            if (
+                normalized.includes("cancelada")
+                || normalized.includes("cancelado")
+            ) {
+                return {
+                    label: "Cancelada",
+                    className: "status-danger"
+                };
+            }
+
+            if (
+                normalized.includes("falta")
+                || normalized.includes("ausente")
+            ) {
+                return {
+                    label: "Faltou",
+                    className: "status-danger"
+                };
+            }
+
+            return {
+                label: "Aguardando",
+                className: "status-warning"
+            };
+
+        }
+
+        // =====================================
+        // 6. RENDERIZAR A AGENDA
+        // =====================================
+
+        function renderAppointments(appointments) {
+
+            if (!appointments.length) {
+
+                elements.appointmentTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="dashboard-empty">
+                            <i class="bi bi-calendar2-x"></i>
+                            Nenhuma consulta cadastrada para hoje.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+            const sorted = [...appointments].sort((a, b) => {
+
+                return String(a.time || "").localeCompare(
+                    String(b.time || "")
+                );
+
+            });
+
+            elements.appointmentTable.innerHTML = sorted
+                .slice(0, 8)
+                .map(item => {
+
+                    const status = getAppointmentStatus(item.status);
+
+                    return `
+                        <tr>
+
+                            <td>
+                                <strong>${escapeHTML(item.time || "--:--")}</strong>
+                            </td>
+
+                            <td class="patient-name">
+                                ${escapeHTML(item.patient || "Não informado")}
+                            </td>
+
+                            <td>
+                                ${escapeHTML(item.professional || "Não informado")}
+                            </td>
+
+                            <td>
+                                ${escapeHTML(item.specialty || item.reason || "Não informado")}
+                            </td>
+
+                            <td>
+                                <span class="dashboard-status ${status.className}">
+                                    ${status.label}
+                                </span>
+                            </td>
+
+                        </tr>
+                    `;
+
+                })
+                .join("");
+
+        }
+
+        // =====================================
+        // 7. RESUMO DE ATENDIMENTOS
+        // =====================================
+
+        function updateAppointmentSummary(appointments) {
+
+            let completed = 0;
+            let pending = 0;
+            let cancelled = 0;
+
+            appointments.forEach(item => {
+
+                const status = normalizeText(item.status);
+
+                if (
+                    status.includes("realizada")
+                    || status.includes("concluida")
+                ) {
+
+                    completed++;
+
+                } else if (
+                    status.includes("cancelada")
+                    || status.includes("cancelado")
+                ) {
+
+                    cancelled++;
+
+                } else {
+
+                    pending++;
+
+                }
+
+            });
+
+            const total = appointments.length;
+
+            function percentage(value) {
+
+                return total
+                    ? (value / total) * 100
+                    : 0;
+
+            }
+
+            elements.completedCount.textContent = completed;
+            elements.pendingCount.textContent = pending;
+            elements.cancelledCount.textContent = cancelled;
+
+            elements.summaryTotal.textContent = total;
+
+            elements.completedProgress.style.width =
+                `${percentage(completed)}%`;
+
+            elements.pendingProgress.style.width =
+                `${percentage(pending)}%`;
+
+            elements.cancelledProgress.style.width =
+                `${percentage(cancelled)}%`;
+
+        }
+
+        // =====================================
+        // 8. VISÃO GERAL DOS MÓDULOS
+        // =====================================
+
+        function updateOverview(
+            patients,
+            professionals,
+            appointments,
+            payments
+        ) {
+
+            const activityPatients = document.getElementById("activityPatients");
+
+            const activityAppointments = document.getElementById("activityAppointments");
+
+            const activityProfessionals = document.getElementById("activityProfessionals");
+
+            const activityFinance = document.getElementById("activityFinance");
+
+            activityPatients.textContent =
+                `${patients.length} registro(s) encontrado(s) no armazenamento local.`;
+
+            activityAppointments.textContent =
+                `${appointments.length} consulta(s) cadastrada(s) no armazenamento local.`;
+
+            activityProfessionals.textContent =
+                `${professionals.length} profissional(is) cadastrado(s) no armazenamento local.`;
+
+            activityFinance.textContent =
+                `${payments.length} registro(s) de pagamento encontrado(s).`;
+
+        }
+
+        // =====================================
+        // 9. INICIALIZAÇÃO
+        // =====================================
+
+        updateDate();
+
+        loadDashboardData();
+
+    });
+
+    </script>
+
+</body>
+
+</html>

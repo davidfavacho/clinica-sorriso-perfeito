@@ -1,0 +1,1376 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Controle de despesas da Clínica Sorriso Perfeito.">
+    <title>Despesas | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-heading h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #172b4d;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: .9rem;
+            margin: 0;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-primary-custom {
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: white;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: .86rem;
+            font-weight: 600;
+        }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .btn-light-custom {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: .86rem;
+            font-weight: 600;
+        }
+
+        .btn-light-custom:hover {
+            background: #f8fafc;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: 13px;
+        }
+
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-green { background: #dcfce7; color: #15803d; }
+        .icon-yellow { background: #fef3c7; color: #b45309; }
+        .icon-red { background: #fee2e2; color: #dc2626; }
+
+        .stat-label {
+            font-size: .8rem;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #1e293b;
+            overflow-wrap: anywhere;
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .content-card-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf1f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .content-card-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .content-card-body {
+            padding: 20px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-label {
+            color: #475569;
+            font-size: .82rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 43px;
+            border: 1px solid #dfe6ef;
+            border-radius: 8px;
+            font-size: .85rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #93b4f8;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .expenses-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        .expenses-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: .73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            padding: 14px 16px;
+            white-space: nowrap;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        .expenses-table td {
+            padding: 15px 16px;
+            border-bottom: 1px solid #edf1f7;
+            color: #475569;
+            font-size: .82rem;
+            vertical-align: middle;
+        }
+
+        .expenses-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .expenses-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .expense-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 175px;
+        }
+
+        .expense-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .expense-title strong {
+            display: block;
+            color: #1e293b;
+            font-size: .82rem;
+        }
+
+        .expense-title small {
+            color: #94a3b8;
+            font-size: .72rem;
+        }
+
+        .expense-amount {
+            font-weight: 800;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .7rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pago {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-pendente {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status-atrasado {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            background: white;
+            color: #64748b;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .action-btn.delete:hover {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .empty-state {
+            padding: 55px 20px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            color: #475569;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            font-size: .83rem;
+            margin: 0;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 13px;
+        }
+
+        .modal-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf1f7;
+        }
+
+        .modal-title {
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #edf1f7;
+            padding: 15px 20px;
+        }
+
+        .form-section-title {
+            color: #1e293b;
+            font-size: .9rem;
+            font-weight: 700;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #edf1f7;
+            margin: 20px 0 16px;
+        }
+
+        .form-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .required-mark {
+            color: #dc2626;
+        }
+
+        .notice-box {
+            display: flex;
+            gap: 10px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            padding: 13px;
+            color: #1e40af;
+            font-size: .8rem;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .notice-box i {
+            flex-shrink: 0;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #edf1f7;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .page-actions {
+                width: 100%;
+            }
+
+            .page-actions button {
+                flex: 1;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-value {
+                font-size: 1.1rem;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-card-body {
+                padding: 14px;
+            }
+        }
+
+        @media print {
+            .admin-sidebar,
+            .admin-header,
+            .admin-footer,
+            .page-actions,
+            .filters-card,
+            .action-buttons,
+            .no-print,
+            [data-component="sidebar"],
+            [data-component="header"],
+            [data-component="footer"] {
+                display: none !important;
+            }
+
+            .admin-main {
+                margin: 0 !important;
+                width: 100% !important;
+            }
+
+            .admin-content {
+                padding: 0 !important;
+            }
+
+            .content-card,
+            .stat-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+
+            .table-wrapper {
+                overflow: visible;
+            }
+
+            .expenses-table {
+                min-width: 0;
+            }
+
+            .expenses-table th,
+            .expenses-table td {
+                font-size: 9px;
+                padding: 7px;
+            }
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Despesas</h1>
+                    <p>Controle os gastos e acompanhe os compromissos financeiros da clínica.</p>
+                </div>
+
+                <div class="page-actions">
+                    <button class="btn-light-custom" type="button" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+
+                    <button class="btn-primary-custom" type="button" id="newExpenseBtn">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Nova despesa
+                    </button>
+                </div>
+            </div>
+
+            <!-- INDICADORES -->
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <div class="stat-label">Total de despesas</div>
+                    <div class="stat-value" id="totalExpenses">R$ 0,00</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="stat-label">Despesas pagas</div>
+                    <div class="stat-value" id="paidExpenses">R$ 0,00</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-yellow">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="stat-label">Despesas pendentes</div>
+                    <div class="stat-value" id="pendingExpenses">R$ 0,00</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-red">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-label">Despesas atrasadas</div>
+                    <div class="stat-value" id="overdueExpenses">R$ 0,00</div>
+                </div>
+
+            </section>
+
+            <!-- FILTROS -->
+
+            <section class="content-card filters-card">
+
+                <div class="content-card-header">
+                    <h2>
+                        <i class="bi bi-funnel text-primary me-2"></i>
+                        Filtrar despesas
+                    </h2>
+                </div>
+
+                <div class="content-card-body">
+
+                    <div class="filter-grid">
+
+                        <div>
+                            <label class="form-label" for="searchExpense">Pesquisar</label>
+                            <input
+                                type="search"
+                                class="form-control"
+                                id="searchExpense"
+                                placeholder="Descrição ou fornecedor..."
+                            >
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="filterCategory">Categoria</label>
+                            <select class="form-select" id="filterCategory">
+                                <option value="">Todas</option>
+                                <option value="Aluguel">Aluguel</option>
+                                <option value="Materiais odontológicos">Materiais odontológicos</option>
+                                <option value="Equipamentos">Equipamentos</option>
+                                <option value="Água e energia">Água e energia</option>
+                                <option value="Internet e telefone">Internet e telefone</option>
+                                <option value="Salários">Salários</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Manutenção">Manutenção</option>
+                                <option value="Impostos">Impostos</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="filterStatus">Situação</label>
+                            <select class="form-select" id="filterStatus">
+                                <option value="">Todas</option>
+                                <option value="Pago">Pago</option>
+                                <option value="Pendente">Pendente</option>
+                                <option value="Atrasado">Atrasado</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="filterDate">Vencimento</label>
+                            <input type="date" class="form-control" id="filterDate">
+                        </div>
+
+                        <div>
+                            <button class="btn-light-custom w-100" type="button" id="clearFilters">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Limpar
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- LISTAGEM -->
+
+            <section class="content-card">
+
+                <div class="content-card-header">
+                    <div>
+                        <h2>Histórico de despesas</h2>
+                        <small class="text-muted" id="tableSubtitle">Todos os registros cadastrados</small>
+                    </div>
+
+                    <span class="badge bg-primary-subtle text-primary" id="resultCount">
+                        0 registros
+                    </span>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="expenses-table">
+
+                        <thead>
+                            <tr>
+                                <th>Despesa</th>
+                                <th>Categoria</th>
+                                <th>Fornecedor</th>
+                                <th>Vencimento</th>
+                                <th>Valor</th>
+                                <th>Situação</th>
+                                <th class="no-print">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="expensesTableBody">
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <i class="bi bi-receipt"></i>
+                                        <h3>Nenhuma despesa cadastrada</h3>
+                                        <p>Cadastre uma despesa para começar a controlar os gastos.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <div class="notice-box">
+                <i class="bi bi-shield-lock"></i>
+                <div>
+                    <strong>Ambiente demonstrativo:</strong> os registros são armazenados
+                    somente no navegador por meio do localStorage. Este módulo não realiza
+                    pagamentos, transferências ou integração bancária. Utilize dados fictícios
+                    durante o desenvolvimento.
+                </div>
+            </div>
+
+        </main>
+
+        <div data-component="footer"></div>
+
+    </div>
+
+</div>
+
+<div data-component="modal"></div>
+
+<!-- MODAL DE DESPESA -->
+
+<div class="modal fade" id="expenseModal" tabindex="-1" aria-labelledby="expenseModalTitle" aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="expenseModalTitle">Nova despesa</h5>
+                    <small class="text-muted">Informe os dados da despesa.</small>
+                </div>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+
+            <form id="expenseForm">
+
+                <div class="modal-body">
+
+                    <div class="notice-box">
+                        <i class="bi bi-info-circle"></i>
+                        <div>
+                            O registro é apenas administrativo. Salvar uma despesa não
+                            significa que o pagamento foi realizado.
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="expenseId">
+
+                    <h6 class="form-section-title">Identificação da despesa</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="formDescription">
+                                Descrição <span class="required-mark">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="formDescription"
+                                maxlength="150"
+                                placeholder="Ex.: Compra de materiais"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="formCategory">
+                                Categoria <span class="required-mark">*</span>
+                            </label>
+                            <select class="form-select" id="formCategory" required>
+                                <option value="">Selecione</option>
+                                <option value="Aluguel">Aluguel</option>
+                                <option value="Materiais odontológicos">Materiais odontológicos</option>
+                                <option value="Equipamentos">Equipamentos</option>
+                                <option value="Água e energia">Água e energia</option>
+                                <option value="Internet e telefone">Internet e telefone</option>
+                                <option value="Salários">Salários</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Manutenção">Manutenção</option>
+                                <option value="Impostos">Impostos</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="formSupplier">Fornecedor / Responsável</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="formSupplier"
+                                maxlength="150"
+                                placeholder="Nome do fornecedor ou responsável"
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="formReference">Referência</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="formReference"
+                                maxlength="100"
+                                placeholder="Ex.: Nota fiscal ou número da conta"
+                            >
+                        </div>
+
+                    </div>
+
+                    <h6 class="form-section-title">Informações financeiras</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="formAmount">
+                                Valor (R$) <span class="required-mark">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="formAmount"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="0,00"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="formDueDate">
+                                Vencimento <span class="required-mark">*</span>
+                            </label>
+                            <input type="date" class="form-control" id="formDueDate" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="formPaymentDate">Data do pagamento</label>
+                            <input type="date" class="form-control" id="formPaymentDate">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="formStatus">
+                                Situação <span class="required-mark">*</span>
+                            </label>
+                            <select class="form-select" id="formStatus" required>
+                                <option value="Pendente">Pendente</option>
+                                <option value="Pago">Pago</option>
+                                <option value="Atrasado">Atrasado</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="formMethod">Forma de pagamento</label>
+                            <select class="form-select" id="formMethod">
+                                <option value="">Não informado</option>
+                                <option value="Dinheiro">Dinheiro</option>
+                                <option value="Pix">Pix</option>
+                                <option value="Cartão">Cartão</option>
+                                <option value="Transferência">Transferência</option>
+                                <option value="Boleto">Boleto</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="formNotes">Observações</label>
+                            <textarea
+                                class="form-control"
+                                id="formNotes"
+                                rows="3"
+                                maxlength="1000"
+                                placeholder="Informações adicionais sobre a despesa..."
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-footer">
+                        <button type="button" class="btn-light-custom" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+
+                        <button type="submit" class="btn-primary-custom">
+                            <i class="bi bi-check-lg me-1"></i>
+                            Salvar despesa
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    // =========================================
+    // 1. CONFIGURAÇÕES
+    // =========================================
+
+    const STORAGE_KEY = "clinica_despesas";
+
+    const modalElement = document.getElementById("expenseModal");
+    const expenseModal = new bootstrap.Modal(modalElement);
+
+    let expenses = loadStorage(STORAGE_KEY, []);
+
+    // =========================================
+    // 2. ARMAZENAMENTO
+    // =========================================
+
+    function loadStorage(key, fallback) {
+        try {
+            const value = localStorage.getItem(key);
+            return value ? JSON.parse(value) : fallback;
+        } catch (error) {
+            console.error("Erro ao carregar:", key, error);
+            return fallback;
+        }
+    }
+
+    function saveStorage() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+            return true;
+        } catch (error) {
+            console.error("Erro ao salvar despesas:", error);
+            alert("Não foi possível salvar os dados neste navegador.");
+            return false;
+        }
+    }
+
+    // =========================================
+    // 3. FUNÇÕES AUXILIARES
+    // =========================================
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function normalizeId(value) {
+        return String(value ?? "");
+    }
+
+    function formatCurrency(value) {
+        return Number(value || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    }
+
+    function formatDate(date) {
+        if (!date) return "—";
+
+        const parts = String(date).split("-");
+
+        if (parts.length !== 3) return date;
+
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getToday() {
+        const now = new Date();
+        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 10);
+    }
+
+    function getEffectiveStatus(expense) {
+        if (expense.status === "Pago") return "Pago";
+
+        if (
+            expense.status === "Pendente" &&
+            expense.dueDate &&
+            expense.dueDate < getToday()
+        ) {
+            return "Atrasado";
+        }
+
+        return expense.status;
+    }
+
+    function getStatusClass(status) {
+        if (status === "Pago") return "status-pago";
+        if (status === "Atrasado") return "status-atrasado";
+        return "status-pendente";
+    }
+
+    function getCategoryIcon(category) {
+        const icons = {
+            "Aluguel": "bi-house",
+            "Materiais odontológicos": "bi-box-seam",
+            "Equipamentos": "bi-tools",
+            "Água e energia": "bi-lightning",
+            "Internet e telefone": "bi-wifi",
+            "Salários": "bi-people",
+            "Marketing": "bi-megaphone",
+            "Manutenção": "bi-wrench-adjustable",
+            "Impostos": "bi-receipt",
+            "Outros": "bi-three-dots"
+        };
+
+        return icons[category] || "bi-wallet2";
+    }
+
+    // =========================================
+    // 4. FILTRAR DESPESAS
+    // =========================================
+
+    function getFilteredExpenses() {
+        const search = document.getElementById("searchExpense")
+            .value.trim().toLowerCase();
+
+        const category = document.getElementById("filterCategory").value;
+        const status = document.getElementById("filterStatus").value;
+        const date = document.getElementById("filterDate").value;
+
+        return expenses
+            .filter(expense => {
+                const matchesSearch = [
+                    expense.description,
+                    expense.supplier,
+                    expense.reference
+                ].join(" ").toLowerCase().includes(search);
+
+                const matchesCategory =
+                    !category || expense.category === category;
+
+                const matchesStatus =
+                    !status || getEffectiveStatus(expense) === status;
+
+                const matchesDate =
+                    !date || expense.dueDate === date;
+
+                return matchesSearch &&
+                    matchesCategory &&
+                    matchesStatus &&
+                    matchesDate;
+            })
+            .sort((a, b) => {
+                return String(a.dueDate || "").localeCompare(
+                    String(b.dueDate || "")
+                );
+            });
+    }
+
+    // =========================================
+    // 5. INDICADORES
+    // =========================================
+
+    function renderStats() {
+        const total = expenses
+            .filter(item => item.status !== "Cancelado")
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const paid = expenses
+            .filter(item => item.status === "Pago")
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const pending = expenses
+            .filter(item => getEffectiveStatus(item) === "Pendente")
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const overdue = expenses
+            .filter(item => getEffectiveStatus(item) === "Atrasado")
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        document.getElementById("totalExpenses").textContent = formatCurrency(total);
+        document.getElementById("paidExpenses").textContent = formatCurrency(paid);
+        document.getElementById("pendingExpenses").textContent = formatCurrency(pending);
+        document.getElementById("overdueExpenses").textContent = formatCurrency(overdue);
+    }
+
+    // =========================================
+    // 6. LISTAGEM
+    // =========================================
+
+    function renderExpenses() {
+        const list = getFilteredExpenses();
+        const tbody = document.getElementById("expensesTableBody");
+
+        document.getElementById("resultCount").textContent =
+            `${list.length} ${list.length === 1 ? "registro" : "registros"}`;
+
+        document.getElementById("tableSubtitle").textContent =
+            "Registros encontrados conforme os filtros selecionados";
+
+        renderStats();
+
+        if (list.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="bi bi-receipt"></i>
+                            <h3>Nenhuma despesa encontrada</h3>
+                            <p>Cadastre uma despesa ou ajuste os filtros.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tbody.innerHTML = list.map(expense => {
+            const status = getEffectiveStatus(expense);
+
+            return `
+                <tr>
+                    <td>
+                        <div class="expense-title">
+                            <div class="expense-icon">
+                                <i class="bi ${getCategoryIcon(expense.category)}"></i>
+                            </div>
+                            <div>
+                                <strong>${escapeHTML(expense.description)}</strong>
+                                <small>${escapeHTML(expense.reference || "Sem referência")}</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(expense.category)}</td>
+
+                    <td>${escapeHTML(expense.supplier || "Não informado")}</td>
+
+                    <td>${escapeHTML(formatDate(expense.dueDate))}</td>
+
+                    <td>
+                        <span class="expense-amount">
+                            ${escapeHTML(formatCurrency(expense.amount))}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge ${getStatusClass(status)}">
+                            ${escapeHTML(status)}
+                        </span>
+                    </td>
+
+                    <td class="no-print">
+                        <div class="action-buttons">
+
+                            <button
+                                class="action-btn"
+                                type="button"
+                                title="Editar"
+                                data-action="edit"
+                                data-id="${escapeHTML(expense.id)}"
+                            >
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <button
+                                class="action-btn delete"
+                                type="button"
+                                title="Excluir"
+                                data-action="delete"
+                                data-id="${escapeHTML(expense.id)}"
+                            >
+                                <i class="bi bi-trash"></i>
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    // =========================================
+    // 7. ABRIR NOVA DESPESA
+    // =========================================
+
+    function openNewExpense() {
+        document.getElementById("expenseForm").reset();
+        document.getElementById("expenseId").value = "";
+
+        document.getElementById("expenseModalTitle").textContent =
+            "Nova despesa";
+
+        document.getElementById("formDueDate").value = getToday();
+        document.getElementById("formStatus").value = "Pendente";
+
+        expenseModal.show();
+    }
+
+    // =========================================
+    // 8. EDITAR DESPESA
+    // =========================================
+
+    function editExpense(id) {
+        const expense = expenses.find(item =>
+            normalizeId(item.id) === normalizeId(id)
+        );
+
+        if (!expense) {
+            alert("Despesa não encontrada.");
+            return;
+        }
+
+        document.getElementById("expenseForm").reset();
+
+        document.getElementById("expenseId").value = expense.id;
+        document.getElementById("formDescription").value = expense.description;
+        document.getElementById("formCategory").value = expense.category;
+        document.getElementById("formSupplier").value = expense.supplier || "";
+        document.getElementById("formReference").value = expense.reference || "";
+        document.getElementById("formAmount").value = expense.amount;
+        document.getElementById("formDueDate").value = expense.dueDate;
+        document.getElementById("formPaymentDate").value = expense.paymentDate || "";
+        document.getElementById("formStatus").value = expense.status;
+        document.getElementById("formMethod").value = expense.method || "";
+        document.getElementById("formNotes").value = expense.notes || "";
+
+        document.getElementById("expenseModalTitle").textContent =
+            "Editar despesa";
+
+        expenseModal.show();
+    }
+
+    // =========================================
+    // 9. EXCLUIR DESPESA
+    // =========================================
+
+    function deleteExpense(id) {
+        const expense = expenses.find(item =>
+            normalizeId(item.id) === normalizeId(id)
+        );
+
+        if (!expense) return;
+
+        const confirmed = confirm(
+            `Deseja realmente excluir a despesa "${expense.description}"?`
+        );
+
+        if (!confirmed) return;
+
+        expenses = expenses.filter(item =>
+            normalizeId(item.id) !== normalizeId(id)
+        );
+
+        if (saveStorage()) {
+            renderExpenses();
+            alert("Despesa excluída do armazenamento local.");
+        }
+    }
+
+    // =========================================
+    // 10. SALVAR DESPESA
+    // =========================================
+
+    document.getElementById("expenseForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const id = document.getElementById("expenseId").value;
+
+        const amount = Number(document.getElementById("formAmount").value);
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert("Informe um valor válido maior que zero.");
+            return;
+        }
+
+        const status = document.getElementById("formStatus").value;
+        const paymentDate = document.getElementById("formPaymentDate").value;
+
+        if (status === "Pago" && !paymentDate) {
+            alert("Informe a data do pagamento para uma despesa marcada como paga.");
+            return;
+        }
+
+        if (status !== "Pago" && paymentDate) {
+            alert("Para informar uma data de pagamento, altere a situação para Pago.");
+            return;
+        }
+
+        const existing = expenses.find(item =>
+            normalizeId(item.id) === normalizeId(id)
+        );
+
+        const record = {
+            id: id || String(Date.now()),
+
+            description: document.getElementById("formDescription").value.trim(),
+            category: document.getElementById("formCategory").value,
+            supplier: document.getElementById("formSupplier").value.trim(),
+            reference: document.getElementById("formReference").value.trim(),
+
+            amount: amount,
+            dueDate: document.getElementById("formDueDate").value,
+            paymentDate: paymentDate,
+
+            status: status,
+            method: document.getElementById("formMethod").value,
+            notes: document.getElementById("formNotes").value.trim(),
+
+            createdAt: existing?.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        if (
+            !record.description ||
+            !record.category ||
+            !record.dueDate
+        ) {
+            alert("Preencha todos os campos obrigatórios.");
+            return;
+        }
+
+        if (existing) {
+            expenses = expenses.map(item =>
+                normalizeId(item.id) === normalizeId(id) ? record : item
+            );
+        } else {
+            expenses.push(record);
+        }
+
+        if (!saveStorage()) return;
+
+        renderExpenses();
+        expenseModal.hide();
+
+        alert(existing
+            ? "Despesa atualizada no armazenamento local."
+            : "Despesa cadastrada no armazenamento local."
+        );
+    });
+
+    // =========================================
+    // 11. EVENTOS
+    // =========================================
+
+    document.getElementById("newExpenseBtn")
+        .addEventListener("click", openNewExpense);
+
+    document.getElementById("searchExpense")
+        .addEventListener("input", renderExpenses);
+
+    document.getElementById("filterCategory")
+        .addEventListener("change", renderExpenses);
+
+    document.getElementById("filterStatus")
+        .addEventListener("change", renderExpenses);
+
+    document.getElementById("filterDate")
+        .addEventListener("change", renderExpenses);
+
+    document.getElementById("clearFilters")
+        .addEventListener("click", () => {
+            document.getElementById("searchExpense").value = "";
+            document.getElementById("filterCategory").value = "";
+            document.getElementById("filterStatus").value = "";
+            document.getElementById("filterDate").value = "";
+
+            renderExpenses();
+        });
+
+    document.getElementById("expensesTableBody")
+        .addEventListener("click", event => {
+            const button = event.target.closest("[data-action]");
+
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const id = button.dataset.id;
+
+            if (action === "edit") {
+                editExpense(id);
+            }
+
+            if (action === "delete") {
+                deleteExpense(id);
+            }
+        });
+
+    // =========================================
+    // 12. INICIALIZAÇÃO
+    // =========================================
+
+    renderExpenses();
+
+});
+</script>
+
+</body>
+</html>

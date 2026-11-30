@@ -1,0 +1,146 @@
+
+<!-- ============================================
+     CLÍNICA SORRISO PERFEITO
+     HEADER - CABEÇALHO ADMINISTRATIVO
+============================================ -->
+
+<header class="admin-header" id="adminHeader">
+
+    <!-- LADO ESQUERDO -->
+    <div class="header-left">
+
+        <!-- BOTÃO MENU MOBILE -->
+        <button
+            type="button"
+            class="header-menu-toggle"
+            id="sidebarToggle"
+            aria-label="Abrir menu de navegação"
+            aria-controls="adminSidebar"
+            aria-expanded="false"
+        >
+            <i class="bi bi-list"></i>
+        </button>
+
+        <!-- IDENTIFICAÇÃO DA PÁGINA -->
+        <div class="header-page-info">
+
+            <div class="header-breadcrumb">
+                <span>Painel administrativo</span>
+                <i class="bi bi-chevron-right"></i>
+                <span class="breadcrumb-current" data-page-breadcrumb>
+                    Visão geral
+                </span>
+            </div>
+
+            <h1 class="header-page-title" data-page-title>
+                Dashboard
+            </h1>
+
+        </div>
+
+    </div>
+
+
+    <!-- LADO DIREITO -->
+    <div class="header-right">
+
+        <!-- AÇÕES DO CABEÇALHO -->
+        <div class="header-actions">
+
+            <!-- NOTIFICAÇÕES -->
+            <div class="header-notifications">
+
+                <button
+                    type="button"
+                    class="header-icon-button"
+                    id="notificationToggle"
+                    aria-label="Notificações"
+                    aria-expanded="false"
+                >
+                    <i class="bi bi-bell"></i>
+                    <span class="notification-indicator"></span>
+                </button>
+
+            </div>
+
+
+            <!-- DIVISOR -->
+            <span class="header-divider"></span>
+
+
+            <!-- PERFIL DO ADMINISTRADOR -->
+            <div class="header-user" id="headerUser">
+
+                <button
+                    type="button"
+                    class="header-user-button"
+                    id="userMenuToggle"
+                    aria-label="Abrir menu do administrador"
+                    aria-expanded="false"
+                >
+
+                    <div class="header-user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="header-user-info">
+
+                        <span class="header-user-name">
+                            Administrador
+                        </span>
+
+                        <span class="header-user-role">
+                            Gestão da clínica
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-down header-user-arrow"></i>
+
+                </button>
+
+
+                <!-- MENU DO USUÁRIO -->
+                <div class="header-user-dropdown" id="userDropdown">
+
+                    <div class="dropdown-user-info">
+
+                        <div class="dropdown-user-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+
+                        <div>
+                            <strong>Administrador</strong>
+                            <span>Gestão da clínica</span>
+                        </div>
+
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <a href="#" data-route="profile">
+                        <i class="bi bi-person"></i>
+                        Meu perfil
+                    </a>
+
+                    <a href="#" data-route="settings">
+                        <i class="bi bi-gear"></i>
+                        Configurações
+                    </a>
+
+                    <div class="dropdown-divider"></div>
+
+                    <a href="#" class="dropdown-logout" data-route="logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Sair do sistema
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>

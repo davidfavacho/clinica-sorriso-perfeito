@@ -1,0 +1,23 @@
+
+# ============================================
+# CLINICA SORRISO PERFEITO
+# DEPENDENCIAS DO BACKEND
+# ============================================
+
+# Framework principal
+Django>=5.2,<5.3
+
+# Desenvolvimento de APIs
+djangorestframework>=3.16,<3.17
+
+# Comunicação entre frontend e backend
+django-cors-headers>=4.7,<5.0
+
+# Variáveis de ambiente
+django-environ>=0.12,<1.0
+
+# Manipulação de imagens
+Pillow>=11.0
+
+# Driver PostgreSQL
+psycopg[binary]>=3.2,<4

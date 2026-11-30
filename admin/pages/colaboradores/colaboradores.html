@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colaboradores | Sistema Odontológico</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+
+    <style>
+        .collaborators-page {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .collaborators-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .collaborators-heading h2 {
+            margin: 0 0 6px;
+            color: #1e293b;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .collaborators-heading p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .btn-new-collaborator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-new-collaborator:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        .collaborator-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .collaborator-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 19px;
+            background: #fff;
+            border: 1px solid #edf0f5;
+            border-radius: 11px;
+        }
+
+        .collaborator-stat-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 11px;
+            font-size: 1.2rem;
+        }
+
+        .stat-blue {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .stat-green {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .stat-orange {
+            color: #c2410c;
+            background: #fff7ed;
+        }
+
+        .stat-purple {
+            color: #7e22ce;
+            background: #faf5ff;
+        }
+
+        .collaborator-stat-info span {
+            display: block;
+            margin-bottom: 4px;
+            color: #94a3b8;
+            font-size: 0.74rem;
+            font-weight: 500;
+        }
+
+        .collaborator-stat-info strong {
+            color: #1e293b;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .collaborators-panel {
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #edf0f5;
+            border-radius: 11px;
+        }
+
+        .collaborators-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 21px 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .collaborators-panel-header h3 {
+            margin: 0 0 5px;
+            color: #1e293b;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .collaborators-panel-header p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.78rem;
+        }
+
+        .collaborators-count {
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 0.73rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .collaborators-filters {
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) minmax(190px, 230px) minmax(150px, 180px);
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .collaborator-search {
+            position: relative;
+        }
+
+        .collaborator-search i {
+            position: absolute;
+            top: 50%;
+            left: 13px;
+            color: #94a3b8;
+            transform: translateY(-50%);
+        }
+
+        .collaborator-search input {
+            padding-left: 38px;
+        }
+
+        .collaborators-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .collaborators-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .collaborators-table thead {
+            background: #f8fafc;
+        }
+
+        .collaborators-table th {
+            padding: 14px 18px;
+            color: #64748b;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.035em;
+            white-space: nowrap;
+            border-bottom: 1px solid #e8edf4;
+        }
+
+        .collaborators-table td {
+            padding: 15px 18px;
+            color: #475569;
+            font-size: 0.83rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .collaborators-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .collaborators-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .collaborator-person {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 210px;
+        }
+
+        .collaborator-avatar {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .collaborator-person-info strong {
+            display: block;
+            margin-bottom: 3px;
+            color: #1e293b;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .collaborator-person-info span {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.73rem;
+        }
+
+        .collaborator-tag {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .collaborator-department {
+            color: #475569;
+            font-size: 0.8rem;
+        }
+
+        .collaborator-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 600;
+        }
+
+        .collaborator-status::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .status-active {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .status-inactive {
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        .collaborator-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .collaborator-action-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .collaborator-action-btn:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .collaborator-action-btn.danger:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .collaborators-empty {
+            display: none;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .collaborators-empty i {
+            display: block;
+            margin-bottom: 12px;
+            color: #cbd5e1;
+            font-size: 2.5rem;
+        }
+
+        .collaborators-empty h4 {
+            color: #334155;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .collaborators-empty p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.82rem;
+        }
+
+        .collaborators-table-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 15px 22px;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .collaborators-table-footer p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.78rem;
+        }
+
+        @media (max-width: 1100px) {
+            .collaborator-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .collaborators-filters {
+                grid-template-columns: 1fr 1fr;
+                padding: 16px;
+            }
+
+            .collaborator-search {
+                grid-column: 1 / -1;
+            }
+
+            .collaborators-panel-header {
+                padding: 17px;
+            }
+
+            .collaborators-table-footer {
+                padding: 14px 17px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .collaborators-page {
+                gap: 18px;
+            }
+
+            .collaborators-heading {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .collaborators-heading h2 {
+                font-size: 1.15rem;
+            }
+
+            .btn-new-collaborator {
+                width: 100%;
+            }
+
+            .collaborator-stats {
+                gap: 10px;
+            }
+
+            .collaborator-stat-card {
+                padding: 13px 11px;
+                gap: 9px;
+            }
+
+            .collaborator-stat-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 9px;
+                font-size: 1rem;
+            }
+
+            .collaborator-stat-info span {
+                font-size: 0.68rem;
+            }
+
+            .collaborator-stat-info strong {
+                font-size: 1.15rem;
+            }
+
+            .collaborators-filters {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .collaborator-search {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <div data-component="sidebar"></div>
+
+        <div class="admin-main">
+
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="admin-page-container collaborators-page">
+
+                    <section class="collaborators-heading">
+
+                        <div>
+                            <h2>Gestão de colaboradores</h2>
+                            <p>Gerencie os funcionários e colaboradores da clínica.</p>
+                        </div>
+
+                        <a
+                            href="cadastrar.html"
+                            class="btn-new-collaborator"
+                            id="newCollaboratorButton"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                            Novo colaborador
+                        </a>
+
+                    </section>
+
+                    <section class="collaborator-stats">
+
+                        <article class="collaborator-stat-card">
+                            <div class="collaborator-stat-icon stat-blue">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <div class="collaborator-stat-info">
+                                <span>Total de colaboradores</span>
+                                <strong id="totalCollaborators">00</strong>
+                            </div>
+                        </article>
+
+                        <article class="collaborator-stat-card">
+                            <div class="collaborator-stat-icon stat-green">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                            <div class="collaborator-stat-info">
+                                <span>Colaboradores ativos</span>
+                                <strong id="activeCollaborators">00</strong>
+                            </div>
+                        </article>
+
+                        <article class="collaborator-stat-card">
+                            <div class="collaborator-stat-icon stat-orange">
+                                <i class="bi bi-person-dash"></i>
+                            </div>
+                            <div class="collaborator-stat-info">
+                                <span>Colaboradores inativos</span>
+                                <strong id="inactiveCollaborators">00</strong>
+                            </div>
+                        </article>
+
+                        <article class="collaborator-stat-card">
+                            <div class="collaborator-stat-icon stat-purple">
+                                <i class="bi bi-diagram-3"></i>
+                            </div>
+                            <div class="collaborator-stat-info">
+                                <span>Departamentos</span>
+                                <strong id="totalDepartments">00</strong>
+                            </div>
+                        </article>
+
+                    </section>
+
+                    <section class="collaborators-panel">
+
+                        <div class="collaborators-panel-header">
+                            <div>
+                                <h3>Colaboradores cadastrados</h3>
+                                <p>Consulte e gerencie os colaboradores da clínica.</p>
+                            </div>
+
+                            <span class="collaborators-count" id="collaboratorsCount">
+                                0 registros
+                            </span>
+                        </div>
+
+                        <div class="collaborators-filters">
+
+                            <div class="collaborator-search">
+                                <i class="bi bi-search"></i>
+                                <input
+                                    type="search"
+                                    class="form-control"
+                                    id="searchCollaborator"
+                                    placeholder="Pesquisar por nome, CPF ou e-mail..."
+                                    aria-label="Pesquisar colaboradores"
+                                >
+                            </div>
+
+                            <select
+                                class="form-select"
+                                id="filterCargo"
+                                aria-label="Filtrar por cargo"
+                            >
+                                <option value="">Todos os cargos</option>
+                                <option value="RECEPCIONISTA">Recepcionista</option>
+                                <option value="ASB">Auxiliar de Saúde Bucal (ASB)</option>
+                                <option value="TSB">Técnico em Saúde Bucal (TSB)</option>
+                                <option value="AUXILIAR_ADMIN">Auxiliar administrativo</option>
+                                <option value="GERENTE">Gerente</option>
+                                <option value="FINANCEIRO">Financeiro</option>
+                                <option value="SERVICOS_GERAIS">Serviços gerais</option>
+                            </select>
+
+                            <select
+                                class="form-select"
+                                id="filterStatus"
+                                aria-label="Filtrar por situação"
+                            >
+                                <option value="">Todas as situações</option>
+                                <option value="ativo">Ativos</option>
+                                <option value="inativo">Inativos</option>
+                            </select>
+
+                        </div>
+
+                        <div class="collaborators-table-wrapper">
+
+                            <table class="collaborators-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Colaborador</th>
+                                        <th>Cargo</th>
+                                        <th>Departamento</th>
+                                        <th>Contato</th>
+                                        <th>Situação</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="collaboratorsTableBody">
+                                </tbody>
+
+                            </table>
+
+                            <div class="collaborators-empty" id="collaboratorsEmpty">
+                                <i class="bi bi-person-x"></i>
+                                <h4>Nenhum colaborador encontrado</h4>
+                                <p>Tente alterar os filtros ou realizar outra pesquisa.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="collaborators-table-footer">
+                            <p id="collaboratorsResult">Carregando colaboradores...</p>
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </main>
+
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <div data-component="modal"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/admin.js"></script>
+
+    <script>
+        /* =========================================
+           DADOS E CONFIGURAÇÕES
+        ========================================= */
+
+        let collaborators = [];
+
+        const API_ENDPOINT = "/colaboradores/";
+
+        const tableBody = document.getElementById("collaboratorsTableBody");
+        const searchInput = document.getElementById("searchCollaborator");
+        const cargoFilter = document.getElementById("filterCargo");
+        const statusFilter = document.getElementById("filterStatus");
+        const emptyState = document.getElementById("collaboratorsEmpty");
+        const table = document.querySelector(".collaborators-table");
+        const newButton = document.getElementById("newCollaboratorButton");
+
+        /* =========================================
+           INDICADORES
+        ========================================= */
+
+        function updateStatistics() {
+            const total = collaborators.length;
+            const active = collaborators.filter(item => item.ativo).length;
+            const inactive = total - active;
+
+            const departments = new Set(
+                collaborators.map(item => item.departamento).filter(Boolean)
+            ).size;
+
+            document.getElementById("totalCollaborators").textContent =
+                String(total).padStart(2, "0");
+
+            document.getElementById("activeCollaborators").textContent =
+                String(active).padStart(2, "0");
+
+            document.getElementById("inactiveCollaborators").textContent =
+                String(inactive).padStart(2, "0");
+
+            document.getElementById("totalDepartments").textContent =
+                String(departments).padStart(2, "0");
+        }
+
+        /* =========================================
+           RENDERIZAÇÃO DA TABELA
+        ========================================= */
+
+        function renderCollaborators(data) {
+            tableBody.replaceChildren();
+
+            data.forEach(collaborator => {
+                const initials = collaborator.nome_completo
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(name => name[0])
+                    .join("")
+                    .toUpperCase();
+
+                const row = document.createElement("tr");
+
+                const personCell = document.createElement("td");
+                const person = document.createElement("div");
+                person.className = "collaborator-person";
+
+                const avatar = document.createElement("div");
+                avatar.className = "collaborator-avatar";
+                avatar.textContent = initials || "?";
+
+                const personInfo = document.createElement("div");
+                personInfo.className = "collaborator-person-info";
+
+                const personName = document.createElement("strong");
+                personName.textContent = collaborator.nome_completo;
+
+                const personEmail = document.createElement("span");
+                personEmail.textContent = collaborator.email || "E-mail não informado";
+
+                personInfo.append(personName, personEmail);
+                person.append(avatar, personInfo);
+                personCell.appendChild(person);
+
+                const cargoCell = document.createElement("td");
+                const cargo = document.createElement("span");
+                cargo.className = "collaborator-tag";
+                cargo.textContent = collaborator.cargo_display || collaborator.cargo;
+                cargoCell.appendChild(cargo);
+
+                const departmentCell = document.createElement("td");
+                departmentCell.className = "collaborator-department";
+                departmentCell.textContent =
+                    collaborator.departamento_display || collaborator.departamento;
+
+                const contactCell = document.createElement("td");
+                contactCell.textContent =
+                    collaborator.telefone || "Não informado";
+
+                const statusCell = document.createElement("td");
+                const status = document.createElement("span");
+
+                status.className = collaborator.ativo
+                    ? "collaborator-status status-active"
+                    : "collaborator-status status-inactive";
+
+                status.textContent = collaborator.ativo ? "Ativo" : "Inativo";
+                statusCell.appendChild(status);
+
+                const actionsCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "collaborator-actions";
+
+                const viewButton = createActionButton(
+                    "bi-eye",
+                    "Visualizar colaborador",
+                    () => showCollaboratorDetails(collaborator.id)
+                );
+
+                actions.appendChild(viewButton);
+
+                if (window.AdminAuth?.possuiPermissao("colaboradores.change_colaborador")) {
+                    const editButton = createActionButton(
+                        "bi-pencil",
+                        "Editar colaborador",
+                        () => editCollaborator(collaborator.id)
+                    );
+
+                    const toggleButton = createActionButton(
+                        collaborator.ativo ? "bi-person-dash" : "bi-person-check",
+                        collaborator.ativo ? "Inativar colaborador" : "Ativar colaborador",
+                        () => toggleCollaboratorStatus(collaborator.id)
+                    );
+
+                    if (collaborator.ativo) {
+                        toggleButton.classList.add("danger");
+                    }
+
+                    actions.append(editButton, toggleButton);
+                }
+
+                actionsCell.appendChild(actions);
+
+                row.append(
+                    personCell,
+                    cargoCell,
+                    departmentCell,
+                    contactCell,
+                    statusCell,
+                    actionsCell
+                );
+
+                tableBody.appendChild(row);
+            });
+
+            emptyState.style.display = data.length === 0 ? "block" : "none";
+            table.style.display = data.length === 0 ? "none" : "table";
+
+            document.getElementById("collaboratorsCount").textContent =
+                `${data.length} ${data.length === 1 ? "registro" : "registros"}`;
+
+            document.getElementById("collaboratorsResult").textContent =
+                `Exibindo ${data.length} de ${collaborators.length} colaboradores.`;
+        }
+
+        /* =========================================
+           BOTÕES DE AÇÃO
+        ========================================= */
+
+        function createActionButton(icon, label, callback) {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "collaborator-action-btn";
+            button.setAttribute("aria-label", label);
+            button.title = label;
+
+            const iconElement = document.createElement("i");
+            iconElement.className = `bi ${icon}`;
+            iconElement.setAttribute("aria-hidden", "true");
+
+            button.appendChild(iconElement);
+            button.addEventListener("click", callback);
+
+            return button;
+        }
+
+        /* =========================================
+           PESQUISA E FILTROS
+        ========================================= */
+
+        function filterCollaborators() {
+            const search = searchInput.value.trim().toLowerCase();
+            const cargo = cargoFilter.value;
+            const status = statusFilter.value;
+
+            const filtered = collaborators.filter(collaborator => {
+                const matchesSearch =
+                    collaborator.nome_completo.toLowerCase().includes(search) ||
+                    (collaborator.email || "").toLowerCase().includes(search) ||
+                    (collaborator.cpf || "").toLowerCase().includes(search) ||
+                    (collaborator.telefone || "").toLowerCase().includes(search);
+
+                const matchesCargo =
+                    !cargo || collaborator.cargo === cargo;
+
+                const matchesStatus =
+                    !status ||
+                    (status === "ativo" && collaborator.ativo) ||
+                    (status === "inativo" && !collaborator.ativo);
+
+                return matchesSearch && matchesCargo && matchesStatus;
+            });
+
+            renderCollaborators(filtered);
+        }
+
+        /* =========================================
+           DETALHES DO COLABORADOR
+        ========================================= */
+
+        function showCollaboratorDetails(id) {
+            const collaborator = collaborators.find(item => item.id === id);
+            if (!collaborator) return;
+
+            const content = `
+                <div class="collaborator-details">
+                    <p><strong>Nome:</strong> ${escapeHTML(collaborator.nome_completo)}</p>
+                    <p><strong>CPF:</strong> ${escapeHTML(collaborator.cpf || "Não informado")}</p>
+                    <p><strong>Cargo:</strong> ${escapeHTML(collaborator.cargo_display || collaborator.cargo)}</p>
+                    <p><strong>Departamento:</strong> ${escapeHTML(collaborator.departamento_display || collaborator.departamento)}</p>
+                    <p><strong>Telefone:</strong> ${escapeHTML(collaborator.telefone || "Não informado")}</p>
+                    <p><strong>E-mail:</strong> ${escapeHTML(collaborator.email || "Não informado")}</p>
+                    <p><strong>Usuário vinculado:</strong> ${escapeHTML(collaborator.usuario_email || "Nenhum usuário vinculado")}</p>
+                    <p><strong>Data de contratação:</strong> ${escapeHTML(formatDate(collaborator.data_contratacao))}</p>
+                    <p><strong>Situação:</strong> ${collaborator.ativo ? "Ativo" : "Inativo"}</p>
+                </div>
+            `;
+
+            if (window.AdminModal) {
+                window.AdminModal.open({
+                    title: "Dados do colaborador",
+                    description: "Informações cadastrais do colaborador.",
+                    content,
+                    icon: "bi-person-badge",
+                    showCancel: false,
+                    showConfirm: false
+                });
+            } else {
+                alert(collaborator.nome_completo);
+            }
+        }
+
+        function formatDate(value) {
+            if (!value) return "Não informada";
+
+            const parts = value.split("-");
+            if (parts.length !== 3) return value;
+
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        /* =========================================
+           EDIÇÃO
+        ========================================= */
+
+        function editCollaborator(id) {
+            window.location.href = `cadastrar.html?id=${id}`;
+        }
+
+        /* =========================================
+           ATIVAR / INATIVAR
+        ========================================= */
+
+        async function persistCollaboratorStatus(id, active) {
+            try {
+                await window.AdminAuth.requisicaoAPI(`${API_ENDPOINT}${id}/`, {
+                    method: "PATCH",
+                    body: { ativo: active }
+                });
+
+                const collaborator = collaborators.find(item => item.id === id);
+
+                if (collaborator) {
+                    collaborator.ativo = active;
+                }
+
+                updateStatistics();
+                filterCollaborators();
+
+                window.AdminModal?.close();
+
+            } catch (error) {
+                console.error("Erro ao alterar situação do colaborador:", error);
+
+                alert(
+                    error.message ||
+                    "Não foi possível alterar a situação. Tente novamente."
+                );
+            }
+        }
+
+        function toggleCollaboratorStatus(id) {
+            const collaborator = collaborators.find(item => item.id === id);
+            if (!collaborator) return;
+
+            const newStatus = !collaborator.ativo;
+
+            const message = newStatus
+                ? "Deseja ativar este colaborador?"
+                : "Deseja inativar este colaborador?";
+
+            const confirmChange = () => {
+                persistCollaboratorStatus(id, newStatus);
+                return false;
+            };
+
+            if (window.AdminModal) {
+                window.AdminModal.open({
+                    title: "Alterar situação",
+                    description: message,
+                    icon: "bi-exclamation-circle",
+                    confirmText: "Confirmar",
+                    onConfirm: confirmChange
+                });
+            } else if (confirm(message)) {
+                persistCollaboratorStatus(id, newStatus);
+            }
+        }
+
+        /* =========================================
+           PROTEÇÃO DE TEXTO HTML
+        ========================================= */
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => {
+                const entities = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                };
+
+                return entities[character];
+            });
+        }
+
+        /* =========================================
+           CARREGAR COLABORADORES DA API
+        ========================================= */
+
+        async function loadCollaborators() {
+            tableBody.replaceChildren();
+
+            const loadingRow = document.createElement("tr");
+            const loadingCell = document.createElement("td");
+
+            loadingCell.colSpan = 6;
+            loadingCell.textContent = "Carregando colaboradores...";
+            loadingCell.style.textAlign = "center";
+
+            loadingRow.appendChild(loadingCell);
+            tableBody.appendChild(loadingRow);
+
+            try {
+                const autenticado = await window.AdminAuth.aguardarAutenticacao();
+
+                if (!autenticado) {
+                    throw new Error("Sua sessão não está autenticada. Faça login novamente.");
+                }
+
+                const resposta = await window.AdminAuth.requisicaoAPI(API_ENDPOINT);
+
+                const registros = Array.isArray(resposta)
+                    ? resposta
+                    : resposta?.results;
+
+                if (!Array.isArray(registros)) {
+                    throw new Error("A API retornou um formato de dados inesperado.");
+                }
+
+                collaborators = registros.map(item => ({
+                    id: item.id,
+                    nome_completo: item.nome_completo || "",
+                    cpf: item.cpf || "",
+                    cargo: item.cargo || "",
+                    cargo_display: item.cargo_display || "",
+                    departamento: item.departamento || "",
+                    departamento_display: item.departamento_display || "",
+                    telefone: item.telefone || "",
+                    email: item.email || "",
+                    usuario: item.usuario ?? null,
+                    usuario_email: item.usuario_email || "",
+                    data_contratacao: item.data_contratacao || "",
+                    ativo: Boolean(item.ativo)
+                }));
+
+                updateStatistics();
+                filterCollaborators();
+
+            } catch (error) {
+                console.error("Erro ao carregar colaboradores:", error);
+
+                collaborators = [];
+                updateStatistics();
+
+                tableBody.replaceChildren();
+                table.style.display = "none";
+                emptyState.style.display = "block";
+
+                const title = emptyState.querySelector("h4");
+                const description = emptyState.querySelector("p");
+
+                if (title) {
+                    title.textContent = "Não foi possível carregar os colaboradores";
+                }
+
+                if (description) {
+                    description.textContent =
+                        error.message || "Verifique sua conexão e tente novamente.";
+                }
+
+                document.getElementById("collaboratorsCount").textContent = "0 registros";
+                document.getElementById("collaboratorsResult").textContent =
+                    "Não foi possível consultar os registros.";
+            }
+        }
+
+        /* =========================================
+           INICIALIZAÇÃO E EVENTOS
+        ========================================= */
+
+        async function initializeCollaboratorsPage() {
+            await window.AdminAuth.aguardarAutenticacao();
+
+            if (!window.AdminAuth.possuiPermissao("colaboradores.add_colaborador")) {
+                newButton.style.display = "none";
+            }
+
+            searchInput.addEventListener("input", filterCollaborators);
+            cargoFilter.addEventListener("change", filterCollaborators);
+            statusFilter.addEventListener("change", filterCollaborators);
+
+            loadCollaborators();
+        }
+
+        initializeCollaboratorsPage();
+    </script>
+
+</body>
+</html>

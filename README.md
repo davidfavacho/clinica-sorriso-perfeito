@@ -1,265 +1,176 @@
+🦷 Clínica Sorriso Perfeito
+Plataforma web institucional e sistema de gestão odontológica
+O Clínica Sorriso Perfeito é um projeto demonstrativo de desenvolvimento web para uma clínica odontológica fictícia. A proposta é oferecer uma área pública para apresentação da clínica e, futuramente, uma área administrativa para apoiar o gerenciamento de pacientes, profissionais, consultas e demais processos.
 
-# 🦷 Clínica Sorriso Perfeito
+O projeto está sendo desenvolvido por etapas, começando pela interface institucional com HTML, CSS, JavaScript e Bootstrap 5. A arquitetura foi planejada para separar a experiência dos pacientes da futura área interna de gestão.
+Aviso: este projeto é demonstrativo. Não utilize dados reais de pacientes, prontuários ou informações pessoais nesta versão.
 
-### Sistema Web de Apresentação e Gestão Odontológica
+🎯 Objetivos
+- Criar um site institucional responsivo para apresentar a clínica.
+- Facilitar o acesso dos pacientes a informações sobre tratamentos, equipe e contato.
+- Disponibilizar uma interface para solicitação de agendamentos.
+- Separar a área pública da futura área administrativa.
+- Evoluir o projeto para um sistema de gestão odontológica com autenticação, banco de dados e controle de permissões.
+🧩 Organização da plataforma
+O projeto será dividido em duas áreas principais:
+1. Área do usuário
+Área pública destinada aos pacientes e visitantes. Reúne a apresentação da clínica, informações sobre os serviços e o formulário de solicitação de agendamento.
 
-O **Clínica Sorriso Perfeito** é um projeto de desenvolvimento web voltado para uma clínica odontológica fictícia, com o objetivo de oferecer uma experiência digital moderna, intuitiva e responsiva aos pacientes.
+Funcionalidades da interface:
+- Página inicial institucional.
+- Página sobre a clínica.
+- Apresentação da equipe.
+- Tratamentos e especialidades odontológicas.
+- Depoimentos demonstrativos.
+- Perguntas frequentes (FAQ).
+- Página de contato.
+- Solicitação de agendamento.
+- Navegação responsiva para computadores, tablets e celulares.
+2. Área administrativa
+Área interna planejada para usuários autorizados, como administradores, recepcionistas e dentistas.
 
-A plataforma foi planejada para apresentar a clínica, divulgar tratamentos odontológicos, disponibilizar informações sobre a equipe profissional e permitir solicitações de agendamento de consultas.
-
-O projeto está sendo desenvolvido em etapas, começando pela interface Front-end e evoluindo posteriormente para um sistema completo com gerenciamento de pacientes, profissionais e agendamentos.
-
----
-
-## 📌 Sobre o Projeto
-
-O sistema busca modernizar o atendimento odontológico por meio de uma plataforma digital que facilite o acesso às informações da clínica e organize os processos de atendimento.
-
-A proposta contempla:
-
-- Apresentação institucional da clínica.
-- Divulgação dos tratamentos odontológicos.
-- Apresentação da equipe profissional.
-- Informações de contato e localização.
-- Solicitação de agendamentos.
-- Futuro gerenciamento administrativo da clínica.
-
-**Localização de referência:** Soure – Pará, Brasil.
-
----
-
-## 🎯 Objetivos
-
-- Desenvolver uma plataforma web moderna e responsiva.
-- Proporcionar uma navegação simples e intuitiva.
-- Facilitar o contato entre pacientes e clínica.
-- Disponibilizar informações sobre tratamentos e profissionais.
-- Implementar futuramente um sistema de gerenciamento odontológico.
-- Aplicar boas práticas de desenvolvimento, organização e acessibilidade.
-
----
-
-## 🚀 Funcionalidades
-
-### Front-end
-
-| Funcionalidade | Descrição |
-|---|---|
-| Página inicial | Apresentação da clínica e destaques |
-| Sobre nós | História, missão, visão e valores |
-| Nossa equipe | Apresentação dos profissionais |
-| Tratamentos | Informações sobre serviços odontológicos |
-| Depoimentos | Exibição de avaliações demonstrativas |
-| FAQ | Perguntas e respostas frequentes |
-| Contato | Informações e formulário de contato |
-| Agendamento | Formulário para solicitação de consultas |
-| Layout responsivo | Adaptação para computadores, tablets e celulares |
-| Navegação dinâmica | Carregamento compartilhado de cabeçalho e rodapé |
-| Animações | Efeitos visuais e transições de interface |
-
-### Funcionalidades futuras
-
+Módulos previstos:
+- Dashboard com indicadores da clínica.
 - Cadastro e gerenciamento de pacientes.
-- Autenticação e controle de acesso.
-- Cadastro de profissionais.
-- Gerenciamento de tratamentos.
-- Controle de horários e disponibilidade.
-- Gerenciamento de consultas.
-- Histórico de atendimentos.
-- Registro manual de pagamentos.
-- Painel administrativo.
-- Banco de dados integrado.
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-### Front-end
-
-- **HTML5:** estruturação das páginas.
-- **CSS3:** estilização e identidade visual.
-- **JavaScript:** interatividade e funcionalidades.
-- **Bootstrap 5:** componentes e responsividade.
-- **Bootstrap Icons:** ícones da interface.
-
-### Back-end (planejado)
-
-- **Python:** linguagem de programação.
-- **Django:** framework para desenvolvimento do sistema.
-- **PostgreSQL:** gerenciamento do banco de dados.
-
----
-
-## 🎨 Identidade Visual
-
-O projeto utiliza uma identidade visual que transmite confiança, profissionalismo, tranquilidade e cuidado com a saúde bucal.
-
-| Elemento | Cor |
-|---|---|
-| Azul escuro | `#123B50` |
-| Azul claro | `#269CCB` |
-| Branco | `#FFFFFF` |
-| Fundo claro | `#F2F8FA` |
-| Cinza | `#687985` |
-
----
-
-## 📂 Estrutura do Projeto
-
-```text
+- Cadastro e gerenciamento de dentistas e especialidades.
+- Agenda e gerenciamento de consultas.
+- Prontuários, anamnese, odontograma e evolução clínica.
+- Registro manual de pagamentos e despesas.
+- Relatórios administrativos e financeiros.
+- Cadastro de usuários e controle de permissões.
+Status: a área administrativa está planejada. Sua interface e suas funcionalidades serão desenvolvidas em etapas posteriores. A estrutura de pastas não representa, por si só, funcionalidades já implementadas.
+🦷 Tratamentos e especialidades
+A página inicial apresenta uma seleção de tratamentos odontológicos:
+1. Avaliação odontológica.
+2. Limpeza dentária.
+3. Clareamento dental.
+4. Restauração dentária.
+5. Tratamento de canal.
+6. Extração dentária.
+A página de especialidades foi planejada para apresentar:
+1. Clínica Geral.
+2. Ortodontia.
+3. Estética Dental.
+4. Endodontia.
+5. Odontopediatria.
+6. Implantodontia.
+7. Periodontia.
+8. Higiene e Prevenção.
+🛠️ Tecnologias
+Tecnologias utilizadas na interface
+- HTML5 — estruturação das páginas.
+- CSS3 — estilos, identidade visual e responsividade.
+- JavaScript — interatividade e funcionalidades no navegador.
+- Bootstrap 5 — componentes e recursos responsivos.
+- Bootstrap Icons — ícones da interface.
+- Git e GitHub — versionamento e hospedagem do código.
+Tecnologias consideradas para a evolução
+Para transformar a área administrativa em um sistema funcional, está prevista a avaliação e implementação de:
+- Python e Django — backend e regras de negócio.
+- PostgreSQL — banco de dados.
+- Autenticação e controle de permissões — acesso restrito por perfil.
+Essas tecnologias fazem parte do planejamento da evolução e não devem ser consideradas implementadas na versão front-end atual.
+📁 Estrutura planejada do projeto
+A organização proposta separa os arquivos da área pública e da área administrativa:
 clinica-sorriso-perfeito/
 │
-├── index.html
+├── index.html                  # Entrada do site / direcionamento para a área pública
+├── README.md
+├── .gitignore
 │
-├── components/
-│   ├── header.html
-│   └── footer.html
-│
-├── pages/
-│   ├── sobre.html
-│   ├── equipe.html
-│   ├── tratamentos.html
-│   ├── depoimentos.html
-│   ├── faq.html
-│   ├── contato.html
-│   └── agendamento.html
-│
-├── assets/
-│   ├── css/
-│   │   ├── style.css
-│   │   ├── responsive.css
-│   │   └── animations.css
+├── usuario/                    # Área pública dos pacientes
+│   ├── index.html
+│   ├── pages/
+│   │   ├── sobre.html
+│   │   ├── equipe.html
+│   │   ├── tratamentos.html
+│   │   ├── depoimentos.html
+│   │   ├── faq.html
+│   │   ├── contato.html
+│   │   └── agendamento.html
 │   │
-│   ├── js/
-│   │   ├── components.js
-│   │   ├── main.js
-│   │   ├── navigation.js
-│   │   ├── form.js
-│   │   ├── faq.js
-│   │   └── appointment.js
+│   ├── components/
+│   │   ├── header.html
+│   │   └── footer.html
 │   │
-│   └── images/
-│       ├── favicon.png
-│       ├── hero-clinica.jpg
-│       ├── clinica-interior.jpg
-│       ├── dentista.jpg
-│       └── equipe/
+│   └── assets/
+│       ├── css/
+│       │   ├── style.css
+│       │   ├── responsive.css
+│       │   └── animations.css
+│       │
+│       ├── js/
+│       │   ├── components.js
+│       │   ├── main.js
+│       │   ├── navigation.js
+│       │   ├── form.js
+│       │   └── faq.js
+│       │
+│       └── images/
+│           ├── tratamentos/
+│           └── equipe/
 │
-└── README.md
-```
+└── admin/                      # Área administrativa (planejada)
+    ├── login.html
+    ├── index.html
+    │
+    ├── pages/
+    │   ├── pacientes/
+    │   ├── profissionais/
+    │   ├── agenda/
+    │   ├── prontuarios/
+    │   ├── financeiro/
+    │   ├── relatorios/
+    │   └── configuracoes/
+    │
+    ├── components/
+    │   ├── sidebar.html
+    │   ├── header.html
+    │   ├── footer.html
+    │   └── modal.html
+    │
+    └── assets/
+        ├── css/
+        ├── js/
+        └── images/
+A estrutura acima representa a organização planejada. Atualize este documento se os nomes ou a disposição dos arquivos forem alterados durante a implementação.
 
----
+▶️ Como executar a área pública
+1. Clone ou baixe o repositório.
+2. Abra a pasta do projeto no Visual Studio Code.
+3. Instale a extensão Live Server, caso ainda não esteja instalada.
+4. Abra o arquivo de entrada index.html ou usuario/index.html, conforme a organização local.
+5. Clique com o botão direito e selecione Open with Live Server.
+O projeto utiliza fetch() para carregar componentes compartilhados. Por isso, execute as páginas por um servidor local, como o Live Server, em vez de abrir os arquivos diretamente com file://.
+🌐 Publicação
+O código-fonte é versionado no GitHub. A área pública poderá ser publicada pelo GitHub Pages, desde que a configuração de publicação e os caminhos dos arquivos estejam ajustados à estrutura final do repositório.
 
-## 💻 Como Executar o Projeto
+O GitHub Pages hospeda arquivos estáticos. Ele não executa Django, não oferece banco de dados e não implementa autenticação ou processamento seguro de formulários. Essas funcionalidades exigirão um backend hospedado em um serviço compatível.
+🔐 Segurança e privacidade
+- O projeto é fictício e possui finalidade demonstrativa.
+- Não inserir dados reais de pacientes nesta versão.
+- Prontuários e informações odontológicas são dados pessoais sensíveis e exigem proteção adequada.
+- A futura área administrativa deverá implementar autenticação, permissões por perfil, proteção de dados e registros de operações.
+- Depoimentos de exemplo devem permanecer identificados como demonstrativos.
+- Formulários front-end não enviam e-mails nem armazenam informações de forma persistente sem integração com um serviço ou backend.
+- Imagens de terceiros devem ser utilizadas respeitando suas licenças.
+🗺️ Etapas de desenvolvimento
+- [x] Definição da proposta e da identidade visual.
+- [x] Criação da estrutura inicial do site institucional.
+- [x] Desenvolvimento das páginas públicas iniciais.
+- [x] Versionamento inicial do projeto no GitHub.
+- [ ] Reorganização definitiva dos arquivos nas pastas usuario/ e admin/.
+- [ ] Revisão dos caminhos de CSS, JavaScript, imagens e componentes após a reorganização.
+- [ ] Testes de navegação e responsividade da área pública.
+- [ ] Publicação e validação da área pública pelo GitHub Pages.
+- [ ] Desenvolvimento da interface administrativa.
+- [ ] Implementação do backend e do banco de dados.
+- [ ] Implementação de autenticação e permissões.
+- [ ] Desenvolvimento e testes dos módulos administrativos.
+Marque uma etapa como concluída somente depois de implementá-la e testá-la.
 
-### 1. Clonar o repositório
+👨‍💻 Desenvolvedor
+David Favacho
+Bacharel em Sistemas de Informação — Universidade Federal Rural da Amazônia (UFRA).
 
-```bash
-git clone URL_DO_REPOSITORIO
-```
-
-### 2. Acessar a pasta
-
-```bash
-cd clinica-sorriso-perfeito
-```
-
-### 3. Abrir no Visual Studio Code
-
-```bash
-code .
-```
-
-### 4. Executar o projeto
-
-Como o projeto utiliza JavaScript para carregar componentes HTML externos, recomenda-se utilizar a extensão **Live Server** do Visual Studio Code.
-
-1. Abra o projeto no VS Code.
-2. Instale a extensão Live Server, caso ainda não tenha.
-3. Clique com o botão direito em `index.html`.
-4. Selecione **Open with Live Server**.
-
-O navegador abrirá o projeto em um endereço local, geralmente:
-
-```text
-http://127.0.0.1:5500/
-```
-
----
-
-## 📱 Responsividade
-
-A interface foi planejada para funcionar em diferentes dispositivos:
-
-- Computadores e notebooks.
-- Tablets.
-- Smartphones.
-
-O objetivo é garantir uma experiência de navegação consistente, independentemente do tamanho da tela.
-
----
-
-## 🔒 Observações
-
-Este projeto está em desenvolvimento e possui caráter demonstrativo.
-
-- Os profissionais e registros apresentados são ilustrativos.
-- Os depoimentos são demonstrativos.
-- Os formulários ainda dependem de integração com o back-end para processar e armazenar informações.
-- Os pedidos de agendamento não representam consultas confirmadas.
-- A integração com Django e PostgreSQL será implementada em uma etapa posterior.
-
----
-
-## 🗺️ Etapas de Desenvolvimento
-
-- [x] Planejamento da estrutura do projeto.
-- [x] Definição da identidade visual.
-- [x] Desenvolvimento da página inicial.
-- [x] Desenvolvimento das páginas institucionais.
-- [x] Desenvolvimento da página da equipe.
-- [x] Desenvolvimento da página de tratamentos.
-- [x] Desenvolvimento da página de depoimentos.
-- [x] Desenvolvimento da página de perguntas frequentes.
-- [x] Desenvolvimento da página de contato.
-- [x] Desenvolvimento da página de agendamento.
-- [ ] Revisão geral do Front-end.
-- [ ] Testes de responsividade e acessibilidade.
-- [ ] Integração com Python e Django.
-- [ ] Configuração do PostgreSQL.
-- [ ] Desenvolvimento do sistema de autenticação.
-- [ ] Desenvolvimento do painel administrativo.
-- [ ] Implementação do gerenciamento de pacientes.
-- [ ] Implementação do gerenciamento de consultas.
-- [ ] Testes e implantação do sistema.
-
----
-
-## 👨‍💻 Desenvolvedor
-
-**David Favacho**
-
-Bacharel em Sistemas de Informação pela Universidade Federal Rural da Amazônia (UFRA).
-
-Profissional de tecnologia com atuação em desenvolvimento de software, infraestrutura de TI e educação tecnológica.
-
-**Áreas de interesse:**
-- Desenvolvimento Web.
-- Engenharia de Software.
-- Banco de Dados.
-- Inteligência Artificial.
-- Robótica e Inovação Tecnológica.
-
----
-
-## 📄 Licença
-
-Este projeto foi desenvolvido para fins educacionais, demonstrativos e de portfólio profissional.
-
----
-
-<p align="center">
-  Desenvolvido com dedicação por <strong>David Favacho</strong> ❤️
-  <br>
-  Clínica Sorriso Perfeito © 2026
-</p>
+Projeto desenvolvido como aplicação prática de conhecimentos em desenvolvimento web, organização de aplicações e engenharia de software.

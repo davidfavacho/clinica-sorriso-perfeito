@@ -1,0 +1,859 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Anamnese | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        /* =========================================
+           ANAMNESE - ESTILIZAÇÃO
+        ========================================= */
+
+        .anamnesis-page {
+            width: 100%;
+        }
+
+        .anamnesis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .anamnesis-heading h2 {
+            font-size: 23px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .anamnesis-heading p {
+            font-size: 13px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .anamnesis-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .anamnesis-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .anamnesis-btn:hover {
+            background: #f8fafc;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        .anamnesis-btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .anamnesis-btn-primary:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        /* PACIENTE */
+
+        .anamnesis-patient-card {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .anamnesis-patient-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 20px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .anamnesis-patient-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .anamnesis-patient-info h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .anamnesis-patient-info p {
+            font-size: 12px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .anamnesis-patient-tag {
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* FORMULÁRIO */
+
+        .anamnesis-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .anamnesis-section {
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .anamnesis-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 20px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .anamnesis-section-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 17px;
+        }
+
+        .anamnesis-section-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 3px;
+        }
+
+        .anamnesis-section-header p {
+            font-size: 11px;
+            color: #94a3b8;
+            margin: 0;
+        }
+
+        .anamnesis-section-body {
+            padding: 22px 20px;
+        }
+
+        .anamnesis-field {
+            margin-bottom: 18px;
+        }
+
+        .anamnesis-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .anamnesis-field label {
+            display: block;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .anamnesis-field label .required {
+            color: #ef4444;
+        }
+
+        .anamnesis-field .form-control,
+        .anamnesis-field .form-select {
+            min-height: 42px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
+            box-shadow: none;
+        }
+
+        .anamnesis-field textarea.form-control {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .anamnesis-field .form-control:focus,
+        .anamnesis-field .form-select:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+        }
+
+        .anamnesis-field small {
+            display: block;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* OPÇÕES */
+
+        .anamnesis-options {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .anamnesis-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            min-height: 43px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .anamnesis-option:hover {
+            background: #f8fafc;
+            border-color: #bfdbfe;
+        }
+
+        .anamnesis-option input {
+            accent-color: #2563eb;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .anamnesis-option span {
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .anamnesis-option:has(input:checked) {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .anamnesis-subtitle {
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+
+        /* ALERTA */
+
+        .anamnesis-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 14px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .anamnesis-alert i {
+            color: #d97706;
+            font-size: 17px;
+        }
+
+        .anamnesis-alert p {
+            font-size: 11px;
+            line-height: 1.6;
+            color: #92400e;
+            margin: 0;
+        }
+
+        /* RODAPÉ DO FORMULÁRIO */
+
+        .anamnesis-form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 17px 20px;
+            background: #fff;
+            border: 1px solid #e9eef5;
+            border-radius: 12px;
+        }
+
+        .anamnesis-save-info {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .anamnesis-footer-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 768px) {
+            .anamnesis-options {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .anamnesis-patient-card {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .anamnesis-patient-tag {
+                margin-left: 72px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .anamnesis-heading h2 {
+                font-size: 20px;
+            }
+
+            .anamnesis-actions {
+                width: 100%;
+            }
+
+            .anamnesis-actions .anamnesis-btn {
+                flex: 1;
+            }
+
+            .anamnesis-section-header {
+                padding: 14px;
+            }
+
+            .anamnesis-section-body {
+                padding: 16px;
+            }
+
+            .anamnesis-options {
+                grid-template-columns: 1fr;
+            }
+
+            .anamnesis-form-footer {
+                align-items: stretch;
+            }
+
+            .anamnesis-footer-actions {
+                width: 100%;
+            }
+
+            .anamnesis-footer-actions button {
+                flex: 1;
+            }
+        }
+
+        /* IMPRESSÃO */
+
+        @media print {
+
+            body {
+                background: #fff !important;
+            }
+
+            .admin-sidebar,
+            .admin-header,
+            .admin-footer,
+            .anamnesis-actions,
+            .anamnesis-form-footer,
+            [data-component="sidebar"],
+            [data-component="header"],
+            [data-component="footer"] {
+                display: none !important;
+            }
+
+            .admin-main,
+            .admin-content {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            .anamnesis-section,
+            .anamnesis-patient-card {
+                break-inside: avoid;
+                border: 1px solid #ddd !important;
+            }
+
+            .anamnesis-page {
+                width: 100%;
+            }
+
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <div data-component="sidebar"></div>
+
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="anamnesis-page">
+
+                    <!-- CABEÇALHO -->
+                    <div class="anamnesis-header">
+
+                        <div class="anamnesis-heading">
+                            <h2>Ficha de Anamnese</h2>
+                            <p>Registre o histórico de saúde e informações clínicas do paciente.</p>
+                        </div>
+
+                        <div class="anamnesis-actions">
+
+                            <a href="./prontuarios.html" class="anamnesis-btn">
+                                <i class="bi bi-arrow-left"></i>
+                                Voltar
+                            </a>
+
+                            <button type="button" class="anamnesis-btn" id="printAnamnesis">
+                                <i class="bi bi-printer"></i>
+                                Imprimir
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- IDENTIFICAÇÃO DO PACIENTE -->
+                    <section class="anamnesis-patient-card">
+
+                        <div class="anamnesis-patient-avatar" id="patientAvatar">
+                            P
+                        </div>
+
+                        <div class="anamnesis-patient-info">
+                            <h3 id="patientName">Paciente não selecionado</h3>
+                            <p>
+                                <span id="patientCPF">CPF não informado</span>
+                                <span class="mx-2">•</span>
+                                <span id="patientRecord">Prontuário não informado</span>
+                            </p>
+                        </div>
+
+                        <span class="anamnesis-patient-tag" id="anamnesisStatus">
+                            Nova anamnese
+                        </span>
+
+                    </section>
+
+                    <section class="anamnesis-form" aria-label="Informações clínicas do prontuário">
+
+                        <div class="anamnesis-alert">
+                            <i class="bi bi-shield-lock-fill"></i>
+                            <p>Informações clínicas do prontuário oficial. A edição está disponível somente para profissionais autorizados.</p>
+                        </div>
+
+                        <div id="anamnesisLoading" class="anamnesis-section">
+                            <p><i class="bi bi-hourglass-split me-2"></i>Carregando informações do prontuário...</p>
+                        </div>
+
+                        <div id="anamnesisContent" hidden>
+                            <section class="anamnesis-section">
+                                <div class="anamnesis-section-header">
+                                    <div class="anamnesis-section-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+                                    <div><h3>01. Anamnese</h3><p>Informações registradas sobre a anamnese do paciente.</p></div>
+                                </div>
+                                <div class="anamnesis-section-body">
+                                    <p id="fieldAnamnese" class="anamnesis-readonly">Não informado.</p>
+                                </div>
+                            </section>
+
+                            <section class="anamnesis-section">
+                                <div class="anamnesis-section-header">
+                                    <div class="anamnesis-section-icon"><i class="bi bi-heart-pulse"></i></div>
+                                    <div><h3>02. Histórico médico</h3><p>Histórico de saúde registrado no prontuário.</p></div>
+                                </div>
+                                <div class="anamnesis-section-body">
+                                    <p id="fieldHistorico" class="anamnesis-readonly">Não informado.</p>
+                                </div>
+                            </section>
+
+                            <section class="anamnesis-section">
+                                <div class="anamnesis-section-header">
+                                    <div class="anamnesis-section-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                                    <div><h3>03. Alergias</h3><p>Informações sobre alergias registradas.</p></div>
+                                </div>
+                                <div class="anamnesis-section-body">
+                                    <p id="fieldAlergias" class="anamnesis-readonly">Não informado.</p>
+                                </div>
+                            </section>
+
+                            <section class="anamnesis-section">
+                                <div class="anamnesis-section-header">
+                                    <div class="anamnesis-section-icon"><i class="bi bi-capsule"></i></div>
+                                    <div><h3>04. Medicamentos em uso</h3><p>Medicamentos informados no prontuário.</p></div>
+                                </div>
+                                <div class="anamnesis-section-body">
+                                    <p id="fieldMedicamentos" class="anamnesis-readonly">Não informado.</p>
+                                </div>
+                            </section>
+
+                            <section class="anamnesis-section">
+                                <div class="anamnesis-section-header">
+                                    <div class="anamnesis-section-icon"><i class="bi bi-journal-medical"></i></div>
+                                    <div><h3>05. Observações clínicas</h3><p>Observações registradas no prontuário.</p></div>
+                                </div>
+                                <div class="anamnesis-section-body">
+                                    <p id="fieldObservacoes" class="anamnesis-readonly">Não informado.</p>
+                                </div>
+                            </section>
+
+                            <section class="anamnesis-section">
+                                <div class="anamnesis-section-header">
+                                    <div class="anamnesis-section-icon"><i class="bi bi-clock-history"></i></div>
+                                    <div><h3>Datas do prontuário</h3><p>Datas fornecidas pelo sistema.</p></div>
+                                </div>
+                                <div class="anamnesis-section-body">
+                                    <p><strong>Cadastro:</strong> <span id="recordCreated">Não informado</span></p>
+                                    <p><strong>Última atualização:</strong> <span id="recordUpdated">Não informado</span></p>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div id="anamnesisEmpty" class="anamnesis-section" hidden>
+                            <h3>Nenhum prontuário selecionado</h3>
+                            <p id="anamnesisEmptyMessage">Abra esta página a partir de um prontuário disponível para sua conta.</p>
+                        </div>
+
+                        <div id="anamnesisError" class="anamnesis-alert" role="alert" hidden>
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <p id="anamnesisErrorMessage">Não foi possível carregar o prontuário.</p>
+                        </div>
+
+                        <div class="anamnesis-form-footer">
+                            <span class="anamnesis-save-info" id="saveInfo">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Consulta de informações clínicas oficiais.
+                            </span>
+                            <div class="anamnesis-footer-actions">
+                                <button type="button" id="editAnamnesis" class="btn btn-primary btn-sm" hidden>
+                                    <i class="bi bi-pencil-square me-1"></i>Editar anamnese
+                                </button>
+                                <button type="button" id="saveAnamnesis" class="btn btn-success btn-sm" hidden>
+                                    <i class="bi bi-check-lg me-1"></i>Salvar alterações
+                                </button>
+                                <button type="button" id="cancelAnamnesis" class="btn btn-outline-secondary btn-sm" hidden>
+                                    Cancelar
+                                </button>
+                            </div>
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </main>
+
+            <!-- FOOTER -->
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL COMPARTILHADO -->
+    <div data-component="modal"></div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ADMIN JS -->
+    <script src="../../assets/js/admin.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const pacienteId = params.get("paciente_id") || params.get("id");
+            const prontuarioId = params.get("prontuario_id");
+
+            const loading = document.getElementById("anamnesisLoading");
+            const content = document.getElementById("anamnesisContent");
+            const empty = document.getElementById("anamnesisEmpty");
+            const error = document.getElementById("anamnesisError");
+            const status = document.getElementById("anamnesisStatus");
+
+            function mostrarErro(message) {
+                loading.hidden = true;
+                content.hidden = true;
+                empty.hidden = true;
+                error.hidden = false;
+                document.getElementById("anamnesisErrorMessage").textContent = message;
+                status.textContent = "Erro ao carregar";
+            }
+
+            function preencherTexto(id, value) {
+                document.getElementById(id).textContent =
+                    typeof value === "string" && value.trim()
+                        ? value
+                        : "Não informado.";
+            }
+
+            function formatarData(value) {
+                if (!value) return "Não informado";
+                const date = new Date(value);
+                if (Number.isNaN(date.getTime())) return "Não informado";
+                return date.toLocaleString("pt-BR");
+            }
+
+            const camposClinicos = {
+                fieldAnamnese: "anamnese",
+                fieldHistorico: "historico_medico",
+                fieldAlergias: "alergias",
+                fieldMedicamentos: "medicamentos_em_uso",
+                fieldObservacoes: "observacoes_clinicas"
+            };
+
+            let prontuarioAtual = null;
+            let modoEdicao = false;
+
+            const botaoEditar = document.getElementById("editAnamnesis");
+            const botaoSalvar = document.getElementById("saveAnamnesis");
+            const botaoCancelar = document.getElementById("cancelAnamnesis");
+            const informacaoSalvamento = document.getElementById("saveInfo");
+
+            function alternarModoEdicao(ativar) {
+                Object.entries(camposClinicos).forEach(([id, campo]) => {
+                    const atual = document.getElementById(id);
+
+                    if (ativar) {
+                        const textarea = document.createElement("textarea");
+                        textarea.id = id;
+                        textarea.className = "form-control";
+                        textarea.rows = 4;
+                        textarea.maxLength = 10000;
+                        textarea.value = prontuarioAtual[campo] || "";
+                        textarea.setAttribute("aria-label", campo);
+                        atual.replaceWith(textarea);
+                    } else {
+                        const texto = document.createElement("p");
+                        texto.id = id;
+                        texto.className = "anamnesis-readonly";
+                        texto.textContent = atual.value.trim() || "Não informado.";
+                        atual.replaceWith(texto);
+                    }
+                });
+
+                modoEdicao = ativar;
+                botaoEditar.hidden = ativar;
+                botaoSalvar.hidden = !ativar;
+                botaoCancelar.hidden = !ativar;
+                document.getElementById("anamnesisStatus").textContent =
+                    ativar ? "Editando" : "Consulta";
+            }
+
+            botaoEditar.addEventListener("click", () => {
+                if (!prontuarioAtual || modoEdicao) return;
+                alternarModoEdicao(true);
+                informacaoSalvamento.textContent =
+                    "Edite os campos clínicos e salve para atualizar o prontuário.";
+            });
+
+            botaoCancelar.addEventListener("click", () => {
+                if (!prontuarioAtual || !modoEdicao) return;
+                alternarModoEdicao(false);
+                Object.entries(camposClinicos).forEach(([id, campo]) => {
+                    preencherTexto(id, prontuarioAtual[campo]);
+                });
+                informacaoSalvamento.textContent = "Edição cancelada. Nenhuma alteração foi enviada.";
+            });
+
+            botaoSalvar.addEventListener("click", async () => {
+                if (!prontuarioAtual || !modoEdicao) return;
+
+                const dados = {};
+                Object.entries(camposClinicos).forEach(([id, campo]) => {
+                    dados[campo] = document.getElementById(id).value.trim();
+                });
+
+                botaoSalvar.disabled = true;
+                informacaoSalvamento.textContent = "Salvando alterações...";
+
+                try {
+                    const atualizado = await window.AdminAuth.requisicaoAPI(
+                        `prontuarios/${prontuarioAtual.id}/`,
+                        { method: "PATCH", body: dados }
+                    );
+
+                    prontuarioAtual = { ...prontuarioAtual, ...dados, ...atualizado };
+                    alternarModoEdicao(false);
+
+                    Object.entries(camposClinicos).forEach(([id, campo]) => {
+                        preencherTexto(id, prontuarioAtual[campo]);
+                    });
+
+                    document.getElementById("recordUpdated").textContent =
+                        formatarData(prontuarioAtual.atualizado_em);
+
+                    informacaoSalvamento.textContent =
+                        "Anamnese atualizada com sucesso.";
+                } catch (err) {
+                    console.error("Erro ao salvar anamnese:", err);
+                    informacaoSalvamento.textContent =
+                        err?.data?.detail || err?.message ||
+                        "Não foi possível salvar. Verifique sua permissão e tente novamente.";
+                } finally {
+                    botaoSalvar.disabled = false;
+                }
+            });
+
+            document.getElementById("printAnamnesis").addEventListener("click", () => {
+                window.print();
+            });
+
+            try {
+                const resposta = await window.AdminAuth.requisicaoAPI("prontuarios/");
+                const prontuarios = Array.isArray(resposta)
+                    ? resposta
+                    : Array.isArray(resposta?.results)
+                        ? resposta.results
+                        : [];
+
+                let prontuario = null;
+
+                if (prontuarioId) {
+                    prontuario = prontuarios.find(
+                        item => String(item.id) === String(prontuarioId)
+                    );
+                } else if (pacienteId) {
+                    prontuario = prontuarios.find(
+                        item => String(item.paciente) === String(pacienteId)
+                    );
+                }
+
+                loading.hidden = true;
+
+                if (!prontuario) {
+                    empty.hidden = false;
+                    status.textContent = "Sem prontuário selecionado";
+                    document.getElementById("patientName").textContent =
+                        "Paciente não disponível";
+                    document.getElementById("patientCPF").textContent =
+                        "Dados pessoais não disponíveis nesta consulta";
+                    document.getElementById("patientRecord").textContent =
+                        "Prontuário não localizado";
+                    document.getElementById("patientAvatar").textContent = "P";
+                    return;
+                }
+
+                prontuarioAtual = prontuario;
+
+                const usuario = await window.AdminAuth.obterUsuario();
+                const podeEditar =
+                    usuario?.tipo === "DENTISTA" &&
+                    Array.isArray(usuario?.permissoes) && usuario.permissoes.includes("prontuarios.change_prontuario");
+
+                botaoEditar.hidden = !podeEditar;
+
+                const nome = prontuario.paciente_nome || "Paciente sem nome";
+                document.getElementById("patientName").textContent = nome;
+                document.getElementById("patientCPF").textContent =
+                    "Identificação conforme cadastro autorizado";
+                document.getElementById("patientRecord").textContent =
+                    `Prontuário #${prontuario.id}`;
+                document.getElementById("patientAvatar").textContent =
+                    nome.trim().split(/\s+/).slice(0, 2)
+                        .map(parte => parte.charAt(0)).join("").toUpperCase() || "P";
+
+                preencherTexto("fieldAnamnese", prontuario.anamnese);
+                preencherTexto("fieldHistorico", prontuario.historico_medico);
+                preencherTexto("fieldAlergias", prontuario.alergias);
+                preencherTexto("fieldMedicamentos", prontuario.medicamentos_em_uso);
+                preencherTexto("fieldObservacoes", prontuario.observacoes_clinicas);
+
+                document.getElementById("recordCreated").textContent =
+                    formatarData(prontuario.criado_em);
+                document.getElementById("recordUpdated").textContent =
+                    formatarData(prontuario.atualizado_em);
+
+                content.hidden = false;
+                status.textContent = "Consulta";
+                document.getElementById("saveInfo").textContent =
+                    "Informações carregadas do prontuário oficial. Modo de consulta.";
+
+            } catch (err) {
+                console.error("Erro ao carregar prontuário:", err);
+                mostrarErro(
+                    err?.data?.detail ||
+                    err?.message ||
+                    "Não foi possível consultar os dados do prontuário."
+                );
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1107 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerenciamento de permissões da Clínica Sorriso Perfeito.">
+
+    <title>Permissões | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMIN -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        /* =========================================
+           CABEÇALHO
+        ========================================= */
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: #172b4d;
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: .88rem;
+            margin: 0;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-custom {
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: white;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: .84rem;
+            font-weight: 600;
+        }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .btn-light-custom {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: .84rem;
+            font-weight: 600;
+        }
+
+        .btn-light-custom:hover {
+            background: #f8fafc;
+        }
+
+        /* =========================================
+           INDICADORES
+        ========================================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: 13px;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .icon-green {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .icon-purple {
+            background: #f3e8ff;
+            color: #9333ea;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: .78rem;
+            margin-bottom: 7px;
+        }
+
+        .stat-value {
+            color: #1e293b;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .stat-description {
+            color: #94a3b8;
+            font-size: .72rem;
+            margin-top: 5px;
+        }
+
+        /* =========================================
+           PAINEL
+        ========================================= */
+
+        .content-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .content-card-header {
+            padding: 19px 20px;
+            border-bottom: 1px solid #edf1f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .content-card-header h2 {
+            color: #1e293b;
+            font-size: .98rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .content-card-body {
+            padding: 20px;
+        }
+
+        /* =========================================
+           PERFIS
+        ========================================= */
+
+        .roles-layout {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        .roles-sidebar {
+            border-right: 1px solid #edf1f7;
+            padding-right: 18px;
+        }
+
+        .roles-sidebar h3 {
+            font-size: .8rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .role-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .role-item {
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #475569;
+            border-radius: 9px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-align: left;
+            transition: .2s;
+        }
+
+        .role-item:hover {
+            background: #f8fafc;
+        }
+
+        .role-item.active {
+            background: #eff6ff;
+            border-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .role-item i {
+            font-size: 1.1rem;
+        }
+
+        .role-item strong {
+            display: block;
+            font-size: .82rem;
+        }
+
+        .role-item small {
+            display: block;
+            color: #94a3b8;
+            font-size: .69rem;
+            margin-top: 3px;
+        }
+
+        .role-details h3 {
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .role-description {
+            color: #94a3b8;
+            font-size: .78rem;
+            margin-bottom: 20px;
+        }
+
+        /* =========================================
+           PERMISSÕES
+        ========================================= */
+
+        .permission-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .permission-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 610px;
+        }
+
+        .permission-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: .7rem;
+            text-transform: uppercase;
+            padding: 13px 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .permission-table th:first-child {
+            text-align: left;
+        }
+
+        .permission-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf1f7;
+            text-align: center;
+            font-size: .8rem;
+        }
+
+        .permission-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .permission-table td:first-child {
+            text-align: left;
+        }
+
+        .module-name {
+            color: #334155;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .module-name i {
+            color: #2563eb;
+            font-size: 1rem;
+        }
+
+        .permission-checkbox {
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+            accent-color: #2563eb;
+        }
+
+        .permission-checkbox:disabled {
+            cursor: not-allowed;
+            opacity: .65;
+        }
+
+        .permission-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 17px;
+            border-top: 1px solid #edf1f7;
+        }
+
+        .permission-count {
+            color: #64748b;
+            font-size: .77rem;
+        }
+
+        .permission-actions {
+            display: flex;
+            gap: 9px;
+        }
+
+        /* =========================================
+           AVISO
+        ========================================= */
+
+        .notice-box {
+            display: flex;
+            gap: 10px;
+            padding: 14px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            color: #1e40af;
+            font-size: .78rem;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .notice-box i {
+            flex-shrink: 0;
+        }
+
+        .danger-box {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #9a3412;
+        }
+
+        @media (max-width: 900px) {
+            .roles-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .roles-sidebar {
+                border-right: none;
+                border-bottom: 1px solid #edf1f7;
+                padding-right: 0;
+                padding-bottom: 17px;
+            }
+
+            .role-list {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .role-list {
+                grid-template-columns: 1fr;
+            }
+
+            .permission-footer {
+                align-items: stretch;
+            }
+
+            .permission-actions {
+                width: 100%;
+            }
+
+            .permission-actions button {
+                flex: 1;
+            }
+
+            .page-actions {
+                width: 100%;
+            }
+
+            .page-actions button {
+                flex: 1;
+            }
+
+            .content-card-body {
+                padding: 14px;
+            }
+        }
+
+        @media print {
+            .admin-sidebar,
+            .admin-header,
+            .admin-footer,
+            .page-actions,
+            .roles-sidebar,
+            .permission-actions,
+            [data-component="sidebar"],
+            [data-component="header"],
+            [data-component="footer"] {
+                display: none !important;
+            }
+
+            .roles-layout {
+                display: block;
+            }
+
+            .roles-sidebar {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+
+        <!-- HEADER -->
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+
+            <!-- CABEÇALHO -->
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Permissões</h1>
+                    <p>Gerencie os níveis de acesso dos usuários ao sistema.</p>
+                </div>
+
+                <div class="page-actions">
+
+                    <button class="btn-light-custom" type="button" id="printBtn">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- INDICADORES -->
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div class="stat-label">Usuários cadastrados</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-description">Contas de acesso ao sistema</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="stat-label">Permissões concedidas</div>
+                    <div class="stat-value" id="enabledPermissions">0</div>
+                    <div class="stat-description">No usuário selecionado</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-grid"></i>
+                    </div>
+                    <div class="stat-label">Módulos disponíveis</div>
+                    <div class="stat-value" id="totalModules">0</div>
+                    <div class="stat-description">Áreas com permissões cadastradas</div>
+                </div>
+            </section>
+
+            <!-- AVISO -->
+
+            <div class="notice-box">
+                <i class="bi bi-info-circle"></i>
+                <div>
+                    <strong>Controle de acesso:</strong>
+                    as permissões são consultadas e salvas no servidor.
+                    As alterações são individuais por usuário e registradas no histórico de auditoria.
+                </div>
+            </div>
+
+            <!-- PAINEL PRINCIPAL -->
+
+            <section class="content-card">
+                <div class="content-card-header">
+                    <h2>
+                        <i class="bi bi-shield-check text-primary me-2"></i>
+                        Permissões individuais
+                    </h2>
+                    <span class="text-muted small" id="selectedUserLabel">
+                        Nenhum usuário selecionado
+                    </span>
+                </div>
+
+                <div class="content-card-body">
+                    <div class="roles-layout">
+
+                        <aside class="roles-sidebar">
+                            <h3>Selecionar usuário</h3>
+
+                            <label for="userSelect" class="form-label small">
+                                Conta de acesso
+                            </label>
+                            <select class="form-select" id="userSelect">
+                                <option value="">Carregando usuários...</option>
+                            </select>
+
+                            <p class="text-muted small mt-3 mb-0" id="userSelectionHelp">
+                                Selecione uma conta para consultar suas permissões.
+                            </p>
+                        </aside>
+
+                        <div class="role-details">
+                            <h3 id="userPermissionTitle">Permissões do usuário</h3>
+
+                            <p class="role-description" id="userPermissionDescription">
+                                Selecione um usuário para visualizar e editar suas permissões individuais.
+                            </p>
+
+                            <div class="permission-table-wrapper">
+                                <table class="permission-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Módulo / Recurso</th>
+                                            <th>Visualizar</th>
+                                            <th>Cadastrar</th>
+                                            <th>Editar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="permissionTableBody">
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-4">
+                                                Selecione um usuário.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="permission-footer">
+                                <span class="permission-count" id="permissionCount">
+                                    0 permissões concedidas
+                                </span>
+
+                                <div class="permission-actions">
+                                    <button class="btn-primary-custom"
+                                            type="button"
+                                            id="savePermissionsBtn"
+                                            disabled>
+                                        <i class="bi bi-check-lg me-1"></i>
+                                        Salvar permissões
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- INFORMAÇÕES -->
+
+            <section class="content-card">
+
+                <div class="content-card-header">
+                    <h2>
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Entenda as permissões
+                    </h2>
+                </div>
+
+                <div class="content-card-body">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <strong class="d-block mb-1 text-dark">
+                                <i class="bi bi-eye text-primary me-2"></i>
+                                Visualizar
+                            </strong>
+                            <p class="text-muted small mb-0">
+                                Permite consultar informações e visualizar registros do módulo.
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong class="d-block mb-1 text-dark">
+                                <i class="bi bi-plus-circle text-primary me-2"></i>
+                                Cadastrar
+                            </strong>
+                            <p class="text-muted small mb-0">
+                                Permite adicionar novos registros ao sistema.
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong class="d-block mb-1 text-dark">
+                                <i class="bi bi-pencil text-primary me-2"></i>
+                                Editar
+                            </strong>
+                            <p class="text-muted small mb-0">
+                                Permite modificar registros existentes.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <div class="notice-box danger-box">
+                <i class="bi bi-shield-exclamation"></i>
+                <div>
+                    <strong>Segurança:</strong>
+                    permissões envolvendo prontuários e dados pessoais exigem
+                    validação no servidor. Ocultar botões ou menus no navegador
+                    não impede o acesso direto às informações.
+                </div>
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <div data-component="footer"></div>
+
+    </div>
+
+</div>
+
+<!-- MODAL GLOBAL -->
+<div data-component="modal"></div>
+
+<!-- SCRIPTS -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = window.AdminAuth;
+
+    if (!auth || !(await auth.aguardarAutenticacao())) return;
+
+    const API = auth.requisicaoAPI;
+    const elementos = {
+        totalUsers: document.getElementById("totalUsers"),
+        enabledPermissions: document.getElementById("enabledPermissions"),
+        totalModules: document.getElementById("totalModules"),
+        userSelect: document.getElementById("userSelect"),
+        selectedUserLabel: document.getElementById("selectedUserLabel"),
+        title: document.getElementById("userPermissionTitle"),
+        description: document.getElementById("userPermissionDescription"),
+        help: document.getElementById("userSelectionHelp"),
+        table: document.getElementById("permissionTableBody"),
+        count: document.getElementById("permissionCount"),
+        save: document.getElementById("savePermissionsBtn")
+    };
+
+    const MODULOS = {
+        pacientes: "Pacientes",
+        agenda: "Agenda",
+        prontuarios: "Prontuários",
+        odontograma: "Odontograma",
+        financeiro: "Financeiro",
+        profissionais: "Profissionais",
+        colaboradores: "Colaboradores",
+        usuarios: "Usuários"
+    };
+
+    const ACOES = {
+        view: "Visualizar",
+        add: "Cadastrar",
+        change: "Editar"
+    };
+
+    let usuarios = [];
+    let usuarioSelecionado = null;
+    let permissoesOriginais = [];
+    let permissoesAtuais = [];
+
+    function escapar(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caractere]);
+    }
+
+    function mensagemErro(erro) {
+        if (erro?.dados && typeof erro.dados === "object") {
+            return erro.dados.detail ||
+                erro.dados.message ||
+                JSON.stringify(erro.dados);
+        }
+        return erro?.message || "Erro inesperado.";
+    }
+
+    function mostrarMensagemTabela(mensagem) {
+        elementos.table.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center text-muted py-4">
+                    ${escapar(mensagem)}
+                </td>
+            </tr>`;
+    }
+
+    function nomeUsuario(usuario) {
+        return usuario.nome_completo ||
+            [usuario.first_name, usuario.last_name].filter(Boolean).join(" ") ||
+            usuario.email;
+    }
+
+    function atualizarIndicadores() {
+        const concedidas = permissoesAtuais.filter(p => p.concedida).length;
+        const modulos = new Set(permissoesAtuais.map(p => p.app_label));
+
+        elementos.totalUsers.textContent = usuarios.length;
+        elementos.enabledPermissions.textContent = concedidas;
+        elementos.totalModules.textContent = modulos.size;
+        elementos.count.textContent = `${concedidas} permissões concedidas`;
+    }
+
+    function atualizarBotaoSalvar() {
+        const alteracoes = permissoesAtuais.some(atual => {
+            const original = permissoesOriginais.find(p => p.id === atual.id);
+            return original && original.concedida !== atual.concedida;
+        });
+
+        elementos.save.disabled = !usuarioSelecionado || !alteracoes;
+    }
+
+    function agruparPermissoes() {
+        const grupos = {};
+
+        permissoesAtuais.forEach(permissao => {
+            const modulo = permissao.app_label;
+            const modelo = permissao.model;
+
+            grupos[modulo] ??= {};
+            grupos[modulo][modelo] ??= [];
+            grupos[modulo][modelo].push(permissao);
+        });
+
+        return grupos;
+    }
+
+    function renderizarTabela() {
+        if (!usuarioSelecionado) {
+            mostrarMensagemTabela("Selecione um usuário.");
+            atualizarIndicadores();
+            return;
+        }
+
+        if (!permissoesAtuais.length) {
+            mostrarMensagemTabela("Nenhuma permissão disponível no catálogo.");
+            atualizarIndicadores();
+            atualizarBotaoSalvar();
+            return;
+        }
+
+        const grupos = agruparPermissoes();
+        const linhas = [];
+
+        Object.entries(grupos).forEach(([modulo, modelos]) => {
+            const nomeModulo = MODULOS[modulo] || modulo;
+
+            Object.entries(modelos).forEach(([modelo, lista]) => {
+                const acoes = {
+                    view: null,
+                    add: null,
+                    change: null
+                };
+
+                const especiais = [];
+
+                lista.forEach(permissao => {
+                    if (permissao.especial) {
+                        especiais.push(permissao);
+                        return;
+                    }
+
+                    const prefixo = Object.keys(ACOES).find(
+                        acao => permissao.codename.startsWith(`${acao}_`)
+                    );
+
+                    if (prefixo) acoes[prefixo] = permissao;
+                });
+
+                const temAcao = Object.values(acoes).some(Boolean);
+
+                if (temAcao) {
+                    linhas.push(`
+                        <tr>
+                            <td>
+                                <div class="module-name">
+                                    <strong>${escapar(nomeModulo)}</strong>
+                                    <small class="d-block text-muted">
+                                        ${escapar(modelo)}
+                                    </small>
+                                </div>
+                            </td>
+                            ${Object.entries(ACOES).map(([acao, rotulo]) => {
+                                const permissao = acoes[acao];
+
+                                if (!permissao) {
+                                    return '<td><span class="text-muted">—</span></td>';
+                                }
+
+                                return `
+                                    <td>
+                                        <input
+                                            type="checkbox"
+                                            class="permission-checkbox"
+                                            data-id="${permissao.id}"
+                                            aria-label="${escapar(nomeModulo)} - ${escapar(modelo)}: ${rotulo}"
+                                            ${permissao.concedida ? "checked" : ""}
+                                            ${permissao.concedivel === false ? "disabled" : ""}
+                                        >
+                                    </td>`;
+                            }).join("")}
+                        </tr>`);
+                }
+
+                especiais.forEach(permissao => {
+                    linhas.push(`
+                        <tr>
+                            <td>
+                                <div class="module-name">
+                                    <strong>${escapar(nomeModulo)}</strong>
+                                    <small class="d-block text-muted">
+                                        ${escapar(permissao.nome)}
+                                    </small>
+                                </div>
+                            </td>
+                            <td colspan="3">
+                                <label class="d-inline-flex align-items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        class="permission-checkbox"
+                                        data-id="${permissao.id}"
+                                        ${permissao.concedida ? "checked" : ""}
+                                        ${permissao.concedivel === false ? "disabled" : ""}
+                                    >
+                                    <span>Conceder gerenciamento de usuários</span>
+                                </label>
+                            </td>
+                        </tr>`);
+                });
+            });
+        });
+
+        elementos.table.innerHTML = linhas.join("") ||
+            `<tr><td colspan="4" class="text-center text-muted py-4">
+                Nenhuma permissão disponível.
+            </td></tr>`;
+
+        atualizarIndicadores();
+        atualizarBotaoSalvar();
+    }
+
+    async function carregarPermissoes(usuarioId) {
+        elementos.save.disabled = true;
+        mostrarMensagemTabela("Carregando permissões do servidor...");
+
+        try {
+            const resposta = await API(`usuarios/${usuarioId}/permissoes/`);
+
+            if (!Array.isArray(resposta)) {
+                throw new Error("A API retornou um catálogo de permissões inválido.");
+            }
+
+            if (String(elementos.userSelect.value) !== String(usuarioId)) return;
+
+            permissoesOriginais = resposta.map(p => ({ ...p }));
+            permissoesAtuais = resposta.map(p => ({ ...p }));
+
+            renderizarTabela();
+
+            elementos.title.textContent = "Permissões individuais";
+            elementos.description.textContent =
+                "Marque ou desmarque as permissões que esta conta poderá utilizar.";
+        } catch (erro) {
+            console.error("Erro ao carregar permissões:", erro);
+            permissoesOriginais = [];
+            permissoesAtuais = [];
+            mostrarMensagemTabela(`Não foi possível carregar as permissões: ${mensagemErro(erro)}`);
+            atualizarIndicadores();
+        }
+    }
+
+    async function carregarUsuarios() {
+        elementos.userSelect.disabled = true;
+        elementos.userSelect.innerHTML =
+            '<option value="">Carregando usuários...</option>';
+
+        try {
+            const resposta = await API("usuarios/");
+
+            if (!Array.isArray(resposta)) {
+                throw new Error("O servidor retornou uma lista de usuários inválida.");
+            }
+
+            usuarios = resposta;
+            elementos.totalUsers.textContent = usuarios.length;
+
+            elementos.userSelect.innerHTML =
+                '<option value="">Selecione um usuário...</option>';
+
+            usuarios.forEach(usuario => {
+                const option = document.createElement("option");
+                option.value = usuario.id;
+
+                const situacao = usuario.is_active ? "Ativo" : "Inativo";
+                option.textContent =
+                    `${nomeUsuario(usuario)} — ${usuario.email} (${situacao})`;
+
+                elementos.userSelect.appendChild(option);
+            });
+
+            elementos.help.textContent =
+                "Selecione uma conta para consultar suas permissões.";
+
+            elementos.userSelect.disabled = false;
+        } catch (erro) {
+            console.error("Erro ao carregar usuários:", erro);
+            elementos.userSelect.innerHTML =
+                '<option value="">Não foi possível carregar</option>';
+            elementos.help.textContent = mensagemErro(erro);
+            mostrarMensagemTabela(`Erro ao consultar usuários: ${mensagemErro(erro)}`);
+        }
+    }
+
+    elementos.userSelect.addEventListener("change", async () => {
+        const id = elementos.userSelect.value;
+
+        usuarioSelecionado = usuarios.find(
+            usuario => String(usuario.id) === String(id)
+        ) || null;
+
+        permissoesOriginais = [];
+        permissoesAtuais = [];
+
+        if (!usuarioSelecionado) {
+            elementos.selectedUserLabel.textContent = "Nenhum usuário selecionado";
+            elementos.title.textContent = "Permissões do usuário";
+            elementos.description.textContent =
+                "Selecione um usuário para visualizar suas permissões individuais.";
+            elementos.save.disabled = true;
+            mostrarMensagemTabela("Selecione um usuário.");
+            atualizarIndicadores();
+            return;
+        }
+
+        elementos.selectedUserLabel.textContent =
+            `${nomeUsuario(usuarioSelecionado)} — ${usuarioSelecionado.email}`;
+
+        await carregarPermissoes(usuarioSelecionado.id);
+    });
+
+    elementos.table.addEventListener("change", event => {
+        const checkbox = event.target.closest(".permission-checkbox");
+        if (!checkbox) return;
+
+        const id = Number(checkbox.dataset.id);
+        const permissao = permissoesAtuais.find(p => p.id === id);
+
+        if (!permissao || permissao.concedivel === false) return;
+
+        permissao.concedida = checkbox.checked;
+        atualizarIndicadores();
+        atualizarBotaoSalvar();
+    });
+
+    elementos.save.addEventListener("click", async () => {
+        if (!usuarioSelecionado) return;
+
+        const alteracoes = permissoesAtuais.filter(atual => {
+            const original = permissoesOriginais.find(p => p.id === atual.id);
+            return original && original.concedida !== atual.concedida;
+        });
+
+        if (!alteracoes.length) {
+            alert("Não há alterações para salvar.");
+            return;
+        }
+
+        const confirmacao = confirm(
+            `Salvar ${alteracoes.length} alteração(ões) de permissão para ${nomeUsuario(usuarioSelecionado)}?`
+        );
+
+        if (!confirmacao) return;
+
+        elementos.save.disabled = true;
+        elementos.save.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span>Salvando...';
+
+        let totalSalvo = 0;
+        let erroSalvar = null;
+
+        try {
+            for (const permissao of alteracoes) {
+                const acao = permissao.concedida ? "conceder" : "revogar";
+
+                await API(`usuarios/${usuarioSelecionado.id}/permissoes/`, {
+                    method: "POST",
+                    body: {
+                        permission_id: permissao.id,
+                        acao
+                    }
+                });
+
+                totalSalvo++;
+            }
+
+            await carregarPermissoes(usuarioSelecionado.id);
+
+            alert(
+                totalSalvo === alteracoes.length
+                    ? "Permissões salvas com sucesso."
+                    : `${totalSalvo} alteração(ões) foram salvas.`
+            );
+        } catch (erro) {
+            erroSalvar = erro;
+            console.error("Erro ao salvar permissões:", erro);
+
+            await carregarPermissoes(usuarioSelecionado.id);
+
+            alert(
+                `${totalSalvo} de ${alteracoes.length} alteração(ões) foram processadas antes do erro.\n\n` +
+                `O estado foi atualizado com os dados do servidor.\n\n${mensagemErro(erro)}`
+            );
+        } finally {
+            elementos.save.innerHTML =
+                '<i class="bi bi-check-lg me-1"></i>Salvar permissões';
+
+            atualizarBotaoSalvar();
+        }
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+        window.print();
+    });
+
+    await carregarUsuarios();
+});
+</script>
+
+</body>
+</html>

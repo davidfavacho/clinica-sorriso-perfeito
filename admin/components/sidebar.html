@@ -1,0 +1,265 @@
+
+<!-- ============================================
+     CLÍNICA SORRISO PERFEITO
+     SIDEBAR - MENU ADMINISTRATIVO
+============================================ -->
+
+<aside class="admin-sidebar" id="adminSidebar">
+
+    <!-- LOGOTIPO -->
+    <div class="sidebar-brand">
+
+        <a href="#" class="sidebar-logo" aria-label="Clínica Sorriso Perfeito">
+            <span class="logo-icon">
+                <i class="bi bi-heart-pulse"></i>
+            </span>
+
+            <span class="logo-text">
+                <strong>Sorriso Perfeito</strong>
+                <small>PAINEL ADMINISTRATIVO</small>
+            </span>
+        </a>
+
+        <button
+            class="sidebar-close"
+            id="sidebarClose"
+            type="button"
+            aria-label="Fechar menu"
+        >
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+    </div>
+
+
+    <!-- PERFIL DO USUÁRIO -->
+    <div class="sidebar-user">
+
+        <div class="user-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div class="user-info">
+            <strong>Administrador</strong>
+            <span>Gestão da clínica</span>
+        </div>
+
+        <span class="user-status" title="Perfil administrativo"></span>
+
+    </div>
+
+
+    <!-- NAVEGAÇÃO -->
+    <nav class="sidebar-navigation" aria-label="Menu administrativo">
+
+        <!-- VISÃO GERAL -->
+        <div class="sidebar-section">
+
+            <span class="sidebar-section-title">
+                VISÃO GERAL
+            </span>
+
+            <a
+                href="#"
+                class="sidebar-link active"
+                data-route="dashboard"
+                aria-current="page"
+            >
+                <i class="bi bi-grid-1x2"></i>
+                <span>Dashboard</span>
+            </a>
+
+        </div>
+
+
+        <!-- EQUIPE -->
+        <div class="sidebar-section">
+
+            <span class="sidebar-section-title">
+                EQUIPE
+            </span>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="profissionais"
+            >
+                <i class="bi bi-person-badge"></i>
+                <span>Profissionais (Dentistas)</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="colaboradores"
+            >
+                <i class="bi bi-person-lines-fill"></i>
+                <span>Colaboradores</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="usuarios"
+            >
+                <i class="bi bi-shield-lock"></i>
+                <span>Usuários e permissões</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="permissoes"
+            >
+                <i class="bi bi-shield-check"></i>
+                <span>Permissões individuais</span>
+            </a>
+
+        </div>
+
+
+        <!-- ATENDIMENTO -->
+        <div class="sidebar-section">
+
+            <span class="sidebar-section-title">
+                ATENDIMENTO
+            </span>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="pacientes"
+            >
+                <i class="bi bi-people"></i>
+                <span>Pacientes</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="agenda"
+            >
+                <i class="bi bi-calendar3"></i>
+                <span>Agenda</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="consultas"
+            >
+                <i class="bi bi-calendar-check"></i>
+                <span>Consultas</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="solicitacoes"
+            >
+                <i class="bi bi-clipboard-check"></i>
+                <span>Solicitações</span>
+            </a>
+
+        </div>
+
+
+        <!-- GESTÃO CLÍNICA -->
+        <div class="sidebar-section">
+
+            <span class="sidebar-section-title">
+                GESTÃO CLÍNICA
+            </span>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="prontuarios"
+            >
+                <i class="bi bi-clipboard2-pulse"></i>
+                <span>Prontuários</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="odontograma"
+            >
+                <i class="bi bi-clipboard2-check"></i>
+                <span>Odontograma</span>
+            </a>
+
+        </div>
+
+
+        <!-- ADMINISTRAÇÃO -->
+        <div class="sidebar-section">
+
+            <span class="sidebar-section-title">
+                ADMINISTRAÇÃO
+            </span>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="financeiro"
+            >
+                <i class="bi bi-wallet2"></i>
+                <span>Financeiro</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="relatorios"
+            >
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Relatórios</span>
+            </a>
+
+            <a
+                href="#"
+                class="sidebar-link"
+                data-route="configuracoes"
+            >
+                <i class="bi bi-gear"></i>
+                <span>Configurações</span>
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- RODAPÉ DO MENU -->
+    <div class="sidebar-footer">
+
+        <div class="sidebar-version">
+            <i class="bi bi-shield-check"></i>
+
+            <div>
+                <strong>Clínica Sorriso Perfeito</strong>
+                <span>Sistema administrativo</span>
+            </div>
+        </div>
+
+        <a
+            href="#"
+            class="sidebar-link sidebar-logout"
+            data-route="logout"
+        >
+            <i class="bi bi-box-arrow-left"></i>
+            <span>Sair do sistema</span>
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- FUNDO PARA MENU MOBILE -->
+<div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+    aria-hidden="true"
+></div>

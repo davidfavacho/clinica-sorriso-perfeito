@@ -1,0 +1,869 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Agenda | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .agenda-page {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .agenda-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .agenda-heading h1 {
+            font-size: 25px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .agenda-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .agenda-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .agenda-stat {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .agenda-stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .agenda-stat-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .agenda-stat-icon.green {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .agenda-stat-icon.orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .agenda-stat-icon.purple {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        .agenda-stat strong {
+            display: block;
+            font-size: 23px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .agenda-stat span {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .calendar-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .calendar-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .calendar-navigation {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .calendar-navigation h2 {
+            font-size: 19px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+            min-width: 170px;
+        }
+
+        .calendar-navigation button {
+            width: 34px;
+            height: 34px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #475569;
+        }
+
+        .calendar-navigation button:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .calendar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .calendar-view {
+            display: flex;
+            padding: 4px;
+            border-radius: 9px;
+            background: #f1f5f9;
+            gap: 3px;
+        }
+
+        .calendar-view button {
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 7px;
+        }
+
+        .calendar-view button.active {
+            background: #fff;
+            color: #2563eb;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+        }
+
+        .calendar-filters {
+            display: flex;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #edf0f5;
+            flex-wrap: wrap;
+        }
+
+        .calendar-filters select {
+            min-width: 190px;
+            max-width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #475569;
+            background: #fff;
+        }
+
+        .calendar-month {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+
+        .calendar-weekday {
+            padding: 13px 5px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            background: #f8fafc;
+            border-bottom: 1px solid #e8edf4;
+        }
+
+        .calendar-day {
+            min-height: 125px;
+            border-right: 1px solid #edf0f5;
+            border-bottom: 1px solid #edf0f5;
+            padding: 9px;
+            min-width: 0;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .calendar-day:hover {
+            background: #f8fbff;
+        }
+
+        .calendar-day:nth-child(7n) {
+            border-right: none;
+        }
+
+        .calendar-day.other-month {
+            background: #fafafa;
+        }
+
+        .calendar-day.other-month .day-number {
+            color: #cbd5e1;
+        }
+
+        .calendar-day.today {
+            background: #f0f7ff;
+        }
+
+        .day-number {
+            width: 27px;
+            height: 27px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 7px;
+        }
+
+        .calendar-day.today .day-number {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .calendar-event {
+            padding: 5px 7px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 1.4;
+            border-left: 3px solid;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .calendar-event.confirmed {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #1d4ed8;
+        }
+
+        .calendar-event.completed {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #047857;
+        }
+
+        .calendar-event.pending {
+            background: #fff7ed;
+            border-color: #f59e0b;
+            color: #c2410c;
+        }
+
+        .calendar-event.cancelled {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #b91c1c;
+            text-decoration: line-through;
+        }
+
+        .calendar-more {
+            font-size: 10px;
+            color: #2563eb;
+            font-weight: 600;
+            padding-left: 5px;
+        }
+
+        .calendar-legend {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 16px 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 3px;
+        }
+
+        .calendar-week {
+            display: grid;
+            grid-template-columns: 60px repeat(7, minmax(0, 1fr));
+            overflow-x: auto;
+        }
+
+        .week-column {
+            min-width: 105px;
+            border-right: 1px solid #edf0f5;
+        }
+
+        .week-header {
+            text-align: center;
+            padding: 12px 4px;
+            background: #f8fafc;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .week-header strong {
+            display: block;
+            font-size: 16px;
+            color: #1e293b;
+            margin-top: 5px;
+        }
+
+        .week-time {
+            min-height: 75px;
+            border-bottom: 1px solid #edf0f5;
+            padding: 8px 5px;
+            text-align: center;
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        .week-slot {
+            min-height: 75px;
+            padding: 5px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .week-event {
+            background: #eff6ff;
+            border-left: 3px solid #2563eb;
+            border-radius: 5px;
+            padding: 6px;
+            font-size: 10px;
+            color: #1d4ed8;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .week-event.completed {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #047857;
+        }
+
+        .week-event.pending {
+            background: #fff7ed;
+            border-color: #f59e0b;
+            color: #c2410c;
+        }
+
+        .week-event.cancelled {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+
+        .calendar-day-view {
+            padding: 20px;
+        }
+
+        .day-view-row {
+            display: grid;
+            grid-template-columns: 75px 1fr;
+            min-height: 85px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .day-view-time {
+            padding: 12px 5px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .day-view-content {
+            padding: 8px;
+        }
+
+        .day-view-event {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+        }
+
+        .day-view-event.completed {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #047857;
+        }
+
+        .day-view-event.pending {
+            background: #fff7ed;
+            border-color: #f59e0b;
+            color: #c2410c;
+        }
+
+        .day-view-event.cancelled {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+
+        .empty-slot {
+            height: 100%;
+            min-height: 55px;
+        }
+
+        .appointment-modal-details {
+            display: grid;
+            gap: 12px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .appointment-modal-details div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .appointment-modal-details i {
+            color: #2563eb;
+            font-size: 16px;
+        }
+
+        @media (max-width: 1100px) {
+            .agenda-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .agenda-heading h1 {
+                font-size: 21px;
+            }
+
+            .calendar-toolbar {
+                align-items: flex-start;
+            }
+
+            .calendar-actions {
+                width: 100%;
+            }
+
+            .calendar-view {
+                flex: 1;
+            }
+
+            .calendar-view button {
+                flex: 1;
+                padding: 8px 5px;
+            }
+
+            .calendar-day {
+                min-height: 90px;
+                padding: 5px;
+            }
+
+            .calendar-event {
+                font-size: 9px;
+                padding: 4px;
+            }
+
+            .calendar-filters select {
+                flex: 1;
+                min-width: 140px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .agenda-stats {
+                gap: 9px;
+            }
+
+            .agenda-stat {
+                padding: 12px;
+                gap: 8px;
+            }
+
+            .agenda-stat-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+
+            .agenda-stat strong {
+                font-size: 18px;
+            }
+
+            .agenda-stat span {
+                font-size: 10px;
+            }
+
+            .calendar-navigation {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .calendar-navigation h2 {
+                font-size: 16px;
+                min-width: 0;
+            }
+
+            .calendar-day {
+                min-height: 75px;
+                padding: 3px;
+            }
+
+            .day-number {
+                width: 22px;
+                height: 22px;
+                font-size: 10px;
+                margin-bottom: 4px;
+            }
+
+            .calendar-event {
+                font-size: 8px;
+                padding: 3px;
+                border-left-width: 2px;
+            }
+
+            .calendar-week {
+                min-width: 790px;
+            }
+        }
+
+        /* =========================================
+           STATUS REAIS DAS CONSULTAS
+        ========================================= */
+
+        .calendar-event.agendada,
+        .week-event.agendada,
+        .day-view-event.agendada {
+            background: #fff7ed;
+            border-color: #f59e0b;
+            color: #c2410c;
+        }
+
+        .calendar-event.confirmada,
+        .week-event.confirmada,
+        .day-view-event.confirmada {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #1d4ed8;
+        }
+
+        .calendar-event.em_andamento,
+        .week-event.em_andamento,
+        .day-view-event.em_andamento {
+            background: #f5f3ff;
+            border-color: #8b5cf6;
+            color: #6d28d9;
+        }
+
+        .calendar-event.concluida,
+        .week-event.concluida,
+        .day-view-event.concluida {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #047857;
+        }
+
+        .calendar-event.cancelada,
+        .week-event.cancelada,
+        .day-view-event.cancelada {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #b91c1c;
+            text-decoration: line-through;
+        }
+
+        .calendar-event.faltou,
+        .week-event.faltou,
+        .day-view-event.faltou {
+            background: #f1f5f9;
+            border-color: #64748b;
+            color: #475569;
+        }
+
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+
+            <div class="agenda-page">
+
+                <!-- CABEÇALHO -->
+
+                <section class="agenda-heading">
+
+                    <div>
+                        <h1>Agenda de atendimentos</h1>
+                        <p>Organize e acompanhe os agendamentos da clínica.</p>
+                    </div>
+
+                    <a href="cadastrar.html" class="btn btn-primary" data-permission-access="agenda.add_consulta">
+                        <i class="bi bi-plus-lg me-2"></i>
+                        Nova consulta
+                    </a>
+
+                </section>
+
+                <!-- INDICADORES -->
+
+                <section class="agenda-stats">
+
+                    <div class="agenda-stat">
+                        <div class="agenda-stat-icon blue">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div>
+                            <strong id="totalAppointments">0</strong>
+                            <span>Consultas do mês</span>
+                        </div>
+                    </div>
+
+                    <div class="agenda-stat">
+                        <div class="agenda-stat-icon green">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div>
+                            <strong id="confirmedAppointments">0</strong>
+                            <span>Confirmadas</span>
+                        </div>
+                    </div>
+
+                    <div class="agenda-stat">
+                        <div class="agenda-stat-icon orange">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div>
+                            <strong id="pendingAppointments">0</strong>
+                            <span>Pendentes</span>
+                        </div>
+                    </div>
+
+                    <div class="agenda-stat">
+                        <div class="agenda-stat-icon purple">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <div>
+                            <strong id="completedAppointments">0</strong>
+                            <span>Realizadas</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- CALENDÁRIO -->
+
+                <section class="calendar-card">
+
+                    <div class="calendar-toolbar">
+
+                        <div class="calendar-navigation">
+
+                            <button id="previousPeriod" type="button" aria-label="Período anterior">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+
+                            <h2 id="calendarTitle">Carregando...</h2>
+
+                            <button id="nextPeriod" type="button" aria-label="Próximo período">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+
+                            <button id="todayButton" class="btn btn-light btn-sm ms-1" type="button">
+                                Hoje
+                            </button>
+
+                        </div>
+
+                        <div class="calendar-actions">
+
+                            <div class="calendar-view">
+                                <button type="button" class="active" data-view="month">Mês</button>
+                                <button type="button" data-view="week">Semana</button>
+                                <button type="button" data-view="day">Dia</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FILTROS -->
+
+                    <div class="calendar-filters">
+
+                        <select id="professionalFilter">
+                            <option value="">Todos os profissionais</option>
+                        </select>
+
+                        <select id="statusFilter">
+                            <option value="">Todos os status</option>
+                            <option value="AGENDADA">Agendada</option>
+                            <option value="CONFIRMADA">Confirmada</option>
+                            <option value="EM_ANDAMENTO">Em andamento</option>
+                            <option value="CONCLUIDA">Concluída</option>
+                            <option value="CANCELADA">Cancelada</option>
+                            <option value="FALTOU">Faltou</option>
+                        </select>
+
+                    </div>
+
+                    <!-- ÁREA DINÂMICA -->
+
+                    <div id="calendarContent"></div>
+
+                    <!-- LEGENDA -->
+
+                    <div class="calendar-legend">
+
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#f59e0b"></span>
+                            Agendada
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#2563eb"></span>
+                            Confirmada
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#8b5cf6"></span>
+                            Em andamento
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#059669"></span>
+                            Concluída
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#ef4444"></span>
+                            Cancelada
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#64748b"></span>
+                            Faltou
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+        <div data-component="footer"></div>
+
+    </div>
+
+</div>
+
+<!-- MODAL DE CONSULTA -->
+
+<div class="modal fade" id="appointmentModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Detalhes da consulta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="appointment-modal-details" id="appointmentDetails"></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    Fechar
+                </button>
+
+                <a href="cadastrar.html" class="btn btn-primary" data-permission-access="agenda.add_consulta">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Novo agendamento
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div data-component="modal"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="../../assets/js/admin.js"></script>
+
+<script src="../../assets/js/calendar.js"></script>
+
+</body>
+</html>

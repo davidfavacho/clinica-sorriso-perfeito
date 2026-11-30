@@ -1,0 +1,1669 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Visualização do perfil do paciente da Clínica Sorriso Perfeito">
+
+    <title>Perfil do paciente | Clínica Sorriso Perfeito</title>
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+
+        /* =========================================
+           PERFIL DO PACIENTE
+        ========================================= */
+
+        .patient-profile-page {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* CABEÇALHO */
+
+        .profile-page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .profile-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .profile-back-link:hover {
+            color: #2563eb;
+        }
+
+        .profile-page-heading h1 {
+            color: #1e293b;
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-page-heading p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .profile-heading-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .profile-heading-actions .btn {
+            min-height: 40px;
+            padding: 0 15px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        /* CARTÃO PRINCIPAL */
+
+        .patient-profile-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 13px;
+            padding: 24px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+        }
+
+        .patient-profile-main {
+            display: flex;
+            align-items: center;
+            gap: 19px;
+            flex-wrap: wrap;
+        }
+
+        .profile-avatar {
+            width: 76px;
+            height: 76px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 17px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .profile-patient-info {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .profile-patient-info h2 {
+            color: #1e293b;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 7px;
+        }
+
+        .profile-patient-meta {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-wrap: wrap;
+        }
+
+        .profile-patient-meta span {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .profile-patient-meta i {
+            margin-right: 4px;
+        }
+
+        .profile-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .profile-status.active {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .profile-status.inactive {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .profile-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .profile-registration {
+            padding-left: 22px;
+            border-left: 1px solid #edf0f5;
+            text-align: right;
+        }
+
+        .profile-registration span {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .profile-registration strong {
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* INDICADORES */
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .profile-stat-card {
+            padding: 18px;
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .profile-stat-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .profile-stat-icon.blue {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .profile-stat-icon.green {
+            color: #059669;
+            background: #ecfdf5;
+        }
+
+        .profile-stat-icon.purple {
+            color: #7c3aed;
+            background: #f5f3ff;
+        }
+
+        .profile-stat-info span {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .profile-stat-info strong {
+            color: #1e293b;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        /* GRID */
+
+        .profile-content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .profile-main-column,
+        .profile-side-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        /* SEÇÕES */
+
+        .profile-section {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+        }
+
+        .profile-section-header {
+            padding: 18px 21px;
+            border-bottom: 1px solid #edf0f5;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .profile-section-header i {
+            color: #2563eb;
+            font-size: 17px;
+        }
+
+        .profile-section-header h3 {
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .profile-section-body {
+            padding: 21px;
+        }
+
+        /* INFORMAÇÕES */
+
+        .profile-information-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px 18px;
+        }
+
+        .profile-information-item {
+            min-width: 0;
+        }
+
+        .profile-information-item.full {
+            grid-column: 1 / -1;
+        }
+
+        .profile-information-item span {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .profile-information-item strong {
+            display: block;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-information-item a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .profile-information-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* HISTÓRICO */
+
+        .appointment-history {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .appointment-item {
+            display: flex;
+            gap: 14px;
+            padding: 16px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .appointment-item:first-child {
+            padding-top: 0;
+        }
+
+        .appointment-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .appointment-date {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .appointment-date strong {
+            font-size: 17px;
+            line-height: 1.1;
+        }
+
+        .appointment-date span {
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .appointment-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .appointment-details strong {
+            display: block;
+            color: #334155;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .appointment-details span {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .appointment-status {
+            display: inline-block !important;
+            width: fit-content;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 10px !important;
+            font-weight: 600;
+            margin: 0 !important;
+        }
+
+        .appointment-status.completed {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .appointment-status.scheduled {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .appointment-status.cancelled {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        /* OBSERVAÇÕES */
+
+        .profile-observation {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* RESPONSÁVEL */
+
+        .responsible-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .responsible-avatar {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f5f3ff;
+            color: #7c3aed;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .responsible-profile strong {
+            display: block;
+            color: #334155;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .responsible-profile span {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* AÇÕES RÁPIDAS */
+
+        .profile-quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .profile-quick-action {
+            width: 100%;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 12px;
+            border: 1px solid #e8edf4;
+            border-radius: 8px;
+            background: #fff;
+            color: #475569;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .profile-quick-action i {
+            color: #2563eb;
+            font-size: 15px;
+        }
+
+        .profile-quick-action:hover {
+            background: #f8fafc;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 1100px) {
+
+            .profile-content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-side-column {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 768px) {
+
+            .profile-page-heading h1 {
+                font-size: 21px;
+            }
+
+            .profile-registration {
+                width: 100%;
+                padding: 13px 0 0;
+                border-left: none;
+                border-top: 1px solid #edf0f5;
+                text-align: left;
+            }
+
+            .profile-stats {
+                gap: 9px;
+            }
+
+            .profile-stat-card {
+                padding: 12px;
+                gap: 8px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .profile-stat-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 15px;
+            }
+
+            .profile-stat-info strong {
+                font-size: 17px;
+            }
+
+            .profile-side-column {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-section-body {
+                padding: 17px;
+            }
+
+        }
+
+        @media (max-width: 480px) {
+
+            .profile-page-heading {
+                align-items: flex-start;
+            }
+
+            .profile-heading-actions {
+                width: 100%;
+            }
+
+            .profile-heading-actions .btn {
+                flex: 1;
+            }
+
+            .patient-profile-card {
+                padding: 17px;
+            }
+
+            .profile-avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+            }
+
+            .profile-patient-info h2 {
+                font-size: 17px;
+            }
+
+            .profile-patient-meta {
+                gap: 8px;
+            }
+
+            .profile-information-grid {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .profile-information-item.full {
+                grid-column: auto;
+            }
+
+        }
+
+    </style>
+
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <div data-component="sidebar"></div>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="admin-page-container patient-profile-page">
+
+                    <!-- CABEÇALHO -->
+                    <section class="profile-page-heading">
+
+                        <div>
+
+                            <a href="./pacientes.html" class="profile-back-link">
+                                <i class="bi bi-arrow-left"></i>
+                                Voltar para pacientes
+                            </a>
+
+                            <h1>Perfil do paciente</h1>
+
+                            <p>Consulte os dados cadastrais e o histórico do paciente.</p>
+
+                        </div>
+
+                        <div class="profile-heading-actions">
+
+                            <a href="./cadastrar.html"
+                               id="editPatientButton"
+                               class="btn btn-primary">
+
+                                <i class="bi bi-pencil me-1"></i>
+                                Editar paciente
+
+                            </a>
+
+                            <button type="button"
+                                    class="btn btn-light border"
+                                    id="printPatient">
+
+                                <i class="bi bi-printer me-1"></i>
+                                Imprimir
+
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                    <!-- CARTÃO PRINCIPAL -->
+                    <section class="patient-profile-card">
+
+                        <div class="patient-profile-main">
+
+                            <div class="profile-avatar" id="profileAvatar">
+                                AO
+                            </div>
+
+                            <div class="profile-patient-info">
+
+                                <h2 id="profileName">Carregando paciente...</h2>
+
+                                <div class="profile-patient-meta">
+
+                                    <span>
+                                        <i class="bi bi-person-badge"></i>
+                                        <span id="profileCode">PAC-0001</span>
+                                    </span>
+
+                                    <span>
+                                        <i class="bi bi-card-text"></i>
+                                        <span id="profileCPF">—</span>
+                                    </span>
+
+                                    <span class="profile-status active" id="profileStatus">
+                                        Ativo
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="profile-registration">
+
+                                <span>Data de cadastro</span>
+
+                                <strong id="profileRegistrationDate">
+                                    12 de novembro de 2026
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- INDICADORES -->
+                    <section class="profile-stats">
+
+                        <article class="profile-stat-card">
+
+                            <div class="profile-stat-icon blue">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+
+                            <div class="profile-stat-info">
+                                <span>Total de consultas</span>
+                                <strong id="totalAppointments">12</strong>
+                            </div>
+
+                        </article>
+
+                        <article class="profile-stat-card">
+
+                            <div class="profile-stat-icon green">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+
+                            <div class="profile-stat-info">
+                                <span>Consultas realizadas</span>
+                                <strong id="completedAppointments">10</strong>
+                            </div>
+
+                        </article>
+
+                        <article class="profile-stat-card">
+
+                            <div class="profile-stat-icon purple">
+                                <i class="bi bi-clock"></i>
+                            </div>
+
+                            <div class="profile-stat-info">
+                                <span>Próximas consultas</span>
+                                <strong id="upcomingAppointments">2</strong>
+                            </div>
+
+                        </article>
+
+                    </section>
+
+                    <!-- CONTEÚDO -->
+                    <div class="profile-content-grid">
+
+                        <!-- COLUNA PRINCIPAL -->
+                        <div class="profile-main-column">
+
+                            <!-- DADOS PESSOAIS -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-person"></i>
+
+                                    <h3>Dados pessoais</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <div class="profile-information-grid">
+
+                                        <div class="profile-information-item full">
+
+                                            <span>Nome completo</span>
+
+                                            <strong id="personalName">—</strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>CPF</span>
+
+                                            <strong id="personalCPF">—</strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>RG</span>
+
+                                            <strong id="personalRG">
+                                                1234567
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Data de nascimento</span>
+
+                                            <strong id="personalBirth">
+                                                15/05/1995
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Idade</span>
+
+                                            <strong id="personalAge">
+                                                31 anos
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Sexo cadastral</span>
+
+                                            <strong id="personalGender">
+                                                Feminino
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Estado civil</span>
+
+                                            <strong id="personalMaritalStatus">
+                                                Solteira
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- CONTATO -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-telephone"></i>
+
+                                    <h3>Informações de contato</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <div class="profile-information-grid">
+
+                                        <div class="profile-information-item">
+
+                                            <span>Telefone principal</span>
+
+                                            <strong id="contactPhone">
+                                                (91) 98888-7777
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>WhatsApp</span>
+
+                                            <strong id="contactWhatsapp">
+                                                (91) 98888-7777
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>E-mail</span>
+
+                                            <strong id="contactEmail">
+                                                ana.oliveira@email.com
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Preferência de contato</span>
+
+                                            <strong id="contactPreference">
+                                                WhatsApp
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- ENDEREÇO -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-geo-alt"></i>
+
+                                    <h3>Endereço residencial</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <div class="profile-information-grid">
+
+                                        <div class="profile-information-item full">
+
+                                            <span>Logradouro</span>
+
+                                            <strong id="addressStreet">—</strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Número</span>
+
+                                            <strong id="addressNumber">
+                                                120
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Complemento</span>
+
+                                            <strong id="addressComplement">
+                                                Casa
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Bairro</span>
+
+                                            <strong id="addressNeighborhood">
+                                                Centro
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>CEP</span>
+
+                                            <strong id="addressCEP">
+                                                68870-000
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>Cidade / Estado</span>
+
+                                            <strong id="addressCity">
+                                                Soure / PA
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item">
+
+                                            <span>País</span>
+
+                                            <strong id="addressCountry">
+                                                Brasil
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- HISTÓRICO DE CONSULTAS -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-calendar3"></i>
+
+                                    <h3>Histórico de consultas</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <div class="appointment-history" id="appointmentHistory">
+
+                                        <article class="appointment-item">
+
+                                            <div class="appointment-date">
+                                                <strong>18</strong>
+                                                <span>Nov</span>
+                                            </div>
+
+                                            <div class="appointment-details">
+
+                                                <strong>Consulta de avaliação</strong>
+
+                                                <span>
+                                                    Dra. Mariana Costa · 09:00
+                                                </span>
+
+                                                <span class="appointment-status scheduled">
+                                                    Agendada
+                                                </span>
+
+                                            </div>
+
+                                        </article>
+
+                                        <article class="appointment-item">
+
+                                            <div class="appointment-date">
+                                                <strong>05</strong>
+                                                <span>Nov</span>
+                                            </div>
+
+                                            <div class="appointment-details">
+
+                                                <strong>Limpeza dentária</strong>
+
+                                                <span>
+                                                    Dr. Carlos Mendes · 14:30
+                                                </span>
+
+                                                <span class="appointment-status completed">
+                                                    Realizada
+                                                </span>
+
+                                            </div>
+
+                                        </article>
+
+                                        <article class="appointment-item">
+
+                                            <div class="appointment-date">
+                                                <strong>20</strong>
+                                                <span>Out</span>
+                                            </div>
+
+                                            <div class="appointment-details">
+
+                                                <strong>Consulta de rotina</strong>
+
+                                                <span>
+                                                    Dra. Mariana Costa · 10:00
+                                                </span>
+
+                                                <span class="appointment-status completed">
+                                                    Realizada
+                                                </span>
+
+                                            </div>
+
+                                        </article>
+
+                                        <article class="appointment-item">
+
+                                            <div class="appointment-date">
+                                                <strong>12</strong>
+                                                <span>Set</span>
+                                            </div>
+
+                                            <div class="appointment-details">
+
+                                                <strong>Restauração dentária</strong>
+
+                                                <span>
+                                                    Dr. Carlos Mendes · 15:00
+                                                </span>
+
+                                                <span class="appointment-status cancelled">
+                                                    Cancelada
+                                                </span>
+
+                                            </div>
+
+                                        </article>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                        </div>
+
+                        <!-- COLUNA LATERAL -->
+                        <div class="profile-side-column">
+
+                            <!-- RESPONSÁVEL -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-people"></i>
+
+                                    <h3>Responsável legal</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <div id="responsibleContent">
+
+                                        <div class="responsible-profile">
+
+                                            <div class="responsible-avatar">
+                                                MR
+                                            </div>
+
+                                            <div>
+                                                <strong id="responsibleName">
+                                                    Maria Rodrigues
+                                                </strong>
+
+                                                <span id="responsibleRelationship">
+                                                    Mãe
+                                                </span>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="profile-information-grid mt-4">
+
+                                            <div class="profile-information-item full">
+
+                                                <span>CPF</span>
+
+                                                <strong id="responsibleCPF">
+                                                    987.654.321-00
+                                                </strong>
+
+                                            </div>
+
+                                            <div class="profile-information-item full">
+
+                                                <span>Telefone</span>
+
+                                                <strong id="responsiblePhone">
+                                                    (91) 97777-6666
+                                                </strong>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div id="noResponsible" style="display:none;">
+
+                                        <p class="profile-observation">
+                                            Nenhum responsável legal foi informado no cadastro.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- INFORMAÇÕES ADMINISTRATIVAS -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-clipboard-check"></i>
+
+                                    <h3>Informações administrativas</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <div class="profile-information-grid">
+
+                                        <div class="profile-information-item full">
+
+                                            <span>Código do paciente</span>
+
+                                            <strong id="adminPatientCode">
+                                                PAC-0001
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item full">
+
+                                            <span>Data de cadastro</span>
+
+                                            <strong id="adminRegistration">
+                                                12/11/2026
+                                            </strong>
+
+                                        </div>
+
+                                        <div class="profile-information-item full">
+
+                                            <span>Última atualização</span>
+
+                                            <strong id="adminLastUpdate">
+                                                12/11/2026
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                            <!-- OBSERVAÇÕES -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-chat-left-text"></i>
+
+                                    <h3>Observações administrativas</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <p class="profile-observation" id="profileObservations">—</p>
+
+                                </div>
+
+                            </section>
+
+                            <!-- AÇÕES RÁPIDAS -->
+                            <section class="profile-section">
+
+                                <div class="profile-section-header">
+
+                                    <i class="bi bi-lightning"></i>
+
+                                    <h3>Ações rápidas</h3>
+
+                                </div>
+
+                                <div class="profile-section-body">
+
+                                    <div class="profile-quick-actions">
+
+                                        <a href="../../index.html"
+                                           class="profile-quick-action">
+
+                                            <i class="bi bi-house"></i>
+                                            Voltar ao painel
+
+                                        </a>
+
+                                        <a href="../agenda/calendario.html"
+                                           class="profile-quick-action">
+
+                                            <i class="bi bi-calendar-plus"></i>
+                                            Consultar agenda
+
+                                        </a>
+
+                                        <a href="../prontuarios/prontuarios.html"
+                                           class="profile-quick-action">
+
+                                            <i class="bi bi-file-medical"></i>
+                                            Prontuário clínico
+
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </main>
+
+            <!-- FOOTER -->
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL COMPARTILHADO -->
+    <div data-component="modal"></div>
+
+    <!-- BOOTSTRAP -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JAVASCRIPT ADMINISTRATIVO -->
+    <script src="../../assets/js/admin.js"></script>
+
+    <!-- JAVASCRIPT DO PERFIL -->
+    <script>
+
+        document.addEventListener("DOMContentLoaded", async () => {
+
+            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const patientId = params.get("id");
+
+            const editButton = document.getElementById("editPatientButton");
+            const printButton = document.getElementById("printPatient");
+
+            const podeEditarPaciente =
+                window.AdminAuth.possuiPermissao("pacientes.change_paciente");
+
+            if (editButton && !podeEditarPaciente) {
+                editButton.hidden = true;
+            }
+
+            function setText(id, value) {
+                const element = document.getElementById(id);
+
+                if (element) {
+                    element.textContent =
+                        value !== null && value !== undefined && String(value).trim() !== ""
+                            ? value
+                            : "Não informado";
+                }
+            }
+
+            function formatDate(value) {
+                if (!value) return "Não informado";
+
+                const datePart = String(value).slice(0, 10);
+                const parts = datePart.split("-");
+
+                if (parts.length !== 3) return value;
+
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            function formatDateTime(value) {
+                if (!value) return "Não informado";
+
+                const date = new Date(value);
+
+                if (Number.isNaN(date.getTime())) {
+                    return formatDate(value);
+                }
+
+                return date.toLocaleString("pt-BR");
+            }
+
+            function calculateAge(value) {
+                if (!value) return "Não informado";
+
+                const parts = String(value).slice(0, 10).split("-");
+
+                if (parts.length !== 3) return "Não informado";
+
+                const birth = new Date(
+                    Number(parts[0]),
+                    Number(parts[1]) - 1,
+                    Number(parts[2])
+                );
+
+                if (Number.isNaN(birth.getTime())) return "Não informado";
+
+                const today = new Date();
+
+                let age = today.getFullYear() - birth.getFullYear();
+
+                if (
+                    today.getMonth() < birth.getMonth() ||
+                    (
+                        today.getMonth() === birth.getMonth() &&
+                        today.getDate() < birth.getDate()
+                    )
+                ) {
+                    age--;
+                }
+
+                return age >= 0 ? `${age} anos` : "Não informado";
+            }
+
+            function initials(name) {
+                return String(name || "")
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(part => part[0])
+                    .join("")
+                    .toUpperCase() || "--";
+            }
+
+            function translate(value, translations) {
+                return translations[value] || value || "Não informado";
+            }
+
+            function showError(message) {
+                const container = document.querySelector(".patient-profile-page");
+
+                if (!container) {
+                    alert(message);
+                    return;
+                }
+
+                const error = document.createElement("div");
+                error.className = "alert alert-danger";
+                error.setAttribute("role", "alert");
+                error.textContent = message;
+
+                container.prepend(error);
+            }
+
+            if (!patientId) {
+                showError("Nenhum paciente foi selecionado. Volte à lista e escolha um paciente.");
+                if (editButton) editButton.style.display = "none";
+                return;
+            }
+
+            if (editButton && podeEditarPaciente) {
+                editButton.href =
+                    `./cadastrar.html?id=${encodeURIComponent(patientId)}`;
+            }
+
+            try {
+
+                const patient = await window.AdminAuth.requisicaoAPI(
+                    `/pacientes/${encodeURIComponent(patientId)}/`
+                );
+
+                if (!patient || !patient.id) {
+                    throw new Error("O servidor não retornou os dados do paciente.");
+                }
+
+                const code = `PAC-${String(patient.id).padStart(4, "0")}`;
+                const name = patient.nome_completo || "Não informado";
+                const active = Boolean(patient.ativo);
+
+                // CABEÇALHO
+
+                setText("profileName", name);
+                setText("profileCode", code);
+                setText("profileCPF", patient.cpf);
+
+                const avatar = document.getElementById("profileAvatar");
+
+                if (avatar) {
+                    avatar.textContent = initials(name);
+                }
+
+                const statusElement = document.getElementById("profileStatus");
+
+                if (statusElement) {
+                    statusElement.textContent = active ? "Ativo" : "Inativo";
+                    statusElement.className =
+                        "profile-status " + (active ? "active" : "inactive");
+                }
+
+                setText("profileRegistrationDate", formatDate(patient.criado_em));
+
+                // DADOS PESSOAIS
+
+                setText("personalName", name);
+                setText("personalCPF", patient.cpf);
+                setText("personalRG", patient.rg);
+                setText("personalBirth", formatDate(patient.data_nascimento));
+                setText("personalAge", calculateAge(patient.data_nascimento));
+
+                setText(
+                    "personalGender",
+                    translate(patient.sexo, {
+                        feminino: "Feminino",
+                        masculino: "Masculino",
+                        "nao-informado": "Não informado"
+                    })
+                );
+
+                setText(
+                    "personalMaritalStatus",
+                    translate(patient.estado_civil, {
+                        solteiro: "Solteiro(a)",
+                        casado: "Casado(a)",
+                        divorciado: "Divorciado(a)",
+                        viuvo: "Viúvo(a)",
+                        "uniao-estavel": "União estável",
+                        outro: "Outro"
+                    })
+                );
+
+                // CONTATO
+
+                setText("contactPhone", patient.telefone);
+                setText("contactWhatsapp", patient.whatsapp);
+                setText("contactEmail", patient.email);
+
+                setText(
+                    "contactPreference",
+                    translate(patient.preferencia_contato, {
+                        telefone: "Telefone",
+                        whatsapp: "WhatsApp",
+                        email: "E-mail"
+                    })
+                );
+
+                // ENDEREÇO
+
+                setText("addressStreet", patient.endereco);
+                setText("addressNumber", patient.numero);
+                setText("addressComplement", patient.complemento);
+                setText("addressNeighborhood", patient.bairro);
+                setText("addressCEP", patient.cep);
+
+                const cityState = [patient.cidade, patient.estado]
+                    .filter(value => value)
+                    .join(" / ");
+
+                setText("addressCity", cityState);
+                setText("addressCountry", patient.pais);
+
+                // RESPONSÁVEL
+
+                const responsibleContent =
+                    document.getElementById("responsibleContent");
+
+                const noResponsible =
+                    document.getElementById("noResponsible");
+
+                const hasResponsible =
+                    Boolean(patient.possui_responsavel && patient.responsavel_nome);
+
+                if (hasResponsible) {
+
+                    if (responsibleContent) responsibleContent.style.display = "";
+                    if (noResponsible) noResponsible.style.display = "none";
+
+                    setText("responsibleName", patient.responsavel_nome);
+                    setText("responsibleCPF", patient.responsavel_cpf);
+                    setText("responsiblePhone", patient.responsavel_telefone);
+
+                    setText(
+                        "responsibleRelationship",
+                        translate(patient.responsavel_parentesco, {
+                            pai: "Pai",
+                            mae: "Mãe",
+                            tutor: "Tutor(a)",
+                            conjuge: "Cônjuge",
+                            outro: "Outro"
+                        })
+                    );
+
+                    const responsibleAvatar =
+                        responsibleContent?.querySelector(".responsible-avatar");
+
+                    if (responsibleAvatar) {
+                        responsibleAvatar.textContent =
+                            initials(patient.responsavel_nome);
+                    }
+
+                } else {
+
+                    if (responsibleContent) responsibleContent.style.display = "none";
+                    if (noResponsible) noResponsible.style.display = "block";
+
+                }
+
+                // INFORMAÇÕES ADMINISTRATIVAS
+
+                setText("adminPatientCode", code);
+                setText("adminRegistration", formatDateTime(patient.criado_em));
+                setText("adminLastUpdate", formatDateTime(patient.atualizado_em));
+                setText("profileObservations", patient.observacoes);
+
+                // HISTÓRICO DE CONSULTAS
+                // A integração com a agenda será realizada separadamente.
+                // Não exibir consultas demonstrativas como se fossem reais.
+
+                const historyContainer =
+                    document.getElementById("appointmentHistory");
+
+                if (historyContainer) {
+                    historyContainer.replaceChildren();
+
+                    const empty = document.createElement("p");
+                    empty.className = "profile-observation";
+                    empty.textContent =
+                        "O histórico será exibido após a integração com a agenda.";
+
+                    historyContainer.appendChild(empty);
+                }
+
+                setText("totalAppointments", "—");
+                setText("completedAppointments", "—");
+                setText("upcomingAppointments", "—");
+
+                // IMPRESSÃO
+
+                if (printButton) {
+                    printButton.addEventListener("click", () => window.print());
+                }
+
+                document.title = `${name} | Clínica Sorriso Perfeito`;
+
+            } catch (error) {
+
+                console.error("Erro ao carregar perfil do paciente:", error);
+
+                showError(
+                    error.message ||
+                    "Não foi possível carregar os dados deste paciente."
+                );
+
+                if (editButton) editButton.style.display = "none";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

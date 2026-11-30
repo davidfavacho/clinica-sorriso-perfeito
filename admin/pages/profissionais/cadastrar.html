@@ -1,0 +1,1450 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Cadastro e edição de profissionais da Clínica Sorriso Perfeito.">
+
+    <title>Cadastrar profissional | Clínica Sorriso Perfeito</title>
+
+    <!-- FONTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- CSS ADMINISTRATIVO -->
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        /* =========================================
+           CADASTRO DE PROFISSIONAIS
+        ========================================= */
+
+        .professional-form-page {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .professional-form-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .professional-form-heading h2 {
+            color: #1e293b;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .professional-form-heading p {
+            color: #64748b;
+            font-size: 0.88rem;
+            margin: 0;
+        }
+
+        .btn-back-professionals {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-back-professionals:hover {
+            color: #2563eb;
+        }
+
+        /* FORMULÁRIO */
+
+        .professional-form-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .professional-form-section {
+            padding: 24px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .professional-form-section:last-child {
+            border-bottom: none;
+        }
+
+        .professional-section-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .professional-section-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 1.1rem;
+        }
+
+        .professional-section-heading h3 {
+            color: #1e293b;
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 1px 0 4px;
+        }
+
+        .professional-section-heading p {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin: 0;
+        }
+
+        .professional-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .professional-form-group {
+            min-width: 0;
+        }
+
+        .professional-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .professional-form-group label {
+            display: block;
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .professional-form-group label .required {
+            color: #dc2626;
+        }
+
+        .professional-form-group .form-control,
+        .professional-form-group .form-select {
+            min-height: 43px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            color: #334155;
+            font-size: 0.85rem;
+            box-shadow: none;
+        }
+
+        .professional-form-group textarea.form-control {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .professional-form-group .form-control:focus,
+        .professional-form-group .form-select:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+
+        .professional-form-group .form-control::placeholder {
+            color: #a1aab8;
+        }
+
+        .professional-field-hint {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.73rem;
+            margin-top: 6px;
+        }
+
+        /* DIAS DE ATENDIMENTO */
+
+        .professional-days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .professional-day {
+            position: relative;
+        }
+
+        .professional-day input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .professional-day label {
+            min-width: 48px;
+            padding: 9px 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #64748b;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .professional-day input:checked + label {
+            color: #1d4ed8;
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .professional-day input:focus-visible + label {
+            outline: 3px solid rgba(37, 99, 235, 0.25);
+            outline-offset: 2px;
+        }
+
+        /* SITUAÇÃO */
+
+        .professional-status-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .professional-status-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            color: #475569;
+        }
+
+        .professional-status-option input {
+            accent-color: #2563eb;
+        }
+
+        /* RODAPÉ */
+
+        .professional-form-footer {
+            padding: 20px 24px;
+            background: #fafbfc;
+            border-top: 1px solid #edf0f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .professional-form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-professional-cancel,
+        .btn-professional-save {
+            min-height: 42px;
+            padding: 10px 17px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-professional-cancel {
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            background: #fff;
+        }
+
+        .btn-professional-cancel:hover {
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .btn-professional-save {
+            border: 1px solid #2563eb;
+            color: #fff;
+            background: #2563eb;
+            cursor: pointer;
+        }
+
+        .btn-professional-save:hover {
+            background: #1d4ed8;
+        }
+
+        /* MENSAGEM */
+
+        .professional-feedback {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            margin-bottom: 18px;
+        }
+
+        .professional-feedback.success {
+            display: block;
+            color: #166534;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .professional-feedback.error {
+            display: block;
+            color: #991b1b;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 768px) {
+            .professional-form-section {
+                padding: 20px 17px;
+            }
+
+            .professional-form-footer {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .professional-form-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .professional-form-heading h2 {
+                font-size: 1.15rem;
+            }
+
+            .professional-form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .professional-form-group.full-width {
+                grid-column: auto;
+            }
+
+            .professional-form-footer {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .professional-form-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .professional-form-actions button,
+            .professional-form-actions a {
+                width: 100%;
+            }
+        }
+    </style>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+
+    <!-- =========================================
+         ESTRUTURA ADMINISTRATIVA
+    ========================================== -->
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <div data-component="sidebar"></div>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <div data-component="header"></div>
+
+            <main class="admin-content">
+
+                <div class="admin-page-container professional-form-page">
+
+                    <!-- CABEÇALHO -->
+                    <section class="professional-form-heading">
+
+                        <div>
+                            <h2 id="pageTitle">Cadastrar profissional</h2>
+
+                            <p id="pageDescription">
+                                Preencha as informações para cadastrar um novo profissional.
+                            </p>
+                        </div>
+
+                        <a href="dentistas.html" class="btn-back-professionals">
+                            <i class="bi bi-arrow-left"></i>
+                            Voltar para profissionais
+                        </a>
+
+                    </section>
+
+                    <!-- MENSAGEM DE FEEDBACK -->
+                    <div
+                        class="professional-feedback"
+                        id="professionalFeedback"
+                        role="status"
+                        aria-live="polite"
+                    ></div>
+
+                    <!-- FORMULÁRIO -->
+                    <form id="professionalForm" novalidate>
+
+                        <input type="hidden" id="professionalId">
+
+                        <div class="professional-form-card">
+
+                            <!-- =====================================
+                                 1. DADOS PESSOAIS
+                            ====================================== -->
+
+                            <section class="professional-form-section">
+
+                                <div class="professional-section-heading">
+
+                                    <div class="professional-section-icon">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Dados pessoais</h3>
+                                        <p>Informações de identificação do profissional.</p>
+                                    </div>
+
+                                </div>
+
+                                <div class="professional-form-grid">
+
+                                    <div class="professional-form-group full-width">
+
+                                        <label for="professionalName">
+                                            Nome completo <span class="required">*</span>
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalName"
+                                            placeholder="Digite o nome completo"
+                                            maxlength="120"
+                                            autocomplete="name"
+                                            required
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalCPF">
+                                            CPF <span class="required">*</span>
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalCPF"
+                                            placeholder="000.000.000-00"
+                                            maxlength="14"
+                                            inputmode="numeric"
+                                            required
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalBirth">
+                                            Data de nascimento
+                                        </label>
+
+                                        <input
+                                            type="date"
+                                            class="form-control"
+                                            id="professionalBirth"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalGender">
+                                            Sexo
+                                        </label>
+
+                                        <select class="form-select" id="professionalGender">
+
+                                            <option value="">Selecione</option>
+                                            <option value="FEMININO">Feminino</option>
+                                            <option value="MASCULINO">Masculino</option>
+                                            <option value="NAO_INFORMADO">Prefiro não informar</option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalPhone">
+                                            Telefone <span class="required">*</span>
+                                        </label>
+
+                                        <input
+                                            type="tel"
+                                            class="form-control"
+                                            id="professionalPhone"
+                                            placeholder="(00) 00000-0000"
+                                            maxlength="15"
+                                            autocomplete="tel"
+                                            required
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group full-width">
+
+                                        <label for="professionalEmail">
+                                            E-mail <span class="required">*</span>
+                                        </label>
+
+                                        <input
+                                            type="email"
+                                            class="form-control"
+                                            id="professionalEmail"
+                                            placeholder="exemplo@email.com"
+                                            maxlength="150"
+                                            autocomplete="email"
+                                            required
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- =====================================
+                                 2. DADOS PROFISSIONAIS
+                            ====================================== -->
+
+                            <section class="professional-form-section">
+
+                                <div class="professional-section-heading">
+
+                                    <div class="professional-section-icon">
+                                        <i class="bi bi-award"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Dados profissionais</h3>
+                                        <p>Registro e especialização do profissional.</p>
+                                    </div>
+
+                                </div>
+
+                                <div class="professional-form-grid">
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalRole">
+                                            Categoria profissional <span class="required">*</span>
+                                        </label>
+
+                                        <select class="form-select" id="professionalRole" required>
+
+                                            <option value="DENTISTA" selected>Dentista</option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalSpecialty">
+                                            Especialidade <span class="required">*</span>
+                                        </label>
+
+                                        <select class="form-select" id="professionalSpecialty" required>
+
+                                            <option value="">Selecione</option>
+                                            <option value="CLINICO_GERAL">Clínico Geral</option>
+                                            <option value="ORTODONTIA">Ortodontia</option>
+                                            <option value="ENDODONTIA">Endodontia</option>
+                                            <option value="PERIODONTIA">Periodontia</option>
+                                            <option value="IMPLANTODONTIA">Implantodontia</option>
+                                            <option value="ODONTOPEDIATRIA">Odontopediatria</option>
+                                            <option value="CIRURGIA">Cirurgia</option>
+                                            <option value="PROTESE">Prótese</option>
+                                            <option value="RADIOLOGIA">Radiologia</option>
+                                            <option value="OUTRA">Outra</option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalCRO">
+                                            Número do CRO
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalCRO"
+                                            placeholder="Ex.: 12345"
+                                            maxlength="20"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalCROState">
+                                            UF do CRO
+                                        </label>
+
+                                        <select class="form-select" id="professionalCROState">
+
+                                            <option value="">Selecione</option>
+                                            <option value="AC">AC</option>
+                                            <option value="AL">AL</option>
+                                            <option value="AP">AP</option>
+                                            <option value="AM">AM</option>
+                                            <option value="BA">BA</option>
+                                            <option value="CE">CE</option>
+                                            <option value="DF">DF</option>
+                                            <option value="ES">ES</option>
+                                            <option value="GO">GO</option>
+                                            <option value="MA">MA</option>
+                                            <option value="MT">MT</option>
+                                            <option value="MS">MS</option>
+                                            <option value="MG">MG</option>
+                                            <option value="PA">PA</option>
+                                            <option value="PB">PB</option>
+                                            <option value="PR">PR</option>
+                                            <option value="PE">PE</option>
+                                            <option value="PI">PI</option>
+                                            <option value="RJ">RJ</option>
+                                            <option value="RN">RN</option>
+                                            <option value="RS">RS</option>
+                                            <option value="RO">RO</option>
+                                            <option value="RR">RR</option>
+                                            <option value="SC">SC</option>
+                                            <option value="SP">SP</option>
+                                            <option value="SE">SE</option>
+                                            <option value="TO">TO</option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <div class="professional-form-group full-width">
+
+                                        <label for="professionalDescription">
+                                            Observações profissionais
+                                        </label>
+
+                                        <textarea
+                                            class="form-control"
+                                            id="professionalDescription"
+                                            placeholder="Informações adicionais sobre o profissional..."
+                                            maxlength="1000"
+                                        ></textarea>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- =====================================
+                                 3. ENDEREÇO
+                            ====================================== -->
+
+                            <section class="professional-form-section">
+
+                                <div class="professional-section-heading">
+
+                                    <div class="professional-section-icon">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Endereço</h3>
+                                        <p>Endereço residencial ou profissional para contato.</p>
+                                    </div>
+
+                                </div>
+
+                                <div class="professional-form-grid">
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalCEP">
+                                            CEP
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalCEP"
+                                            placeholder="00000-000"
+                                            maxlength="9"
+                                            inputmode="numeric"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalCity">
+                                            Cidade
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalCity"
+                                            placeholder="Digite a cidade"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalState">
+                                            Estado
+                                        </label>
+
+                                        <select class="form-select" id="professionalState">
+
+                                            <option value="">Selecione</option>
+                                            <option value="AC">Acre</option>
+                                            <option value="AL">Alagoas</option>
+                                            <option value="AP">Amapá</option>
+                                            <option value="AM">Amazonas</option>
+                                            <option value="BA">Bahia</option>
+                                            <option value="CE">Ceará</option>
+                                            <option value="DF">Distrito Federal</option>
+                                            <option value="ES">Espírito Santo</option>
+                                            <option value="GO">Goiás</option>
+                                            <option value="MA">Maranhão</option>
+                                            <option value="MT">Mato Grosso</option>
+                                            <option value="MS">Mato Grosso do Sul</option>
+                                            <option value="MG">Minas Gerais</option>
+                                            <option value="PA">Pará</option>
+                                            <option value="PB">Paraíba</option>
+                                            <option value="PR">Paraná</option>
+                                            <option value="PE">Pernambuco</option>
+                                            <option value="PI">Piauí</option>
+                                            <option value="RJ">Rio de Janeiro</option>
+                                            <option value="RN">Rio Grande do Norte</option>
+                                            <option value="RS">Rio Grande do Sul</option>
+                                            <option value="RO">Rondônia</option>
+                                            <option value="RR">Roraima</option>
+                                            <option value="SC">Santa Catarina</option>
+                                            <option value="SP">São Paulo</option>
+                                            <option value="SE">Sergipe</option>
+                                            <option value="TO">Tocantins</option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalNeighborhood">
+                                            Bairro
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalNeighborhood"
+                                            placeholder="Digite o bairro"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalStreet">
+                                            Rua / Avenida
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalStreet"
+                                            placeholder="Nome da rua"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalNumber">
+                                            Número
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalNumber"
+                                            placeholder="Número"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group full-width">
+
+                                        <label for="professionalComplement">
+                                            Complemento
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="professionalComplement"
+                                            placeholder="Apartamento, sala, referência..."
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- =====================================
+                                 4. HORÁRIOS
+                            ====================================== -->
+
+                            <section class="professional-form-section">
+
+                                <div class="professional-section-heading">
+
+                                    <div class="professional-section-icon">
+                                        <i class="bi bi-calendar-week"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Disponibilidade de atendimento</h3>
+                                        <p>Defina os dias e horários em que o profissional atende.</p>
+                                    </div>
+
+                                </div>
+
+                                <div class="professional-form-grid">
+
+                                    <div class="professional-form-group full-width">
+
+                                        <label>
+                                            Dias de atendimento
+                                        </label>
+
+                                        <div class="professional-days">
+
+                                            <div class="professional-day">
+                                                <input type="checkbox" id="dayMonday" name="days" value="SEGUNDA">
+                                                <label for="dayMonday">Seg</label>
+                                            </div>
+
+                                            <div class="professional-day">
+                                                <input type="checkbox" id="dayTuesday" name="days" value="TERCA">
+                                                <label for="dayTuesday">Ter</label>
+                                            </div>
+
+                                            <div class="professional-day">
+                                                <input type="checkbox" id="dayWednesday" name="days" value="QUARTA">
+                                                <label for="dayWednesday">Qua</label>
+                                            </div>
+
+                                            <div class="professional-day">
+                                                <input type="checkbox" id="dayThursday" name="days" value="QUINTA">
+                                                <label for="dayThursday">Qui</label>
+                                            </div>
+
+                                            <div class="professional-day">
+                                                <input type="checkbox" id="dayFriday" name="days" value="SEXTA">
+                                                <label for="dayFriday">Sex</label>
+                                            </div>
+
+                                            <div class="professional-day">
+                                                <input type="checkbox" id="daySaturday" name="days" value="SABADO">
+                                                <label for="daySaturday">Sáb</label>
+                                            </div>
+
+                                            <div class="professional-day">
+                                                <input type="checkbox" id="daySunday" name="days" value="DOMINGO">
+                                                <label for="daySunday">Dom</label>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalStartTime">
+                                            Horário de início
+                                        </label>
+
+                                        <input
+                                            type="time"
+                                            class="form-control"
+                                            id="professionalStartTime"
+                                        >
+
+                                    </div>
+
+                                    <div class="professional-form-group">
+
+                                        <label for="professionalEndTime">
+                                            Horário de término
+                                        </label>
+
+                                        <input
+                                            type="time"
+                                            class="form-control"
+                                            id="professionalEndTime"
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- =====================================
+                                 5. SITUAÇÃO
+                            ====================================== -->
+
+                            <section class="professional-form-section">
+
+                                <div class="professional-section-heading">
+
+                                    <div class="professional-section-icon">
+                                        <i class="bi bi-toggle-on"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Situação do profissional</h3>
+                                        <p>Defina a situação atual do cadastro.</p>
+                                    </div>
+
+                                </div>
+
+                                <div class="professional-status-options">
+
+                                    <label class="professional-status-option">
+
+                                        <input
+                                            type="radio"
+                                            name="professionalStatus"
+                                            value="ativo"
+                                            checked
+                                        >
+
+                                        <span>Ativo</span>
+
+                                    </label>
+
+                                    <label class="professional-status-option">
+
+                                        <input
+                                            type="radio"
+                                            name="professionalStatus"
+                                            value="inativo"
+                                        >
+
+                                        <span>Inativo</span>
+
+                                    </label>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- =====================================
+                                 BOTÕES
+                            ====================================== -->
+
+                            <div class="professional-form-footer">
+
+                                <small class="text-secondary">
+                                    <span class="text-danger">*</span>
+                                    Campos obrigatórios.
+                                </small>
+
+                                <div class="professional-form-actions">
+
+                                    <a
+                                        href="dentistas.html"
+                                        class="btn-professional-cancel"
+                                    >
+                                        Cancelar
+                                    </a>
+
+                                    <button
+                                        type="submit"
+                                        class="btn-professional-save"
+                                        id="saveProfessionalButton"
+                                    >
+                                        <i class="bi bi-check-lg"></i>
+                                        <span>Salvar profissional</span>
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </main>
+
+            <!-- FOOTER -->
+            <div data-component="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL COMPARTILHADO -->
+    <div data-component="modal"></div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JS ADMINISTRATIVO -->
+    <script src="../../assets/js/admin.js"></script>
+
+    <!-- =========================================
+         JAVASCRIPT DO FORMULÁRIO
+    ========================================== -->
+
+    <script>
+
+        /* =========================================
+           ELEMENTOS E CONFIGURAÇÕES
+        ========================================= */
+
+        const professionalForm = document.getElementById("professionalForm");
+        const feedback = document.getElementById("professionalFeedback");
+        const params = new URLSearchParams(window.location.search);
+        const professionalId = params.get("id");
+        const API_ENDPOINT = "/profissionais/";
+
+        const saveButton = document.getElementById("saveProfessionalButton");
+
+
+        /* =========================================
+           MENSAGENS
+        ========================================= */
+
+        function showFeedback(message, type) {
+            feedback.textContent = message;
+            feedback.className = `professional-feedback ${type}`;
+            feedback.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
+        function formatarErroAPI(error) {
+            if (typeof error === "string") return error;
+
+            if (error && typeof error === "object") {
+                const mensagens = [];
+
+                Object.entries(error).forEach(([campo, valor]) => {
+                    const texto = Array.isArray(valor)
+                        ? valor.join(" ")
+                        : typeof valor === "object"
+                            ? JSON.stringify(valor)
+                            : String(valor);
+
+                    mensagens.push(`${campo}: ${texto}`);
+                });
+
+                if (mensagens.length) return mensagens.join(" | ");
+            }
+
+            return "Não foi possível concluir a operação. Verifique os dados e tente novamente.";
+        }
+
+
+        /* =========================================
+           VALIDAÇÃO CPF
+        ========================================= */
+
+        function validateCPF(cpf) {
+            cpf = cpf.replace(/\D/g, "");
+
+            if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) {
+                return false;
+            }
+
+            let sum = 0;
+
+            for (let i = 0; i < 9; i++) {
+                sum += Number(cpf[i]) * (10 - i);
+            }
+
+            let digit = (sum * 10) % 11;
+            if (digit === 10) digit = 0;
+            if (digit !== Number(cpf[9])) return false;
+
+            sum = 0;
+
+            for (let i = 0; i < 10; i++) {
+                sum += Number(cpf[i]) * (11 - i);
+            }
+
+            digit = (sum * 10) % 11;
+            if (digit === 10) digit = 0;
+
+            return digit === Number(cpf[10]);
+        }
+
+
+        /* =========================================
+           MÁSCARAS
+        ========================================= */
+
+        document.getElementById("professionalCPF").addEventListener("input", function () {
+            let value = this.value.replace(/\D/g, "").slice(0, 11);
+            value = value.replace(/(\d{3})(\d)/, "$1.$2");
+            value = value.replace(/(\d{3})(\d)/, "$1.$2");
+            value = value.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+            this.value = value;
+        });
+
+        document.getElementById("professionalPhone").addEventListener("input", function () {
+            let value = this.value.replace(/\D/g, "").slice(0, 11);
+
+            if (value.length > 10) {
+                value = value.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+            } else if (value.length > 6) {
+                value = value.replace(/^(\d{2})(\d{4})(\d{1,4})$/, "($1) $2-$3");
+            } else if (value.length > 2) {
+                value = value.replace(/^(\d{2})(\d)/, "($1) $2");
+            }
+
+            this.value = value;
+        });
+
+        document.getElementById("professionalCEP").addEventListener("input", function () {
+            let value = this.value.replace(/\D/g, "").slice(0, 8);
+
+            if (value.length > 5) {
+                value = value.replace(/^(\d{5})(\d{1,3})$/, "$1-$2");
+            }
+
+            this.value = value;
+        });
+
+
+        /* =========================================
+           VALIDAÇÃO CRO
+        ========================================= */
+
+        function validateProfessionalRegistration(role, cro, state) {
+            if (role === "DENTISTA" && (!cro.trim() || !state)) {
+                return "Para cadastrar um dentista, informe o número e a UF do CRO.";
+            }
+
+            return null;
+        }
+
+
+        /* =========================================
+           PREENCHER FORMULÁRIO COM DADOS DA API
+        ========================================= */
+
+        function fillForm(professional) {
+            const fields = {
+                professionalId: professional.id,
+                professionalName: professional.nome_completo,
+                professionalCPF: professional.cpf || "",
+                professionalBirth: professional.data_nascimento || "",
+                professionalGender: professional.sexo || "",
+                professionalPhone: professional.telefone || "",
+                professionalEmail: professional.email || "",
+                professionalRole: "DENTISTA",
+                professionalSpecialty: professional.especialidade || "",
+                professionalCRO: professional.cro || "",
+                professionalCROState: professional.cro_uf || "",
+                professionalDescription: professional.observacoes || "",
+                professionalCEP: professional.cep || "",
+                professionalCity: professional.cidade || "",
+                professionalState: professional.estado || "",
+                professionalNeighborhood: professional.bairro || "",
+                professionalStreet: professional.endereco || "",
+                professionalNumber: professional.numero || "",
+                professionalComplement: professional.complemento || ""
+            };
+
+            Object.entries(fields).forEach(([id, value]) => {
+                const field = document.getElementById(id);
+                if (field) field.value = value ?? "";
+            });
+
+            const disponibilidades = professional.disponibilidades || [];
+            const dias = disponibilidades.map(item => item.dia_semana);
+
+            document.querySelectorAll('input[name="days"]').forEach(input => {
+                input.checked = dias.includes(input.value);
+            });
+
+            if (disponibilidades.length) {
+                const primeira = disponibilidades[0];
+
+                document.getElementById("professionalStartTime").value =
+                    (primeira.horario_inicio || "").slice(0, 5);
+
+                document.getElementById("professionalEndTime").value =
+                    (primeira.horario_fim || "").slice(0, 5);
+            } else {
+                document.getElementById("professionalStartTime").value = "";
+                document.getElementById("professionalEndTime").value = "";
+            }
+
+            const status = professional.ativo ? "ativo" : "inativo";
+            const statusInput = document.querySelector(
+                `input[name="professionalStatus"][value="${status}"]`
+            );
+
+            if (statusInput) statusInput.checked = true;
+        }
+
+
+        /* =========================================
+           CARREGAR PROFISSIONAL PARA EDIÇÃO
+        ========================================= */
+
+        async function loadProfessionalForEditing() {
+            if (!professionalId) return;
+
+            try {
+                await window.AdminAuth.aguardarAutenticacao();
+
+                const professional = await window.AdminAuth.requisicaoAPI(
+                    `${API_ENDPOINT}${professionalId}/`,
+                    { method: "GET" }
+                );
+
+                fillForm(professional);
+
+                document.getElementById("pageTitle").textContent =
+                    "Editar dentista";
+
+                document.getElementById("pageDescription").textContent =
+                    "Atualize as informações cadastrais do dentista.";
+
+                saveButton.innerHTML =
+                    '<i class="bi bi-check-lg"></i><span>Salvar alterações</span>';
+
+                document.title =
+                    "Editar dentista | Clínica Sorriso Perfeito";
+
+            } catch (error) {
+                console.error("Erro ao carregar dentista:", error);
+
+                showFeedback(
+                    formatarErroAPI(error),
+                    "error"
+                );
+            }
+        }
+
+
+        /* =========================================
+           COLETAR DADOS PARA A API
+        ========================================= */
+
+        function collectProfessionalData() {
+            const selectedDays = Array.from(
+                document.querySelectorAll('input[name="days"]:checked')
+            ).map(input => input.value);
+
+            const statusInput = document.querySelector(
+                'input[name="professionalStatus"]:checked'
+            );
+
+            const startTime = document.getElementById("professionalStartTime").value;
+            const endTime = document.getElementById("professionalEndTime").value;
+
+            return {
+                nome_completo: document.getElementById("professionalName").value.trim(),
+                cpf: document.getElementById("professionalCPF").value.replace(/\D/g, "") || null,
+                data_nascimento: document.getElementById("professionalBirth").value || null,
+                sexo: document.getElementById("professionalGender").value || "",
+                cro: document.getElementById("professionalCRO").value.trim(),
+                cro_uf: document.getElementById("professionalCROState").value,
+                especialidade: document.getElementById("professionalSpecialty").value,
+                telefone: document.getElementById("professionalPhone").value.trim(),
+                email: document.getElementById("professionalEmail").value.trim(),
+                cep: document.getElementById("professionalCEP").value.trim(),
+                cidade: document.getElementById("professionalCity").value.trim(),
+                estado: document.getElementById("professionalState").value,
+                bairro: document.getElementById("professionalNeighborhood").value.trim(),
+                endereco: document.getElementById("professionalStreet").value.trim(),
+                numero: document.getElementById("professionalNumber").value.trim(),
+                complemento: document.getElementById("professionalComplement").value.trim(),
+                observacoes: document.getElementById("professionalDescription").value.trim(),
+                ativo: statusInput ? statusInput.value === "ativo" : true,
+                disponibilidades: selectedDays.map(dia => ({
+                    dia_semana: dia,
+                    horario_inicio: startTime,
+                    horario_fim: endTime,
+                    ativo: true
+                }))
+            };
+        }
+
+
+        /* =========================================
+           SALVAR NA API
+        ========================================= */
+
+        professionalForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (!professionalForm.reportValidity()) return;
+
+            const payload = collectProfessionalData();
+
+            const cpf = payload.cpf || "";
+
+            if (!validateCPF(cpf)) {
+                showFeedback("Informe um CPF válido.", "error");
+                document.getElementById("professionalCPF").focus();
+                return;
+            }
+
+            const registrationError = validateProfessionalRegistration(
+                "DENTISTA",
+                payload.cro,
+                payload.cro_uf
+            );
+
+            if (registrationError) {
+                showFeedback(registrationError, "error");
+                return;
+            }
+
+            const startTime = document.getElementById("professionalStartTime").value;
+            const endTime = document.getElementById("professionalEndTime").value;
+
+            if (payload.disponibilidades.length && (!startTime || !endTime)) {
+                showFeedback(
+                    "Informe os horários de início e término para os dias selecionados.",
+                    "error"
+                );
+                return;
+            }
+
+            if (startTime && endTime && startTime >= endTime) {
+                showFeedback(
+                    "O horário de término deve ser posterior ao horário de início.",
+                    "error"
+                );
+                return;
+            }
+
+            saveButton.disabled = true;
+
+            try {
+                await window.AdminAuth.aguardarAutenticacao();
+
+                const endpoint = professionalId
+                    ? `${API_ENDPOINT}${professionalId}/`
+                    : API_ENDPOINT;
+
+                const resultado = await window.AdminAuth.requisicaoAPI(endpoint, {
+                    method: professionalId ? "PATCH" : "POST",
+                    body: payload
+                });
+
+                showFeedback(
+                    professionalId
+                        ? "Dentista atualizado com sucesso."
+                        : "Dentista cadastrado com sucesso.",
+                    "success"
+                );
+
+                setTimeout(() => {
+                    window.location.href = "dentistas.html";
+                }, 1200);
+
+            } catch (error) {
+                console.error("Erro ao salvar dentista:", error);
+
+                showFeedback(
+                    formatarErroAPI(error),
+                    "error"
+                );
+
+                saveButton.disabled = false;
+            }
+        });
+
+
+        /* =========================================
+           INICIALIZAÇÃO
+        ========================================= */
+
+        loadProfessionalForEditing();
+
+    </script>
+
+</body>
+</html>

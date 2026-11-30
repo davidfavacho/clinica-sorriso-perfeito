@@ -1,0 +1,517 @@
+
+/* ============================================
+   CLÍNICA SORRISO PERFEITO
+   RESPONSIVE.CSS - RESPONSIVIDADE ADMINISTRATIVA
+============================================ */
+
+
+/* ============================================
+   01. TELAS GRANDES
+   ACIMA DE 1400PX
+============================================ */
+
+@media (min-width: 1400px) {
+
+    .admin-content {
+        padding: 35px;
+    }
+
+    .admin-page-container {
+        max-width: 1600px;
+    }
+
+}
+
+
+/* ============================================
+   02. NOTEBOOKS E TELAS MENORES
+   ATÉ 1200PX
+============================================ */
+
+@media (max-width: 1200px) {
+
+    :root {
+        --sidebar-width: 240px;
+    }
+
+    .admin-content {
+        padding: 24px;
+    }
+
+    .admin-header {
+        padding: 12px 24px;
+    }
+
+    .admin-footer {
+        padding: 16px 24px;
+    }
+
+}
+
+
+/* ============================================
+   03. TABLETS
+   ATÉ 992PX
+============================================ */
+
+@media (max-width: 992px) {
+
+    /* SIDEBAR */
+
+    .admin-sidebar {
+        transform: translateX(-100%);
+        z-index: 1100;
+    }
+
+    .admin-sidebar.active {
+        transform: translateX(0);
+    }
+
+    .sidebar-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+    /* CONTEÚDO */
+
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .admin-content {
+        padding: 22px;
+    }
+
+
+    /* BOTÃO MENU */
+
+    .header-menu-toggle {
+        display: flex;
+    }
+
+
+    /* HEADER */
+
+    .admin-header {
+        min-height: 70px;
+        padding: 12px 22px;
+    }
+
+
+    /* OVERLAY */
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+
+    /* FOOTER */
+
+    .admin-footer {
+        flex-wrap: wrap;
+        padding: 16px 22px;
+    }
+
+}
+
+
+/* ============================================
+   04. TABLETS PEQUENOS
+   ATÉ 768PX
+============================================ */
+
+@media (max-width: 768px) {
+
+    /* ESTRUTURA */
+
+    .admin-content {
+        padding: 20px 16px;
+    }
+
+
+    /* HEADER */
+
+    .admin-header {
+        padding: 10px 16px;
+    }
+
+    .header-page-title {
+        font-size: 18px;
+    }
+
+    .header-breadcrumb {
+        font-size: 10px;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .header-user-role {
+        display: none;
+    }
+
+
+    /* FOOTER */
+
+    .admin-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+
+        padding: 16px;
+    }
+
+    .footer-left,
+    .footer-right {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+
+    /* CARDS */
+
+    .admin-card {
+        padding: 18px;
+    }
+
+    .admin-card-header {
+        flex-wrap: wrap;
+    }
+
+
+    /* TABELAS */
+
+    .admin-table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .admin-table {
+        min-width: 650px;
+    }
+
+
+    /* MODAL */
+
+    .admin-modal {
+        max-width: 460px;
+    }
+
+    .admin-modal-header,
+    .admin-modal-body {
+        padding: 18px;
+    }
+
+    .admin-modal-footer {
+        padding: 16px 18px;
+    }
+
+}
+
+
+/* ============================================
+   05. CELULARES
+   ATÉ 576PX
+============================================ */
+
+@media (max-width: 576px) {
+
+    /* CONTEÚDO PRINCIPAL */
+
+    .admin-content {
+        padding: 16px 12px;
+    }
+
+
+    /* HEADER */
+
+    .admin-header {
+        min-height: 64px;
+        padding: 10px 12px;
+    }
+
+    .header-left {
+        gap: 10px;
+    }
+
+    .header-menu-toggle {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+    }
+
+    .header-page-title {
+        font-size: 16px;
+    }
+
+    .header-breadcrumb {
+        font-size: 9px;
+        gap: 5px;
+    }
+
+    .header-actions {
+        gap: 5px;
+    }
+
+    .header-icon-button {
+        width: 34px;
+        height: 34px;
+        font-size: 17px;
+    }
+
+    .notification-indicator {
+        top: 5px;
+        right: 5px;
+    }
+
+    .header-divider {
+        height: 26px;
+    }
+
+    .header-user-button {
+        padding: 3px;
+        gap: 5px;
+    }
+
+    .header-user-avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .header-user-info,
+    .header-user-arrow {
+        display: none;
+    }
+
+
+    /* SIDEBAR */
+
+    .admin-sidebar {
+        width: min(280px, 85vw);
+    }
+
+    .sidebar-brand {
+        min-height: 68px;
+        padding: 15px;
+    }
+
+    .sidebar-profile {
+        padding: 16px;
+    }
+
+    .sidebar-navigation {
+        padding: 15px 10px;
+    }
+
+
+    /* FOOTER */
+
+    .admin-footer {
+        padding: 14px 12px;
+        font-size: 10px;
+    }
+
+    .footer-left,
+    .footer-right {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .footer-brand {
+        font-size: 11px;
+    }
+
+    .footer-copyright {
+        font-size: 10px;
+    }
+
+
+    /* CARDS */
+
+    .admin-card {
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .admin-card-title {
+        font-size: 14px;
+    }
+
+
+    /* BOTÕES */
+
+    .admin-button {
+        min-height: 38px;
+        padding: 9px 13px;
+        font-size: 11px;
+    }
+
+
+    /* MODAIS */
+
+    .admin-modal-overlay {
+        padding: 12px;
+    }
+
+    .admin-modal {
+        max-width: 100%;
+        max-height: calc(100vh - 24px);
+    }
+
+    .admin-modal-header {
+        padding: 16px;
+    }
+
+    .admin-modal-body {
+        padding: 18px 16px;
+    }
+
+    .admin-modal-footer {
+        padding: 14px 16px;
+        flex-wrap: wrap;
+    }
+
+    .modal-heading h2 {
+        font-size: 15px;
+    }
+
+    .modal-heading p {
+        font-size: 11px;
+    }
+
+    .modal-button {
+        flex: 1;
+        padding: 9px 12px;
+    }
+
+
+    /* FORMULÁRIOS */
+
+    .admin-form-control {
+        min-height: 42px;
+        font-size: 13px;
+    }
+
+}
+
+
+/* ============================================
+   06. CELULARES PEQUENOS
+   ATÉ 380PX
+============================================ */
+
+@media (max-width: 380px) {
+
+    .admin-content {
+        padding: 12px 10px;
+    }
+
+    .admin-header {
+        padding: 9px 10px;
+    }
+
+    .header-page-title {
+        font-size: 14px;
+    }
+
+    .header-breadcrumb {
+        font-size: 8px;
+    }
+
+    .header-menu-toggle {
+        width: 32px;
+        height: 32px;
+    }
+
+    .header-actions {
+        gap: 2px;
+    }
+
+    .header-icon-button {
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+    }
+
+    .header-user-avatar {
+        width: 31px;
+        height: 31px;
+    }
+
+    .footer-separator {
+        display: none;
+    }
+
+    .footer-right {
+        gap: 6px;
+    }
+
+    .admin-modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .modal-button {
+        width: 100%;
+        flex: none;
+    }
+
+}
+
+
+/* ============================================
+   07. MODO PAISAGEM EM CELULARES
+============================================ */
+
+@media (max-height: 500px) and (max-width: 992px) {
+
+    .admin-sidebar {
+        overflow-y: auto;
+    }
+
+    .admin-modal {
+        max-height: calc(100vh - 20px);
+        overflow-y: auto;
+    }
+
+}
+
+
+/* ============================================
+   08. IMPRESSÃO
+============================================ */
+
+@media print {
+
+    .admin-sidebar,
+    .admin-header,
+    .admin-footer,
+    .sidebar-overlay,
+    .admin-modal-overlay {
+        display: none !important;
+    }
+
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .admin-content {
+        padding: 0;
+    }
+
+    body {
+        background: #ffffff;
+        color: #000000;
+    }
+
+    .admin-card,
+    .admin-table-container {
+        box-shadow: none;
+        border: 1px solid #dddddd;
+    }
+
+}

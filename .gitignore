@@ -10,3 +10,35 @@ Thumbs.db
 # Arquivos temporários
 *.log
 *.tmp
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Bancos de dados e arquivos auxiliares SQLite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Proteção adicional para publicação
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.bak
+*.bak-*
+*.backup*
+*.before-*
+*.sqlite3*
+*.db
+backups/
+backend/backups/
+
+# Proteção de arquivos auxiliares identificados
+*.bak_*
+admin/cd *
