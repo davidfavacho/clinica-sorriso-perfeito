@@ -1,11 +1,13 @@
 
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 
 
 urlpatterns = [
+    path("", RedirectView.as_view(url="/usuario/", permanent=False)),
     path("api/", include("apps.usuarios.urls")),
-    path("admin/", admin.site.urls),
+    path("django-admin/", admin.site.urls),
 
     # API de Pacientes
     path("api/", include("apps.pacientes.urls")),

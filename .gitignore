@@ -42,3 +42,9 @@ backend/backups/
 # Proteção de arquivos auxiliares identificados
 *.bak_*
 admin/cd *
+
+# Publicação estática gerada automaticamente pelo build
+/backend/public_site/
+
+# Arquivos estáticos gerados pelo Django durante o build
+/backend/staticfiles/

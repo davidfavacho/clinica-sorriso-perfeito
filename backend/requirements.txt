@@ -21,3 +21,8 @@ Pillow>=11.0
 
 # Driver PostgreSQL
 psycopg[binary]>=3.2,<4
+
+# Servidor de produção
+gunicorn>=23.0,<24.0
+
+whitenoise>=6.9,<7.0

@@ -4,7 +4,7 @@
 ============================================ */
 
 // Endereço do backend no ambiente local de desenvolvimento.
-const API_BASE_URL = "http://127.0.0.1:8000/api";
+const API_BASE_URL = "/api";
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("appointmentForm");
