@@ -5,10 +5,10 @@
 # ============================================
 
 # Framework principal
-Django>=5.2,<5.3
+Django>=5.2.20,<5.3
 
 # Desenvolvimento de APIs
-djangorestframework>=3.16,<3.17
+djangorestframework>=3.18.2,<3.19
 
 # Comunicação entre frontend e backend
 django-cors-headers>=4.7,<5.0
