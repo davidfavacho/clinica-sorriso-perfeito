@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Controle operacional de caixa da Clínica Sorriso Perfeito.">
+    <title>Caixa | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-heading h1 {
+            color: #172b4d;
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: .9rem;
+            margin: 0;
+        }
+
+        .btn-primary-custom,
+        .btn-light-custom {
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: .86rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary-custom {
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: #fff;
+        }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        .btn-light-custom {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-light-custom:hover {
+            background: #f8fafc;
+            color: #2563eb;
+        }
+
+        .cash-panel {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .section-title {
+            color: #172b4d;
+            font-size: 1rem;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            color: #94a3b8;
+            font-size: .78rem;
+            margin: 5px 0 0;
+        }
+
+        .session-toolbar {
+            display: flex;
+            align-items: end;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .session-toolbar .field {
+            flex: 1;
+            min-width: min(100%, 260px);
+        }
+
+        .field label {
+            display: block;
+            color: #64748b;
+            font-size: .78rem;
+            font-weight: 650;
+            margin-bottom: 7px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            border: 1px solid #dbe3ee;
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: #334155;
+            background: #fff;
+            font: inherit;
+            font-size: .86rem;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .session-meta {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 17px;
+        }
+
+        .meta-item {
+            background: #f8fafc;
+            border: 1px solid #edf1f6;
+            border-radius: 9px;
+            padding: 12px;
+            min-width: 0;
+        }
+
+        .meta-label {
+            display: block;
+            color: #94a3b8;
+            font-size: .72rem;
+            margin-bottom: 5px;
+        }
+
+        .meta-value {
+            display: block;
+            color: #334155;
+            font-size: .85rem;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 17px;
+            min-width: 0;
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-size: .77rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .summary-value {
+            color: #1e293b;
+            font-size: 1.35rem;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-detail {
+            color: #94a3b8;
+            font-size: .72rem;
+            margin-top: 7px;
+        }
+
+        .summary-card.highlight {
+            border-color: #bfdbfe;
+            background: #f8fbff;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .payment-card {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 17px;
+            min-width: 0;
+        }
+
+        .payment-card h3 {
+            color: #475569;
+            font-size: .82rem;
+            font-weight: 700;
+            margin: 0 0 13px;
+        }
+
+        .payment-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: #64748b;
+            font-size: .76rem;
+            margin-top: 8px;
+        }
+
+        .payment-line strong {
+            color: #334155;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-net {
+            border-top: 1px solid #edf1f6;
+            padding-top: 10px;
+            margin-top: 12px;
+            font-size: .8rem;
+        }
+
+        .payment-net strong {
+            color: #166534;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        .cash-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        .cash-table th {
+            color: #94a3b8;
+            font-size: .7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .35px;
+            padding: 12px 10px;
+            border-bottom: 1px solid #e8edf5;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .cash-table td {
+            color: #475569;
+            font-size: .78rem;
+            padding: 13px 10px;
+            border-bottom: 1px solid #f0f3f7;
+            vertical-align: middle;
+        }
+
+        .cash-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .nature-tag {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 4px 8px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: .68rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .nature-tag.entrada,
+        .nature-tag.suprimento {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .nature-tag.saida,
+        .nature-tag.sangria,
+        .nature-tag.estorno {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-state strong {
+            display: block;
+            color: #64748b;
+            font-size: .9rem;
+            margin-bottom: 5px;
+        }
+
+        .empty-state span {
+            font-size: .78rem;
+        }
+
+        .alert-area {
+            display: none;
+            border-radius: 9px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            font-size: .82rem;
+        }
+
+        .alert-area.show {
+            display: block;
+        }
+
+        .alert-area.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-area.success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .alert-area.info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+
+        .closing-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        .closing-result {
+            background: #f8fafc;
+            border: 1px solid #e8edf5;
+            border-radius: 10px;
+            padding: 15px;
+            height: 100%;
+        }
+
+        .closing-result .result-label {
+            color: #64748b;
+            font-size: .76rem;
+        }
+
+        .closing-result .result-value {
+            color: #1e293b;
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-top: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .closing-result .result-note {
+            color: #94a3b8;
+            font-size: .72rem;
+            margin-top: 6px;
+        }
+
+        .opening-area {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .opening-description {
+            color: #64748b;
+            font-size: .8rem;
+            margin: 5px 0 15px;
+        }
+
+        .closing-form {
+            display: grid;
+            gap: 14px;
+        }
+
+        .closing-form textarea {
+            min-height: 78px;
+            resize: vertical;
+        }
+
+        .closing-form button {
+            justify-self: start;
+        }
+
+        .required-note {
+            color: #94a3b8;
+            font-size: .72rem;
+            margin-top: -7px;
+        }
+
+        .loading {
+            color: #94a3b8;
+            font-size: .82rem;
+            padding: 18px 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 1100px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .session-meta,
+            .payment-grid,
+            .closing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 13px;
+            }
+
+            .summary-value {
+                font-size: 1.12rem;
+            }
+
+            .cash-panel {
+                padding: 15px;
+            }
+
+            .page-heading h1 {
+                font-size: 1.35rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="admin-layout">
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+            <section class="page-heading">
+                <div>
+                    <h1>Controle de caixa</h1>
+                    <p>Acompanhe sessões abertas, movimentações e conferência financeira.</p>
+                </div>
+                <button type="button" class="btn-light-custom" id="btnAtualizar">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Atualizar dados
+                </button>
+            </section>
+
+            <div id="alertaPagina" class="alert-area" role="alert"></div>
+
+            <section class="cash-panel">
+                <div>
+                    <h2 class="section-title">Sessões de caixa abertas</h2>
+                    <p class="section-subtitle">Selecione uma sessão para consultar os valores e movimentações.</p>
+                </div>
+
+                <div id="loadingSessoes" class="loading">Carregando sessões...</div>
+
+                <div id="estadoSemSessoes" class="empty-state" hidden>
+                    <i class="bi bi-safe"></i>
+                    <strong>Nenhum caixa aberto disponível</strong>
+                    <span>Não há sessões abertas acessíveis para seu usuário neste momento.</span>
+                </div>
+
+                <div id="areaAberturaCaixa" class="opening-area" hidden>
+                    <h3 class="section-title">Abrir novo caixa</h3>
+                    <p class="opening-description">
+                        Selecione uma unidade autorizada e informe o dinheiro disponível no início do expediente.
+                    </p>
+
+                    <form id="formAbertura" class="closing-form">
+                        <div class="field">
+                            <label for="unidadeAbertura">Unidade</label>
+                            <select id="unidadeAbertura" required>
+                                <option value="">Carregando unidades...</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="fundoInicialAbertura">Fundo inicial (R$)</label>
+                            <input
+                                type="number"
+                                id="fundoInicialAbertura"
+                                min="0"
+                                step="0.01"
+                                value="0.00"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="observacaoAbertura">Observação (opcional)</label>
+                            <textarea
+                                id="observacaoAbertura"
+                                rows="2"
+                                placeholder="Informações sobre a abertura do caixa"
+                            ></textarea>
+                        </div>
+
+                        <p id="avisoUnidadesAbertura" class="required-note" role="status"></p>
+
+                        <button type="submit" class="btn-primary-custom" id="btnAbrirCaixa">
+                            <i class="bi bi-unlock"></i> Abrir caixa
+                        </button>
+                    </form>
+                </div>
+
+                <div id="seletorSessaoArea" class="session-toolbar" hidden>
+                    <div class="field">
+                        <label for="sessaoSelecionada">Sessão / Unidade</label>
+                        <select id="sessaoSelecionada"></select>
+                    </div>
+                </div>
+
+                <div id="dadosSessao" class="session-meta" hidden>
+                    <div class="meta-item">
+                        <span class="meta-label">Unidade</span>
+                        <span class="meta-value" id="sessaoUnidade">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Responsável atual</span>
+                        <span class="meta-value" id="sessaoResponsavel">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Abertura</span>
+                        <span class="meta-value" id="sessaoAbertura">—</span>
+                    </div>
+                </div>
+            </section>
+
+            <div id="conteudoCaixa" hidden>
+                <section class="summary-grid" aria-label="Resumo do caixa">
+                    <article class="summary-card highlight">
+                        <div class="summary-label">Saldo físico esperado</div>
+                        <div class="summary-value" id="saldoEsperado">—</div>
+                        <div class="summary-detail">Dinheiro disponível conforme registros</div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-label">Fundo inicial</div>
+                        <div class="summary-value" id="fundoInicial">—</div>
+                        <div class="summary-detail">Valor informado na abertura</div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-label">Entradas em dinheiro</div>
+                        <div class="summary-value" id="dinheiroEntradas">—</div>
+                        <div class="summary-detail">Recebimentos em espécie</div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-label">Saídas e sangrias</div>
+                        <div class="summary-value" id="dinheiroSaidas">—</div>
+                        <div class="summary-detail">Saídas operacionais e retiradas</div>
+                    </article>
+                </section>
+
+                <section class="payment-grid" aria-label="Resumo por forma de pagamento">
+                    <article class="payment-card">
+                        <h3><i class="bi bi-qr-code me-1"></i> PIX</h3>
+                        <div class="payment-line"><span>Entradas</span><strong id="pixEntradas">—</strong></div>
+                        <div class="payment-line"><span>Estornos</span><strong id="pixEstornos">—</strong></div>
+                        <div class="payment-line payment-net"><span>Líquido</span><strong id="pixLiquido">—</strong></div>
+                    </article>
+                    <article class="payment-card">
+                        <h3><i class="bi bi-credit-card me-1"></i> Cartão de débito</h3>
+                        <div class="payment-line"><span>Entradas</span><strong id="debitoEntradas">—</strong></div>
+                        <div class="payment-line"><span>Estornos</span><strong id="debitoEstornos">—</strong></div>
+                        <div class="payment-line payment-net"><span>Líquido</span><strong id="debitoLiquido">—</strong></div>
+                    </article>
+                    <article class="payment-card">
+                        <h3><i class="bi bi-credit-card-2-front me-1"></i> Cartão de crédito</h3>
+                        <div class="payment-line"><span>Entradas</span><strong id="creditoEntradas">—</strong></div>
+                        <div class="payment-line"><span>Estornos</span><strong id="creditoEstornos">—</strong></div>
+                        <div class="payment-line payment-net"><span>Líquido</span><strong id="creditoLiquido">—</strong></div>
+                    </article>
+                </section>
+
+                <section class="cash-panel">
+                    <div>
+                        <h2 class="section-title">Movimentações da sessão</h2>
+                        <p class="section-subtitle">Registros vinculados exclusivamente ao caixa selecionado.</p>
+                    </div>
+                    <div id="loadingMovimentacoes" class="loading">Carregando movimentações...</div>
+                    <div id="estadoSemMovimentacoes" class="empty-state" hidden>
+                        <i class="bi bi-receipt"></i>
+                        <strong>Nenhuma movimentação encontrada</strong>
+                        <span>Esta sessão não possui movimentações registradas.</span>
+                    </div>
+                    <div class="table-wrap" id="tabelaMovimentacoesArea" hidden>
+                        <table class="cash-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th>Natureza</th>
+                                    <th>Forma</th>
+                                    <th>Responsável</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaMovimentacoes"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="cash-panel">
+                    <div class="mb-3">
+                        <h2 class="section-title">Conferência e fechamento</h2>
+                        <p class="section-subtitle">Informe o dinheiro contado fisicamente para conferir o saldo da sessão.</p>
+                    </div>
+
+                    <div class="closing-grid">
+                        <div class="closing-result">
+                            <div class="result-label">Saldo esperado pelo sistema</div>
+                            <div class="result-value" id="fechamentoEsperado">—</div>
+                            <div class="result-note">Calculado pelo backend com base nas movimentações registradas.</div>
+
+                            <hr class="my-3">
+
+                            <div class="result-label">Diferença entre contado e esperado</div>
+                            <div class="result-value" id="diferencaPreview">Aguardando contagem</div>
+                            <div class="result-note" id="diferencaOrientacao">Informe o dinheiro contado para calcular a diferença.</div>
+                        </div>
+
+                        <form id="formFechamento" class="closing-form">
+                            <div class="field">
+                                <label for="dinheiroContado">Dinheiro contado (R$) *</label>
+                                <input type="number" id="dinheiroContado" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required>
+                            </div>
+
+                            <div class="field">
+                                <label for="justificativaDivergencia">Justificativa da divergência</label>
+                                <textarea id="justificativaDivergencia" placeholder="Obrigatória se houver diferença entre o contado e o esperado."></textarea>
+                            </div>
+
+                            <div class="field">
+                                <label for="observacaoFechamento">Observação do fechamento</label>
+                                <textarea id="observacaoFechamento" placeholder="Observações adicionais (opcional)."></textarea>
+                            </div>
+
+                            <p class="required-note">O fechamento é definitivo. A conferência registrada não poderá ser editada ou excluída.</p>
+
+                            <button type="submit" class="btn-primary-custom" id="btnFecharCaixa">
+                                <i class="bi bi-lock"></i>
+                                Conferir e fechar caixa
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/auth-guard.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    const $ = (id) => document.getElementById(id);
+
+    let sessoesAbertas = [];
+    let resumoAtual = null;
+    let caixaAtualId = null;
+    let carregando = false;
+
+    const moeda = (valor) => {
+        const numero = Number(valor ?? 0);
+        return numero.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    };
+
+    const escapar = (valor) => String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+
+    const dataHora = (valor) => {
+        if (!valor) return "—";
+        const data = new Date(valor);
+        if (Number.isNaN(data.getTime())) return "—";
+        return data.toLocaleString("pt-BR");
+    };
+
+    const listaDe = (dados) => {
+        if (Array.isArray(dados)) return dados;
+        if (Array.isArray(dados?.results)) return dados.results;
+        return [];
+    };
+
+    function mostrarAlerta(mensagem, tipo = "error") {
+        const elemento = $("alertaPagina");
+        elemento.textContent = mensagem;
+        elemento.className = `alert-area show ${tipo}`;
+    }
+
+    function limparAlerta() {
+        const elemento = $("alertaPagina");
+        elemento.textContent = "";
+        elemento.className = "alert-area";
+    }
+
+    function valorOuTraco(valor) {
+        return valor === null || valor === undefined ? "—" : moeda(valor);
+    }
+
+    function renderizarSessao(sessao) {
+        $("dadosSessao").hidden = !sessao;
+        if (!sessao) return;
+
+        $("sessaoUnidade").textContent =
+            `${sessao.unidade_nome || "Unidade"}${sessao.unidade_codigo ? ` (${sessao.unidade_codigo})` : ""}`;
+        $("sessaoResponsavel").textContent = sessao.responsavel_atual_nome || "—";
+        $("sessaoAbertura").textContent = dataHora(sessao.aberto_em);
+    }
+
+    function renderizarResumo(resumo) {
+        resumoAtual = resumo;
+
+        $("saldoEsperado").textContent = valorOuTraco(resumo.saldo_dinheiro_esperado);
+        $("fundoInicial").textContent = valorOuTraco(resumo.fundo_inicial);
+        $("dinheiroEntradas").textContent = valorOuTraco(resumo.dinheiro_entradas);
+
+        const saidas = Number(resumo.dinheiro_saidas || 0) +
+            Number(resumo.dinheiro_sangrias || 0);
+        $("dinheiroSaidas").textContent = moeda(saidas);
+
+        $("pixEntradas").textContent = valorOuTraco(resumo.pix_entradas);
+        $("pixEstornos").textContent = valorOuTraco(resumo.pix_estornos);
+        $("pixLiquido").textContent = valorOuTraco(resumo.pix_liquido);
+
+        $("debitoEntradas").textContent = valorOuTraco(resumo.debito_entradas);
+        $("debitoEstornos").textContent = valorOuTraco(resumo.debito_estornos);
+        $("debitoLiquido").textContent = valorOuTraco(resumo.debito_liquido);
+
+        $("creditoEntradas").textContent = valorOuTraco(resumo.credito_entradas);
+        $("creditoEstornos").textContent = valorOuTraco(resumo.credito_estornos);
+        $("creditoLiquido").textContent = valorOuTraco(resumo.credito_liquido);
+
+        $("fechamentoEsperado").textContent = valorOuTraco(resumo.saldo_dinheiro_esperado);
+        atualizarDiferenca();
+    }
+
+    function nomeNatureza(natureza) {
+        const nomes = {
+            ENTRADA: "Entrada",
+            SAIDA: "Saída",
+            SUPRIMENTO: "Suprimento",
+            SANGRIA: "Sangria",
+            ESTORNO: "Estorno"
+        };
+        return nomes[natureza] || natureza || "—";
+    }
+
+    function nomeForma(forma) {
+        const nomes = {
+            DINHEIRO: "Dinheiro",
+            PIX: "PIX",
+            DEBITO: "Débito",
+            CREDITO: "Crédito",
+            TRANSFERENCIA: "Transferência"
+        };
+        return nomes[forma] || forma || "—";
+    }
+
+    function renderizarMovimentacoes(movimentacoes) {
+        $("loadingMovimentacoes").hidden = true;
+
+        if (!movimentacoes.length) {
+            $("estadoSemMovimentacoes").hidden = false;
+            $("tabelaMovimentacoesArea").hidden = true;
+            $("listaMovimentacoes").innerHTML = "";
+            return;
+        }
+
+        $("estadoSemMovimentacoes").hidden = true;
+        $("tabelaMovimentacoesArea").hidden = false;
+
+        $("listaMovimentacoes").innerHTML = movimentacoes
+            .sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em))
+            .map(item => {
+                const natureza = String(item.natureza || "").toLowerCase();
+                const responsavel = item.responsavel_nome ||
+                    item.responsavel_email ||
+                    item.responsavel ||
+                    "—";
+
+                return `
+                    <tr>
+                        <td>${escapar(dataHora(item.criado_em))}</td>
+                        <td>${escapar(item.descricao || "—")}</td>
+                        <td><span class="nature-tag ${escapar(natureza)}">${escapar(nomeNatureza(item.natureza))}</span></td>
+                        <td>${escapar(nomeForma(item.forma_pagamento))}</td>
+                        <td>${escapar(responsavel)}</td>
+                        <td><strong>${escapar(moeda(item.valor))}</strong></td>
+                    </tr>
+                `;
+            }).join("");
+    }
+
+    function atualizarDiferenca() {
+        const entrada = $("dinheiroContado").value;
+
+        if (entrada === "" || !resumoAtual) {
+            $("diferencaPreview").textContent = "Aguardando contagem";
+            $("diferencaOrientacao").textContent =
+                "Informe o dinheiro contado para calcular a diferença.";
+            return;
+        }
+
+        const contado = Number(entrada);
+        const esperado = Number(resumoAtual.saldo_dinheiro_esperado || 0);
+
+        if (!Number.isFinite(contado) || contado < 0) {
+            $("diferencaPreview").textContent = "Valor inválido";
+            $("diferencaOrientacao").textContent = "Informe um valor igual ou maior que zero.";
+            return;
+        }
+
+        const diferenca = Math.round((contado - esperado) * 100) / 100;
+        $("diferencaPreview").textContent = moeda(diferenca);
+
+        if (diferenca === 0) {
+            $("diferencaOrientacao").textContent = "O valor contado corresponde ao saldo esperado.";
+        } else if (diferenca > 0) {
+            $("diferencaOrientacao").textContent = "Há sobra de dinheiro em relação ao saldo esperado. Justifique a diferença.";
+        } else {
+            $("diferencaOrientacao").textContent = "Há falta de dinheiro em relação ao saldo esperado. Justifique a diferença.";
+        }
+    }
+
+    async function carregarMovimentacoes(caixaId) {
+        $("loadingMovimentacoes").hidden = false;
+        $("estadoSemMovimentacoes").hidden = true;
+        $("tabelaMovimentacoesArea").hidden = true;
+
+        const dados = await window.AdminAuth.requisicaoAPI("movimentacoes-caixa/");
+        const todas = listaDe(dados);
+
+        const filtradas = todas.filter(item =>
+            Number(item.caixa) === Number(caixaId)
+        );
+
+        renderizarMovimentacoes(filtradas);
+    }
+
+    async function carregarUnidadesAbertura() {
+        const area = $("areaAberturaCaixa");
+        const seletor = $("unidadeAbertura");
+        const botao = $("btnAbrirCaixa");
+        const aviso = $("avisoUnidadesAbertura");
+
+        area.hidden = false;
+        seletor.disabled = true;
+        botao.disabled = true;
+        aviso.textContent = "Consultando unidades disponíveis...";
+        seletor.innerHTML = '<option value="">Carregando unidades...</option>';
+
+        try {
+            const dados = await window.AdminAuth.requisicaoAPI(
+                "caixas/unidades-disponiveis/"
+            );
+            const unidades = listaDe(dados);
+
+            if (!unidades.length) {
+                seletor.innerHTML = '<option value="">Nenhuma unidade disponível</option>';
+                aviso.textContent =
+                    "Nenhuma unidade com acesso operacional ativo foi encontrada. Verifique o acesso do usuário e as configurações da unidade.";
+                return;
+            }
+
+            seletor.innerHTML = unidades.map(unidade => {
+                const nome = unidade.codigo
+                    ? `${unidade.nome} (${unidade.codigo})`
+                    : unidade.nome;
+                return `<option value="${Number(unidade.id)}">${escapar(nome)}</option>`;
+            }).join("");
+
+            seletor.disabled = false;
+            botao.disabled = false;
+            aviso.textContent =
+                "A abertura depende de a unidade estar com suas configurações obrigatórias preenchidas.";
+        } catch (erro) {
+            seletor.innerHTML = '<option value="">Não foi possível carregar as unidades</option>';
+            aviso.textContent =
+                erro.message || "Não foi possível consultar as unidades autorizadas.";
+        }
+    }
+
+    async function carregarDetalhes(caixaId) {
+        caixaAtualId = Number(caixaId);
+        $("conteudoCaixa").hidden = false;
+        $("loadingMovimentacoes").hidden = false;
+        $("estadoSemMovimentacoes").hidden = true;
+        $("tabelaMovimentacoesArea").hidden = true;
+
+        const sessao = sessoesAbertas.find(item =>
+            Number(item.id) === caixaAtualId
+        );
+        renderizarSessao(sessao);
+
+        $("formFechamento").reset();
+        $("diferencaPreview").textContent = "Aguardando contagem";
+        $("diferencaOrientacao").textContent =
+            "Informe o dinheiro contado para calcular a diferença.";
+
+        const [resumo] = await Promise.all([
+            window.AdminAuth.requisicaoAPI(`caixas/${caixaAtualId}/resumo/`),
+            carregarMovimentacoes(caixaAtualId)
+        ]);
+
+        if (caixaAtualId !== Number($("sessaoSelecionada").value)) return;
+
+        renderizarResumo(resumo);
+    }
+
+    async function carregarSessoes(preferida = null) {
+        $("loadingSessoes").hidden = false;
+        $("estadoSemSessoes").hidden = true;
+        $("seletorSessaoArea").hidden = true;
+        $("dadosSessao").hidden = true;
+        $("conteudoCaixa").hidden = true;
+
+        const dados = await window.AdminAuth.requisicaoAPI("caixas/abertos/");
+        sessoesAbertas = listaDe(dados);
+
+        $("loadingSessoes").hidden = true;
+
+        if (!sessoesAbertas.length) {
+            $("estadoSemSessoes").hidden = false;
+            $("areaAberturaCaixa").hidden = false;
+            $("sessaoSelecionada").innerHTML = "";
+            caixaAtualId = null;
+            resumoAtual = null;
+            await carregarUnidadesAbertura();
+            return;
+        }
+
+        $("areaAberturaCaixa").hidden = true;
+
+        $("sessaoSelecionada").innerHTML = sessoesAbertas.map(sessao => {
+            const unidade = sessao.unidade_nome || `Unidade ${sessao.unidade}`;
+            const codigo = sessao.unidade_codigo ? ` (${sessao.unidade_codigo})` : "";
+            return `<option value="${Number(sessao.id)}">${escapar(unidade + codigo)} — Caixa #${Number(sessao.id)}</option>`;
+        }).join("");
+
+        $("seletorSessaoArea").hidden = false;
+
+        const existePreferida = sessoesAbertas.some(item =>
+            Number(item.id) === Number(preferida)
+        );
+
+        const idSelecionado = existePreferida
+            ? Number(preferida)
+            : Number(sessoesAbertas[0].id);
+
+        $("sessaoSelecionada").value = String(idSelecionado);
+        await carregarDetalhes(idSelecionado);
+    }
+
+    async function atualizarTudo() {
+        if (carregando) return;
+        carregando = true;
+        limparAlerta();
+        $("btnAtualizar").disabled = true;
+
+        try {
+            await carregarSessoes(caixaAtualId);
+        } catch (erro) {
+            mostrarAlerta(erro.message || "Não foi possível carregar os dados do caixa.");
+            $("loadingSessoes").hidden = true;
+        } finally {
+            carregando = false;
+            $("btnAtualizar").disabled = false;
+        }
+    }
+
+    $("formAbertura").addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        limparAlerta();
+
+        const unidadeId = Number($("unidadeAbertura").value);
+        const fundoTexto = $("fundoInicialAbertura").value;
+        const fundoInicial = Number(fundoTexto);
+        const observacao = $("observacaoAbertura").value.trim();
+
+        if (!Number.isInteger(unidadeId) || unidadeId <= 0) {
+            mostrarAlerta("Selecione uma unidade válida para abrir o caixa.");
+            $("unidadeAbertura").focus();
+            return;
+        }
+
+        if (
+            fundoTexto === "" ||
+            !Number.isFinite(fundoInicial) ||
+            fundoInicial < 0
+        ) {
+            mostrarAlerta("Informe um fundo inicial válido, igual ou maior que zero.");
+            $("fundoInicialAbertura").focus();
+            return;
+        }
+
+        const botao = $("btnAbrirCaixa");
+        botao.disabled = true;
+        botao.innerHTML =
+            '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Abrindo...';
+
+        try {
+            const resposta = await window.AdminAuth.requisicaoAPI(
+                "caixas/abrir/",
+                {
+                    method: "POST",
+                    body: {
+                        unidade_id: unidadeId,
+                        fundo_inicial: fundoInicial.toFixed(2),
+                        observacao
+                    }
+                }
+            );
+
+            if (!resposta || !resposta.id) {
+                throw new Error("O servidor não retornou a identificação da sessão aberta.");
+            }
+
+            mostrarAlerta(
+                `Caixa #${Number(resposta.id)} aberto com sucesso.`,
+                "success"
+            );
+
+            await carregarSessoes(resposta.id);
+        } catch (erro) {
+            mostrarAlerta(erro.message || "Não foi possível abrir o caixa.");
+        } finally {
+            botao.disabled = false;
+            botao.innerHTML = '<i class="bi bi-unlock"></i> Abrir caixa';
+        }
+    });
+
+    $("sessaoSelecionada").addEventListener("change", async (evento) => {
+        limparAlerta();
+        $("conteudoCaixa").hidden = true;
+
+        try {
+            await carregarDetalhes(evento.target.value);
+        } catch (erro) {
+            mostrarAlerta(erro.message || "Não foi possível carregar os detalhes da sessão.");
+        }
+    });
+
+    $("btnAtualizar").addEventListener("click", atualizarTudo);
+    $("dinheiroContado").addEventListener("input", atualizarDiferenca);
+
+    $("formFechamento").addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        limparAlerta();
+
+        if (!caixaAtualId || !resumoAtual) {
+            mostrarAlerta("Selecione uma sessão de caixa aberta.");
+            return;
+        }
+
+        const contadoTexto = $("dinheiroContado").value;
+        const contado = Number(contadoTexto);
+        const justificativa = $("justificativaDivergencia").value.trim();
+        const observacao = $("observacaoFechamento").value.trim();
+        const esperado = Number(resumoAtual.saldo_dinheiro_esperado || 0);
+        const diferenca = Math.round((contado - esperado) * 100) / 100;
+
+        if (contadoTexto === "" || !Number.isFinite(contado) || contado < 0) {
+            mostrarAlerta("Informe um valor válido para o dinheiro contado.");
+            $("dinheiroContado").focus();
+            return;
+        }
+
+        if (diferenca !== 0 && !justificativa) {
+            mostrarAlerta("A justificativa é obrigatória quando existe divergência no caixa.");
+            $("justificativaDivergencia").focus();
+            return;
+        }
+
+        const confirmado = window.confirm(
+            `Confirma o fechamento definitivo do caixa #${caixaAtualId}?\n\n` +
+            `Saldo esperado: ${moeda(esperado)}\n` +
+            `Dinheiro contado: ${moeda(contado)}\n` +
+            `Diferença: ${moeda(diferenca)}\n\n` +
+            "Essa operação não poderá ser desfeita pela tela."
+        );
+
+        if (!confirmado) return;
+
+        const botao = $("btnFecharCaixa");
+        botao.disabled = true;
+        botao.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Fechando...';
+
+        try {
+            await window.AdminAuth.requisicaoAPI(
+                `caixas/${caixaAtualId}/fechar/`,
+                {
+                    method: "POST",
+                    body: {
+                        saldo_dinheiro_contado: contado.toFixed(2),
+                        justificativa_divergencia: justificativa,
+                        observacao
+                    }
+                }
+            );
+
+            mostrarAlerta("Caixa fechado e conferência registrada com sucesso.", "success");
+            resumoAtual = null;
+            caixaAtualId = null;
+            await carregarSessoes();
+        } catch (erro) {
+            mostrarAlerta(erro.message || "Não foi possível fechar o caixa.");
+        } finally {
+            botao.disabled = false;
+            botao.innerHTML = '<i class="bi bi-lock"></i> Conferir e fechar caixa';
+        }
+    });
+
+    await atualizarTudo();
+});
+</script>
+</body>
+</html>

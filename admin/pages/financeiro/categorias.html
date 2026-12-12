@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cadastro de categorias de despesas da Clínica Sorriso Perfeito.">
+    <title>Categorias de despesas | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .page-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+        .page-heading h1{font-size:1.55rem;font-weight:800;color:#172b4d;margin-bottom:5px}
+        .page-heading p{color:#718096;font-size:.9rem;margin:0}
+        .btn-primary-custom{background:#2563eb;border:1px solid #2563eb;color:white;border-radius:9px;padding:10px 16px;font-size:.86rem;font-weight:600}
+        .btn-primary-custom:hover{background:#1d4ed8;color:white}
+        .btn-light-custom{background:white;border:1px solid #e2e8f0;color:#475569;border-radius:9px;padding:10px 15px;font-size:.86rem;font-weight:600}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
+        .stat-card,.content-card{background:white;border:1px solid #e8edf5;border-radius:12px;padding:18px}
+        .stat-label{font-size:.8rem;color:#64748b;margin-bottom:7px}
+        .stat-value{font-size:1.4rem;font-weight:800;color:#1e293b}
+        .content-card{padding:0;overflow:hidden;margin-bottom:22px}
+        .content-card-header{padding:18px 20px;border-bottom:1px solid #edf1f7;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .content-card-header h2{font-size:1rem;font-weight:700;color:#1e293b;margin:0}
+        .content-card-body{padding:20px}
+        .filter-grid{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+        .form-label{color:#475569;font-size:.82rem;font-weight:600;margin-bottom:7px}
+        .form-control,.form-select{min-height:43px;border:1px solid #dfe6ef;border-radius:8px;font-size:.85rem}
+        .categories-table{width:100%;border-collapse:collapse;min-width:600px}
+        .categories-table th{background:#f8fafc;color:#64748b;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:14px 16px;white-space:nowrap;border-bottom:1px solid #e8edf5}
+        .categories-table td{padding:14px 16px;border-bottom:1px solid #edf1f7;color:#475569;font-size:.82rem;vertical-align:middle}
+        .categories-table tbody tr:hover{background:#fafcff}
+        .status-pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:.72rem;font-weight:700}
+        .status-active{background:#dcfce7;color:#15803d}
+        .status-inactive{background:#f1f5f9;color:#64748b}
+        .action-btn{border:1px solid #e2e8f0;background:white;border-radius:7px;padding:6px 9px;color:#475569;margin-right:4px}
+        .action-btn:hover{background:#f8fafc}
+        .empty-state{text-align:center;padding:35px 15px;color:#64748b}
+        .empty-state i{font-size:2rem;display:block;margin-bottom:10px;color:#94a3b8}
+        @media(max-width:768px){.stats-grid{grid-template-columns:1fr}.filter-grid{grid-template-columns:1fr}}
+    </style>
+
+    <script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+    <div data-component="sidebar"></div>
+    <div class="admin-main">
+        <div data-component="header"></div>
+        <main class="admin-content">
+            <div class="page-heading">
+                <div>
+                    <h1>Categorias de despesas</h1>
+                    <p>Organize e mantenha as categorias utilizadas nos lançamentos financeiros.</p>
+                </div>
+                <button class="btn-primary-custom" type="button" id="newCategoryBtn">
+                    <i class="bi bi-plus-lg me-1"></i> Nova categoria
+                </button>
+            </div>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-label">Total de categorias</div>
+                    <div class="stat-value" id="totalCategories">—</div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-label">Ativas</div>
+                    <div class="stat-value" id="activeCategories">—</div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-label">Inativas</div>
+                    <div class="stat-value" id="inactiveCategories">—</div>
+                </article>
+            </section>
+
+            <section class="content-card">
+                <div class="content-card-header">
+                    <h2>Consultar categorias</h2>
+                </div>
+                <div class="content-card-body">
+                    <div class="filter-grid">
+                        <div>
+                            <label class="form-label" for="searchCategory">Pesquisar</label>
+                            <input class="form-control" id="searchCategory" placeholder="Nome ou descrição">
+                        </div>
+                        <div>
+                            <label class="form-label" for="filterStatus">Situação</label>
+                            <select class="form-select" id="filterStatus">
+                                <option value="">Todas</option>
+                                <option value="true">Ativas</option>
+                                <option value="false">Inativas</option>
+                            </select>
+                        </div>
+                        <button class="btn-light-custom" type="button" id="clearFilters">
+                            <i class="bi bi-x-circle me-1"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="content-card-header">
+                    <h2>Categorias cadastradas</h2>
+                    <span class="text-muted small" id="categoryCount"></span>
+                </div>
+                <div class="table-wrapper" style="overflow-x:auto">
+                    <table class="categories-table">
+                        <thead>
+                            <tr>
+                                <th>Categoria</th>
+                                <th>Descrição</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody">
+                            <tr><td colspan="4" class="empty-state">Carregando categorias...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="categoryForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="categoryModalTitle">Nova categoria</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="categoryId">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="categoryName">Nome <span class="text-danger">*</span></label>
+                        <input class="form-control" id="categoryName" maxlength="100" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="categoryDescription">Descrição</label>
+                        <textarea class="form-control" id="categoryDescription" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="categoryActive" checked>
+                        <label class="form-check-label" for="categoryActive">Categoria ativa</label>
+                    </div>
+
+                    <div class="alert alert-danger mt-3 d-none" id="categoryError" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-light-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-primary-custom" id="saveCategoryBtn">Salvar categoria</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    const API = window.AdminAuth.requisicaoAPI;
+    const possuiPermissao = window.AdminAuth.possuiPermissao;
+    const podeCriarCategoria = possuiPermissao("financeiro.add_categoriadespesa");
+    const podeEditarCategoria = possuiPermissao("financeiro.change_categoriadespesa");
+    const el = id => document.getElementById(id);
+    const modal = new bootstrap.Modal(el("categoryModal"));
+    let categories = [];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        })[c]);
+    }
+
+    function showError(message) {
+        el("categoryError").textContent = message;
+        el("categoryError").classList.remove("d-none");
+    }
+
+    function clearError() {
+        el("categoryError").textContent = "";
+        el("categoryError").classList.add("d-none");
+    }
+
+    function showApiError(error) {
+        if (error?.data && typeof error.data === "object") {
+            return Object.entries(error.data).map(([field, value]) =>
+                `${field}: ${Array.isArray(value) ? value.join(", ") : value}`
+            ).join(" | ");
+        }
+        return error?.message || "Não foi possível concluir a operação.";
+    }
+
+    function listFromResponse(response) {
+        const list = Array.isArray(response) ? response : response?.results;
+        if (!Array.isArray(list)) throw new Error("A API retornou um formato de lista inesperado.");
+        return list;
+    }
+
+    function render() {
+        const term = el("searchCategory").value.trim().toLocaleLowerCase("pt-BR");
+        const status = el("filterStatus").value;
+
+        const filtered = categories.filter(item => {
+            const text = [item.nome, item.descricao].join(" ").toLocaleLowerCase("pt-BR");
+            return (!term || text.includes(term)) &&
+                (status === "" || String(item.ativo) === status);
+        });
+
+        el("totalCategories").textContent = categories.length;
+        el("activeCategories").textContent = categories.filter(item => item.ativo).length;
+        el("inactiveCategories").textContent = categories.filter(item => !item.ativo).length;
+        el("categoryCount").textContent = `${filtered.length} registro(s)`;
+
+        if (!filtered.length) {
+            el("categoriesTableBody").innerHTML =
+                '<tr><td colspan="4"><div class="empty-state"><i class="bi bi-tags"></i>Nenhuma categoria encontrada.</div></td></tr>';
+            return;
+        }
+
+        el("categoriesTableBody").innerHTML = filtered.map(item => `
+            <tr>
+                <td><strong>${escapeHTML(item.nome)}</strong></td>
+                <td>${escapeHTML(item.descricao || "—")}</td>
+                <td><span class="status-pill ${item.ativo ? "status-active" : "status-inactive"}">${item.ativo ? "Ativa" : "Inativa"}</span></td>
+                <td>
+                    ${podeEditarCategoria ? `
+                        <button class="action-btn" type="button" data-action="edit" data-id="${item.id}" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="action-btn" type="button" data-action="toggle" data-id="${item.id}" title="${item.ativo ? "Desativar" : "Ativar"}">
+                            <i class="bi ${item.ativo ? "bi-toggle-on" : "bi-toggle-off"}"></i>
+                        </button>
+                    ` : ""}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function loadCategories() {
+        el("categoriesTableBody").innerHTML =
+            '<tr><td colspan="4" class="empty-state">Carregando categorias...</td></tr>';
+        try {
+            categories = listFromResponse(await API("categorias-despesa/"));
+            render();
+        } catch (error) {
+            el("categoriesTableBody").innerHTML =
+                `<tr><td colspan="4" class="empty-state">${escapeHTML(showApiError(error))}</td></tr>`;
+        }
+    }
+
+    function openNew() {
+        if (!podeCriarCategoria) return;
+        el("categoryForm").reset();
+        el("categoryId").value = "";
+        el("categoryActive").checked = true;
+        el("categoryModalTitle").textContent = "Nova categoria";
+        clearError();
+        modal.show();
+    }
+
+    function openEdit(item) {
+        if (!podeEditarCategoria) return;
+        el("categoryForm").reset();
+        el("categoryId").value = item.id;
+        el("categoryName").value = item.nome || "";
+        el("categoryDescription").value = item.descricao || "";
+        el("categoryActive").checked = item.ativo;
+        el("categoryModalTitle").textContent = "Editar categoria";
+        clearError();
+        modal.show();
+    }
+
+    el("categoryForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clearError();
+
+        const id = el("categoryId").value;
+
+        if (id && !podeEditarCategoria) return;
+        if (!id && !podeCriarCategoria) return;
+
+        const payload = {
+            nome: el("categoryName").value.trim(),
+            descricao: el("categoryDescription").value.trim(),
+            ativo: el("categoryActive").checked
+        };
+
+        const button = el("saveCategoryBtn");
+        button.disabled = true;
+        button.textContent = "Salvando...";
+
+        try {
+            await API(id ? `categorias-despesa/${id}/` : "categorias-despesa/", {
+                method: id ? "PATCH" : "POST",
+                body: payload
+            });
+            modal.hide();
+            await loadCategories();
+        } catch (error) {
+            showError(showApiError(error));
+        } finally {
+            button.disabled = false;
+            button.textContent = "Salvar categoria";
+        }
+    });
+
+    el("categoriesTableBody").addEventListener("click", async event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const item = categories.find(category => String(category.id) === button.dataset.id);
+        if (!item) return;
+
+        if (button.dataset.action === "edit") {
+            if (!podeEditarCategoria) return;
+            openEdit(item);
+            return;
+        }
+
+        if (button.dataset.action === "toggle") {
+            if (!podeEditarCategoria) return;
+            const action = item.ativo ? "desativar" : "ativar";
+            if (!confirm(`Deseja realmente ${action} esta categoria?`)) return;
+
+            button.disabled = true;
+            try {
+                await API(`categorias-despesa/${item.id}/`, {
+                    method: "PATCH",
+                    body: { ativo: !item.ativo }
+                });
+                await loadCategories();
+            } catch (error) {
+                alert(showApiError(error));
+                button.disabled = false;
+            }
+        }
+    });
+
+    el("newCategoryBtn").hidden = !podeCriarCategoria;
+    el("newCategoryBtn").addEventListener("click", openNew);
+    el("searchCategory").addEventListener("input", render);
+    el("filterStatus").addEventListener("change", render);
+    el("clearFilters").addEventListener("click", () => {
+        el("searchCategory").value = "";
+        el("filterStatus").value = "";
+        render();
+    });
+
+    await loadCategories();
+});
+</script>
+</body>
+</html>

@@ -199,12 +199,12 @@ REST_FRAMEWORK = {
 
 CORS_ALLOWED_ORIGINS = env.list(
     "CORS_ALLOWED_ORIGINS",
-    default=["http://127.0.0.1:5500"],
+    default=["http://127.0.0.1:5500", "http://127.0.0.1:5501", "http://localhost:5501", "http://127.0.0.1:5502"],
 )
 
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = env.list(
     "CSRF_TRUSTED_ORIGINS",
-    default=["http://127.0.0.1:5500"],
+    default=["http://127.0.0.1:5500", "http://127.0.0.1:5501", "http://localhost:5501", "http://127.0.0.1:5502"],
 )

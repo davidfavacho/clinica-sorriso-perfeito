@@ -53,10 +53,10 @@ class PermissoesIniciaisTests(TestCase):
 
     def test_nove_perfis_recebem_quantidade_aprovada_de_permissoes(self):
         perfis = [
-            ("ADMIN", Usuario.TipoUsuario.ADMINISTRADOR, None, 35),
+            ("ADMIN", Usuario.TipoUsuario.ADMINISTRADOR, None, 79),
             ("DENTISTA", Usuario.TipoUsuario.DENTISTA, None, 14),
             ("RECEP", Usuario.TipoUsuario.RECEPCIONISTA,
-             Colaborador.Cargo.RECEPCIONISTA, 9),
+             Colaborador.Cargo.RECEPCIONISTA, 16),
             ("ASB", Usuario.TipoUsuario.AUXILIAR,
              Colaborador.Cargo.ASB, 1),
             ("TSB", Usuario.TipoUsuario.AUXILIAR,
@@ -64,9 +64,9 @@ class PermissoesIniciaisTests(TestCase):
             ("AUXILIAR_ADMIN", Usuario.TipoUsuario.AUXILIAR,
              Colaborador.Cargo.AUXILIAR_ADMIN, 6),
             ("GERENTE", Usuario.TipoUsuario.AUXILIAR,
-             Colaborador.Cargo.GERENTE, 14),
+             Colaborador.Cargo.GERENTE, 29),
             ("FINANCEIRO", Usuario.TipoUsuario.AUXILIAR,
-             Colaborador.Cargo.FINANCEIRO, 12),
+             Colaborador.Cargo.FINANCEIRO, 46),
             ("SERVICOS_GERAIS", Usuario.TipoUsuario.AUXILIAR,
              Colaborador.Cargo.SERVICOS_GERAIS, 0),
         ]
@@ -153,9 +153,9 @@ class PermissoesIniciaisTests(TestCase):
             usuario=usuario,
         )
 
-        self.assertEqual(primeira_concessao, 9)
+        self.assertEqual(primeira_concessao, 16)
         self.assertEqual(segunda_concessao, 0)
-        self.assertEqual(usuario.user_permissions.count(), 9)
+        self.assertEqual(usuario.user_permissions.count(), 16)
         self.assertEqual(
             HistoricoPermissaoUsuario.objects.filter(
                 usuario_afetado=usuario
@@ -204,6 +204,7 @@ class PermissoesIniciaisTests(TestCase):
             }
         )
         financeiro = {
+            ("financeiro", "movimentacaocaixa", "view_movimentacaocaixa"),
             ("financeiro", "contareceber", "view_contareceber"),
             ("financeiro", "contareceber", "add_contareceber"),
             ("financeiro", "contareceber", "change_contareceber"),
@@ -235,7 +236,52 @@ class PermissoesIniciaisTests(TestCase):
                 paciente | agenda_basica | cancelamento | solicitacoes
                 | prontuario_leitura | odontograma_leitura
                 | financeiro | profissionais | colaboradores
-                | {("usuarios", "usuario", "view_usuario")}
+                | {
+                    ("financeiro", "unidade", "view_unidade"),
+                    ("financeiro", "unidade", "add_unidade"),
+                    ("financeiro", "unidade", "change_unidade"),
+                    ("odontograma", "procedimentoodontologico", "relatorio_procedimentoodontologico"),
+                    ("financeiro", "acessocaixa", "view_acessocaixa"),
+                    ("financeiro", "acessocaixa", "add_acessocaixa"),
+                    ("financeiro", "acessocaixa", "change_acessocaixa"),
+                    ("financeiro", "parcela", "add_parcela"),
+                    ("financeiro", "parcela", "change_parcela"),
+                    ("financeiro", "pagamento", "change_pagamento"),
+                    ("usuarios", "usuario", "view_usuario"),
+                    ("financeiro", "fornecedor", "view_fornecedor"),
+                    ("financeiro", "fornecedor", "add_fornecedor"),
+                    ("financeiro", "fornecedor", "change_fornecedor"),
+                    ("financeiro", "categoriadespesa", "view_categoriadespesa"),
+                    ("financeiro", "categoriadespesa", "add_categoriadespesa"),
+                    ("financeiro", "categoriadespesa", "change_categoriadespesa"),
+                    ("financeiro", "despesa", "view_despesa"),
+                    ("financeiro", "despesa", "add_despesa"),
+                    ("financeiro", "despesa", "change_despesa"),
+                    ("financeiro", "rateiodespesa", "view_rateiodespesa"),
+                    ("financeiro", "rateiodespesa", "add_rateiodespesa"),
+                    ("financeiro", "rateiodespesa", "change_rateiodespesa"),
+                    ("financeiro", "contapagar", "view_contapagar"),
+                    ("financeiro", "contapagar", "add_contapagar"),
+                    ("financeiro", "contapagar", "change_contapagar"),
+                    ("financeiro", "parcelapagar", "view_parcelapagar"),
+                    ("financeiro", "parcelapagar", "add_parcelapagar"),
+                    ("financeiro", "parcelapagar", "change_parcelapagar"),
+                    ("financeiro", "pagamentopagar", "view_pagamentopagar"),
+                    ("financeiro", "pagamentopagar", "add_pagamentopagar"),
+                    ("financeiro", "estornopagamentopagar", "view_estornopagamentopagar"),
+                    ("financeiro", "estornopagamentopagar", "add_estornopagamentopagar"),
+                    ("financeiro", "recebivelcartao", "view_recebivelcartao"),
+                    ("financeiro", "estornorecebivelcartao", "view_estornorecebivelcartao"),
+                    ("financeiro", "operadoracartao", "view_operadoracartao"),
+                    ("financeiro", "operadoracartao", "add_operadoracartao"),
+                    ("financeiro", "operadoracartao", "change_operadoracartao"),
+                    ("financeiro", "maquininha", "view_maquininha"),
+                    ("financeiro", "maquininha", "add_maquininha"),
+                    ("financeiro", "maquininha", "change_maquininha"),
+                    ("financeiro", "taxacartao", "view_taxacartao"),
+                    ("financeiro", "taxacartao", "add_taxacartao"),
+                    ("financeiro", "taxacartao", "change_taxacartao"),
+                }
             ),
             "DENTISTA": (
                 {("pacientes", "paciente", "view_paciente"),
@@ -244,7 +290,18 @@ class PermissoesIniciaisTests(TestCase):
                 | prontuario_leitura | evolucao_criacao
                 | odontograma_dentista
             ),
-            "RECEP": paciente | agenda_basica | cancelamento | solicitacoes,
+            "RECEP": (
+                paciente | agenda_basica | cancelamento | solicitacoes
+                | {
+                    ("financeiro", "procedimento", "view_procedimento"),
+                    ("financeiro", "contareceber", "view_contareceber"),
+                    ("financeiro", "alocacaopagamento", "view_alocacaopagamento"),
+                    ("financeiro", "alocacaopagamento", "add_alocacaopagamento"),
+                    ("financeiro", "pagamento", "add_pagamento"),
+                    ("financeiro", "parcela", "view_parcela"),
+                    ("financeiro", "pagamento", "view_pagamento"),
+                }
+            ),
             "ASB": {("agenda", "consulta", "view_consulta")},
             "TSB": {("agenda", "consulta", "view_consulta")},
             "AUXILIAR_ADMIN": paciente | agenda_basica,
@@ -253,15 +310,65 @@ class PermissoesIniciaisTests(TestCase):
                 | {
                     ("profissionais", "profissional", "view_profissional"),
                     ("colaboradores", "colaborador", "view_colaborador"),
+                    ("financeiro", "movimentacaocaixa", "view_movimentacaocaixa"),
+                    ("odontograma", "procedimentoodontologico", "relatorio_procedimentoodontologico"),
                     ("financeiro", "contareceber", "view_contareceber"),
                     ("financeiro", "pagamento", "view_pagamento"),
                     ("financeiro", "parcela", "view_parcela"),
                     ("financeiro", "alocacaopagamento", "view_alocacaopagamento"),
                     ("financeiro", "procedimento", "view_procedimento"),
+                    ("financeiro", "fornecedor", "view_fornecedor"),
+                    ("financeiro", "categoriadespesa", "view_categoriadespesa"),
+                    ("financeiro", "despesa", "view_despesa"),
+                    ("financeiro", "contapagar", "view_contapagar"),
+                    ("financeiro", "parcelapagar", "view_parcelapagar"),
+                    ("financeiro", "rateiodespesa", "view_rateiodespesa"),
+                    ("financeiro", "pagamentopagar", "view_pagamentopagar"),
+                    ("financeiro", "estornopagamentopagar", "view_estornopagamentopagar"),
+                    ("financeiro", "recebivelcartao", "view_recebivelcartao"),
+                    ("financeiro", "estornorecebivelcartao", "view_estornorecebivelcartao"),
+                    ("financeiro", "operadoracartao", "view_operadoracartao"),
+                    ("financeiro", "maquininha", "view_maquininha"),
+                    ("financeiro", "taxacartao", "view_taxacartao"),
                 }
             ),
             "FINANCEIRO": (
                 {("pacientes", "paciente", "view_paciente")} | financeiro
+                | {
+                    ("financeiro", "fornecedor", "view_fornecedor"),
+                    ("financeiro", "fornecedor", "add_fornecedor"),
+                    ("financeiro", "fornecedor", "change_fornecedor"),
+                    ("financeiro", "categoriadespesa", "view_categoriadespesa"),
+                    ("financeiro", "categoriadespesa", "add_categoriadespesa"),
+                    ("financeiro", "categoriadespesa", "change_categoriadespesa"),
+                    ("financeiro", "despesa", "view_despesa"),
+                    ("financeiro", "despesa", "add_despesa"),
+                    ("financeiro", "despesa", "change_despesa"),
+                    ("financeiro", "rateiodespesa", "view_rateiodespesa"),
+                    ("financeiro", "rateiodespesa", "add_rateiodespesa"),
+                    ("financeiro", "rateiodespesa", "change_rateiodespesa"),
+                    ("financeiro", "contapagar", "view_contapagar"),
+                    ("financeiro", "contapagar", "add_contapagar"),
+                    ("financeiro", "contapagar", "change_contapagar"),
+                    ("financeiro", "parcelapagar", "view_parcelapagar"),
+                    ("financeiro", "parcelapagar", "add_parcelapagar"),
+                    ("financeiro", "parcelapagar", "change_parcelapagar"),
+                    ("financeiro", "pagamentopagar", "view_pagamentopagar"),
+                    ("financeiro", "pagamentopagar", "add_pagamentopagar"),
+                    ("financeiro", "estornopagamentopagar", "view_estornopagamentopagar"),
+                    ("financeiro", "estornopagamentopagar", "add_estornopagamentopagar"),
+                    ("financeiro", "recebivelcartao", "view_recebivelcartao"),
+                    ("financeiro", "estornorecebivelcartao", "view_estornorecebivelcartao"),
+                    ("financeiro", "operadoracartao", "view_operadoracartao"),
+                    ("financeiro", "operadoracartao", "add_operadoracartao"),
+                    ("financeiro", "operadoracartao", "change_operadoracartao"),
+                    ("financeiro", "maquininha", "view_maquininha"),
+                    ("financeiro", "maquininha", "add_maquininha"),
+                    ("financeiro", "maquininha", "change_maquininha"),
+                    ("financeiro", "taxacartao", "view_taxacartao"),
+                    ("financeiro", "taxacartao", "add_taxacartao"),
+                    ("financeiro", "taxacartao", "change_taxacartao"),
+                }
             ),
             "SERVICOS_GERAIS": set(),
         }

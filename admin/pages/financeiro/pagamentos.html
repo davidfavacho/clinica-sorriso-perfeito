@@ -369,6 +369,17 @@
             padding: 20px;
         }
 
+        /* Rolagem vertical do formulário de recebimento */
+        #paymentModal .modal-body {
+            max-height: calc(100vh - 220px);
+            overflow-y: scroll;
+            overscroll-behavior: contain;
+        }
+
+        #paymentModal .modal-content {
+            max-height: calc(100vh - 2rem);
+        }
+
         .modal-footer {
             border-top: 1px solid #edf1f7;
             padding: 15px 20px;
@@ -505,6 +516,7 @@
             }
         }
     </style>
+    <script src="../../assets/js/config.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/auth-guard.js"></script>
 </head>
@@ -556,7 +568,7 @@
                     <div class="stat-icon icon-green">
                         <i class="bi bi-check-circle"></i>
                     </div>
-                    <div class="stat-label">Total recebido</div>
+                    <div class="stat-label">Total estornado</div>
                     <div class="stat-value" id="paidAmount">R$ 0,00</div>
                 </div>
 
@@ -564,7 +576,7 @@
                     <div class="stat-icon icon-yellow">
                         <i class="bi bi-clock-history"></i>
                     </div>
-                    <div class="stat-label">Total pendente</div>
+                    <div class="stat-label">Saldo em aberto</div>
                     <div class="stat-value" id="pendingAmount">R$ 0,00</div>
                 </div>
 
@@ -572,7 +584,7 @@
                     <div class="stat-icon icon-red">
                         <i class="bi bi-x-circle"></i>
                     </div>
-                    <div class="stat-label">Total cancelado</div>
+                    <div class="stat-label">Total líquido recebido</div>
                     <div class="stat-value" id="cancelledAmount">R$ 0,00</div>
                 </div>
 
@@ -604,12 +616,13 @@
                         </div>
 
                         <div>
-                            <label class="form-label" for="filterStatus">Situação</label>
+                            <label class="form-label" for="filterStatus">Situação da conta</label>
                             <select class="form-select" id="filterStatus">
                                 <option value="">Todas</option>
-                                <option value="Pago">Pago</option>
-                                <option value="Pendente">Pendente</option>
-                                <option value="Cancelado">Cancelado</option>
+                                <option value="PENDENTE">Pendente</option>
+                                <option value="PARCIAL">Parcial</option>
+                                <option value="PAGO">Paga</option>
+                                <option value="CANCELADO">Cancelada</option>
                             </select>
                         </div>
 
@@ -617,12 +630,11 @@
                             <label class="form-label" for="filterMethod">Forma de pagamento</label>
                             <select class="form-select" id="filterMethod">
                                 <option value="">Todas</option>
-                                <option value="Dinheiro">Dinheiro</option>
-                                <option value="Pix">Pix</option>
-                                <option value="Cartão de crédito">Cartão de crédito</option>
-                                <option value="Cartão de débito">Cartão de débito</option>
-                                <option value="Transferência">Transferência</option>
-                                <option value="Outro">Outro</option>
+                                <option value="DINHEIRO">Dinheiro</option>
+                                <option value="PIX">Pix</option>
+                                <option value="CREDITO">Cartão de crédito</option>
+                                <option value="DEBITO">Cartão de débito</option>
+                                <option value="TRANSFERENCIA">Transferência</option>
                             </select>
                         </div>
 
@@ -692,16 +704,6 @@
 
             </section>
 
-            <div class="notice-box">
-                <i class="bi bi-shield-lock"></i>
-                <div>
-                    <strong>Ambiente demonstrativo:</strong> os pagamentos são armazenados
-                    somente no navegador por meio do localStorage. Este módulo não realiza
-                    cobranças, transações bancárias ou integração com instituições financeiras.
-                    Utilize dados fictícios durante o desenvolvimento.
-                </div>
-            </div>
-
         </main>
 
         <div data-component="footer"></div>
@@ -736,59 +738,103 @@
                     <div class="notice-box">
                         <i class="bi bi-info-circle"></i>
                         <div>
-                            O registro nesta página é apenas administrativo.
-                            Salvar um pagamento não significa que uma transação financeira foi realizada.
+                            O recebimento será registrado no financeiro da clínica,
+                            vinculado a uma conta a receber e, quando aplicável,
+                            ao caixa ou à unidade responsável.
                         </div>
                     </div>
 
-                    <input type="hidden" id="paymentId">
+                    <div id="paymentError" class="alert alert-danger d-none" role="alert"></div>
 
-                    <h6 class="form-section-title">Identificação</h6>
+                    <h6 class="form-section-title">Conta a receber</h6>
 
                     <div class="row g-3">
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="formPatient">
-                                Paciente <span class="required-mark">*</span>
+                        <div class="col-12">
+                            <label class="form-label" for="formAccount">
+                                Conta em aberto <span class="required-mark">*</span>
                             </label>
-                            <select class="form-select" id="formPatient" required>
-                                <option value="">Selecione o paciente</option>
+                            <select class="form-select" id="formAccount" required>
+                                <option value="">Carregando contas disponíveis...</option>
                             </select>
+                            <small class="text-muted" id="accountBalanceHint">
+                                Selecione uma conta para consultar o saldo.
+                            </small>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label" for="formDescription">
-                                Descrição <span class="required-mark">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="formDescription"
-                                maxlength="150"
-                                placeholder="Ex.: Consulta odontológica"
-                                required
-                            >
+                            <label class="form-label" for="formPatient">Paciente</label>
+                            <input type="text" class="form-control" id="formPatient" readonly>
                         </div>
 
+                        <div class="col-md-6">
+                            <label class="form-label" for="formDescription">Descrição</label>
+                            <input type="text" class="form-control" id="formDescription" readonly>
+                        </div>
                     </div>
 
-                    <h6 class="form-section-title">Dados do pagamento</h6>
+                    <div id="installmentDetailsPanel" class="mt-3 d-none">
+                        <div class="card border">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <h6 class="mb-0 fw-bold">Parcelas desta conta</h6>
+                                    <small class="text-muted">Detalhamento do saldo por vencimento</small>
+                                </div>
+
+                                <div id="installmentDetailsEmpty" class="alert alert-light border mb-0 d-none">
+                                    Esta conta ainda não possui parcelas cadastradas.
+                                </div>
+
+                                <div id="installmentDetailsContent" class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Parcela</th>
+                                                <th>Vencimento</th>
+                                                <th class="text-end">Valor</th>
+                                                <th class="text-end">Pago</th>
+                                                <th class="text-end">Saldo</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="installmentDetailsBody"></tbody>
+                                    </table>
+                                </div>
+
+                                <div id="allocationPreview" class="mt-4 d-none">
+                                    <div class="border-top pt-3">
+                                        <h6 class="fw-bold mb-1">Prévia da distribuição do pagamento</h6>
+                                        <p class="text-muted small mb-3">
+                                            Simulação por ordem de vencimento. Nada será registrado até confirmar o pagamento.
+                                        </p>
+                                        <div id="allocationPreviewMessage" class="small mb-2"></div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm align-middle mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Parcela</th>
+                                                        <th class="text-end">Será aplicado</th>
+                                                        <th class="text-end">Saldo após pagamento</th>
+                                                        <th>Situação prevista</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="allocationPreviewBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="form-section-title">Dados do recebimento</h6>
 
                     <div class="row g-3">
-
                         <div class="col-md-4">
                             <label class="form-label" for="formAmount">
                                 Valor (R$) <span class="required-mark">*</span>
                             </label>
-                            <input
-                                type="number"
-                                class="form-control"
-                                id="formAmount"
-                                min="0.01"
-                                step="0.01"
-                                placeholder="0,00"
-                                required
-                            >
+                            <input type="number" class="form-control" id="formAmount"
+                                min="0.01" step="0.01" placeholder="0,00" required>
                         </div>
 
                         <div class="col-md-4">
@@ -799,63 +845,74 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label" for="formStatus">
-                                Situação <span class="required-mark">*</span>
-                            </label>
-                            <select class="form-select" id="formStatus" required>
-                                <option value="Pago">Pago</option>
-                                <option value="Pendente">Pendente</option>
-                                <option value="Cancelado">Cancelado</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
                             <label class="form-label" for="formMethod">
                                 Forma de pagamento <span class="required-mark">*</span>
                             </label>
                             <select class="form-select" id="formMethod" required>
                                 <option value="">Selecione</option>
-                                <option value="Dinheiro">Dinheiro</option>
-                                <option value="Pix">Pix</option>
-                                <option value="Cartão de crédito">Cartão de crédito</option>
-                                <option value="Cartão de débito">Cartão de débito</option>
-                                <option value="Transferência">Transferência</option>
-                                <option value="Outro">Outro</option>
+                                <option value="DINHEIRO">Dinheiro</option>
+                                <option value="PIX">Pix</option>
+                                <option value="DEBITO">Cartão de débito</option>
+                                <option value="CREDITO">Cartão de crédito</option>
+                                <option value="TRANSFERENCIA">Transferência bancária</option>
                             </select>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6 d-none" id="cashField">
+                            <label class="form-label" for="formCash">
+                                Caixa aberto <span class="required-mark">*</span>
+                            </label>
+                            <select class="form-select" id="formCash">
+                                <option value="">Selecione o caixa</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 d-none" id="unitField">
+                            <label class="form-label" for="formUnit">
+                                Unidade <span class="required-mark">*</span>
+                            </label>
+                            <select class="form-select" id="formUnit">
+                                <option value="">Selecione a unidade</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 d-none" id="machineField">
+                            <label class="form-label" for="formMachine">
+                                Maquininha <span class="required-mark">*</span>
+                            </label>
+                            <select class="form-select" id="formMachine">
+                                <option value="">Selecione a maquininha</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 d-none" id="installmentsField">
+                            <label class="form-label" for="formInstallments">
+                                Número de parcelas <span class="required-mark">*</span>
+                            </label>
+                            <input type="number" class="form-control" id="formInstallments"
+                                min="2" max="12" step="1" value="2">
+                        </div>
+
+                        <div class="col-12">
                             <label class="form-label" for="formReference">Referência (opcional)</label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="formReference"
-                                maxlength="100"
-                                placeholder="Ex.: Parcela ou observação interna"
-                            >
+                            <input type="text" class="form-control" id="formReference"
+                                maxlength="100" placeholder="Identificação ou referência do recebimento">
                         </div>
 
                         <div class="col-12">
                             <label class="form-label" for="formNotes">Observações</label>
-                            <textarea
-                                class="form-control"
-                                id="formNotes"
-                                rows="3"
-                                maxlength="1000"
-                                placeholder="Informações adicionais sobre o pagamento..."
-                            ></textarea>
+                            <textarea class="form-control" id="formNotes" rows="3"
+                                maxlength="1000" placeholder="Informações adicionais..."></textarea>
                         </div>
-
                     </div>
 
                     <div class="form-footer">
                         <button type="button" class="btn-light-custom" data-bs-dismiss="modal">
                             Cancelar
                         </button>
-
                         <button type="submit" class="btn-primary-custom">
                             <i class="bi bi-check-lg me-1"></i>
-                            Salvar pagamento
+                            Registrar recebimento
                         </button>
                     </div>
 
@@ -869,517 +926,923 @@
 
 </div>
 
+<div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="refundModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="refundModalTitle">Estornar pagamento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="refundForm">
+                <div class="modal-body">
+                    <div id="refundError" class="alert alert-danger d-none" role="alert"></div>
+                    <input type="hidden" id="refundPaymentId">
+                    <p id="refundPaymentInfo" class="text-muted"></p>
+                    <div class="mb-3">
+                        <label class="form-label" for="refundAmount">
+                            Valor do estorno (R$) <span class="required-mark">*</span>
+                        </label>
+                        <input type="number" class="form-control" id="refundAmount"
+                            min="0.01" step="0.01" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="refundReason">
+                            Motivo <span class="required-mark">*</span>
+                        </label>
+                        <textarea class="form-control" id="refundReason" rows="3"
+                            maxlength="1000" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-light-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-primary-custom">Confirmar estorno</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../../assets/js/admin.js"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
-            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+    "use strict";
 
-    // =========================================
-    // 1. CONFIGURAÇÕES
-    // =========================================
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
 
-    const STORAGE_KEY = "clinica_pagamentos";
+    const API = window.AdminAuth.requisicaoAPI;
+    const el = id => document.getElementById(id);
+    const possuiPermissao = codigo =>
+        window.AdminAuth.possuiPermissao(`financeiro.${codigo}`);
+    const ehAdmin = window.AdminAuth.possuiPerfil("ADMIN");
 
-    const modalElement = document.getElementById("paymentModal");
-    const paymentModal = new bootstrap.Modal(modalElement);
+    const paymentModal = new bootstrap.Modal(el("paymentModal"));
+    const refundModal = new bootstrap.Modal(el("refundModal"));
 
-    let payments = loadStorage(STORAGE_KEY, []);
-    let patients = loadStorage("clinica_pacientes", []);
+    let contas = [];
+    let parcelas = [];
+    let pagamentos = [];
+    let pacientes = [];
+    let estornos = [];
+    let contasCarregadas = false;
+    let parcelasCarregadas = false;
+    let estornosCarregados = false;
+    let caixas = [];
+    let unidades = [];
+    let maquininhas = [];
 
-    // =========================================
-    // 2. ARMAZENAMENTO
-    // =========================================
+    let saldoPorConta = new Map();
+    let contaPorId = new Map();
+    let pacientePorId = new Map();
+    let pagamentoPorId = new Map();
 
-    function loadStorage(key, fallback) {
-        try {
-            const value = localStorage.getItem(key);
-            return value ? JSON.parse(value) : fallback;
-        } catch (error) {
-            console.error("Erro ao carregar:", key, error);
-            return fallback;
+    const lista = resposta => {
+        const dados = Array.isArray(resposta) ? resposta : resposta?.results;
+        if (!Array.isArray(dados)) {
+            throw new Error("A API retornou uma lista em formato inesperado.");
+        }
+        return dados;
+    };
+
+    const dinheiro = valor => Number(valor || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+    const dataBR = valor => {
+        if (!valor) return "—";
+        const data = String(valor).slice(0, 10);
+        const partes = data.split("-");
+        return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : data;
+    };
+
+    const hoje = () => {
+        const agora = new Date();
+        const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 10);
+    };
+
+    const normalizarId = valor => String(valor ?? "");
+
+    const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
+
+    const mostrarErro = (id, mensagem) => {
+        const alvo = el(id);
+        if (!alvo) return;
+        alvo.textContent = mensagem;
+        alvo.classList.remove("d-none");
+    };
+
+    const limparErro = id => {
+        const alvo = el(id);
+        if (!alvo) return;
+        alvo.textContent = "";
+        alvo.classList.add("d-none");
+    };
+
+    const mensagemErro = erro => {
+        const dados = erro?.data || erro?.dados;
+        if (typeof dados === "string") return dados;
+        if (dados && typeof dados === "object") {
+            return Object.entries(dados).map(([campo, mensagens]) =>
+                `${campo}: ${Array.isArray(mensagens) ? mensagens.join(" ") : mensagens}`
+            ).join("\n");
+        }
+        return erro?.message || "Não foi possível concluir a operação.";
+    };
+
+    const atualizarSelect = (id, itens, textoVazio, rotulo) => {
+        const select = el(id);
+        if (!select) return;
+
+        select.innerHTML = `<option value="">${escapar(textoVazio)}</option>` +
+            itens.map(item =>
+                `<option value="${escapar(item.id)}">${escapar(rotulo(item))}</option>`
+            ).join("");
+    };
+
+    function calcularSaldos() {
+        saldoPorConta = new Map();
+
+        parcelas.forEach(parcela => {
+            const contaId = normalizarId(parcela.conta);
+            const saldo = Number(parcela.saldo_devedor || 0);
+            saldoPorConta.set(contaId, (saldoPorConta.get(contaId) || 0) + saldo);
+        });
+
+        contaPorId = new Map(contas.map(conta => [normalizarId(conta.id), conta]));
+        pacientePorId = new Map(pacientes.map(paciente => [normalizarId(paciente.id), paciente]));
+        pagamentoPorId = new Map(pagamentos.map(pagamento => [normalizarId(pagamento.id), pagamento]));
+    }
+
+    function nomePaciente(conta) {
+        const paciente = pacientePorId.get(normalizarId(conta?.paciente));
+        return paciente?.nome_completo || paciente?.nome || `Paciente #${conta?.paciente ?? "—"}`;
+    }
+
+    function statusConta(conta) {
+        const status = String(conta?.status || "").toUpperCase();
+        const nomes = {
+            PENDENTE: "Pendente",
+            PARCIAL: "Parcial",
+            PAGO: "Paga",
+            CANCELADO: "Cancelada"
+        };
+        return nomes[status] || status || "—";
+    }
+
+    function saldoConta(contaId) {
+        return Math.max(0, Number(saldoPorConta.get(normalizarId(contaId)) || 0));
+    }
+
+    function contasDisponiveis() {
+        return contas.filter(conta =>
+            !["PAGO", "CANCELADO"].includes(String(conta.status).toUpperCase()) &&
+            saldoConta(conta.id) > 0
+        );
+    }
+
+    function preencherContas() {
+        const disponiveis = contasDisponiveis();
+        atualizarSelect("formAccount", disponiveis,
+            disponiveis.length ? "Selecione a conta" : "Nenhuma conta com saldo em aberto",
+            conta => `${nomePaciente(conta)} — ${conta.descricao || "Conta"} — ${dinheiro(saldoConta(conta.id))}`
+        );
+    }
+
+    function atualizarCamposForma() {
+        const forma = el("formMethod").value;
+        const presencial = ["DINHEIRO", "PIX", "DEBITO", "CREDITO"].includes(forma);
+        const cartao = ["DEBITO", "CREDITO"].includes(forma);
+        const credito = forma === "CREDITO";
+        const transferencia = forma === "TRANSFERENCIA";
+
+        el("cashField").classList.toggle("d-none", !presencial);
+        el("machineField").classList.toggle("d-none", !cartao);
+        el("installmentsField").classList.toggle("d-none", !credito);
+        el("unitField").classList.toggle("d-none", !transferencia);
+
+        el("formCash").required = presencial;
+        el("formMachine").required = cartao;
+        el("formInstallments").required = credito;
+        el("formUnit").required = transferencia;
+
+        el("formMachine").disabled = !cartao;
+        el("formInstallments").disabled = !credito;
+        el("formUnit").disabled = !transferencia;
+
+        if (forma === "DEBITO") {
+            el("formInstallments").value = "1";
+            el("formInstallments").disabled = true;
+        } else if (!credito) {
+            el("formInstallments").value = "2";
+        }
+
+        atualizarMaquininhas();
+    }
+
+    function atualizarMaquininhas() {
+        const caixaId = el("formCash").value;
+        const caixa = caixas.find(item => normalizarId(item.id) === normalizarId(caixaId));
+        const unidadeId = caixa?.unidade;
+
+        const disponiveis = maquininhas.filter(item =>
+            item.ativo === true &&
+            (!unidadeId || normalizarId(item.unidade) === normalizarId(unidadeId))
+        );
+
+        atualizarSelect("formMachine", disponiveis,
+            disponiveis.length ? "Selecione a maquininha" : "Nenhuma maquininha ativa nesta unidade",
+            item => item.apelido || item.identificacao || item.operadora_nome || `Maquininha #${item.id}`
+        );
+    }
+
+    function renderizarIndicadores() {
+        const totalBruto = pagamentos.reduce(
+            (soma, item) => soma + Number(item.valor || 0), 0
+        );
+
+        el("totalAmount").textContent = dinheiro(totalBruto);
+
+        el("pendingAmount").textContent = parcelasCarregadas
+            ? dinheiro(parcelas.reduce(
+                (soma, item) => soma + Number(item.saldo_devedor || 0), 0
+            ))
+            : "—";
+
+        if (estornosCarregados) {
+            const totalEstornado = estornos.reduce(
+                (soma, item) => soma + Number(item.valor || 0), 0
+            );
+
+            el("paidAmount").textContent = dinheiro(totalEstornado);
+            el("cancelledAmount").textContent = dinheiro(
+                Math.max(0, totalBruto - totalEstornado)
+            );
+        } else {
+            el("paidAmount").textContent = "—";
+            el("cancelledAmount").textContent = "—";
         }
     }
 
-    function saveStorage() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(payments));
-            return true;
-        } catch (error) {
-            console.error("Erro ao salvar pagamentos:", error);
-            alert("Não foi possível salvar os dados neste navegador.");
-            return false;
-        }
-    }
+    function pagamentosFiltrados() {
+        const busca = el("searchPayment").value.trim().toLocaleLowerCase("pt-BR");
+        const status = el("filterStatus").value;
+        const forma = el("filterMethod").value;
+        const data = el("filterDate").value;
 
-    // =========================================
-    // 3. FUNÇÕES AUXILIARES
-    // =========================================
+        return pagamentos.filter(pagamento => {
+            const conta = contaPorId.get(normalizarId(pagamento.conta));
+            const paciente = nomePaciente(conta);
+            const descricao = conta?.descricao || "";
+            const texto = `${paciente} ${descricao} ${pagamento.referencia || ""}`.toLocaleLowerCase("pt-BR");
+            const statusContaAtual = String(conta?.status || "").toUpperCase();
 
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
-    }
-
-    function getValue(object, fields, fallback = "") {
-        for (const field of fields) {
-            const value = object?.[field];
-
-            if (value !== undefined && value !== null && String(value).trim() !== "") {
-                return String(value);
-            }
-        }
-
-        return fallback;
-    }
-
-    function getPatientName(patient) {
-        return getValue(patient, [
-            "nome",
-            "name",
-            "nomeCompleto",
-            "fullName",
-            "nome_completo",
-            "patient"
-        ], "Paciente não identificado");
-    }
-
-    function getPatientById(id) {
-        return patients.find(patient => String(patient.id) === String(id));
-    }
-
-    function normalizeId(value) {
-        return String(value ?? "");
-    }
-
-    function formatCurrency(value) {
-        return Number(value || 0).toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
+            return (!busca || texto.includes(busca)) &&
+                (!status || !contasCarregadas || statusContaAtual === status) &&
+                (!forma || pagamento.forma_pagamento === forma) &&
+                (!data || String(pagamento.data_pagamento || "").slice(0, 10) === data);
         });
     }
 
-    function formatDate(date) {
-        if (!date) return "—";
+    function renderizarPagamentos() {
+        const filtrados = pagamentosFiltrados();
 
-        const parts = String(date).split("-");
+        el("resultCount").textContent = `${filtrados.length} registro(s)`;
+        el("tableSubtitle").textContent = `${filtrados.length} recebimento(s) encontrado(s)`;
 
-        if (parts.length !== 3) return date;
+        if (!filtrados.length) {
+            el("paymentsTableBody").innerHTML =
+                '<tr><td colspan="7" class="text-center text-muted py-4">Nenhum recebimento encontrado.</td></tr>';
+            return;
+        }
 
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function getToday() {
-        const now = new Date();
-        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-        return local.toISOString().slice(0, 10);
-    }
-
-    function getStatusClass(status) {
-        if (status === "Pago") return "status-pago";
-        if (status === "Pendente") return "status-pendente";
-        return "status-cancelado";
-    }
-
-    function getMethodIcon(method) {
-        const icons = {
-            "Dinheiro": "bi-cash",
-            "Pix": "bi-qr-code",
-            "Cartão de crédito": "bi-credit-card",
-            "Cartão de débito": "bi-credit-card-2-front",
-            "Transferência": "bi-bank",
-            "Outro": "bi-wallet2"
+        const formas = {
+            DINHEIRO: "Dinheiro",
+            PIX: "Pix",
+            DEBITO: "Cartão de débito",
+            CREDITO: "Cartão de crédito",
+            TRANSFERENCIA: "Transferência"
         };
 
-        return icons[method] || "bi-wallet2";
+        el("paymentsTableBody").innerHTML = filtrados.map(pagamento => {
+            const conta = contaPorId.get(normalizarId(pagamento.conta));
+            const status = String(conta?.status || "").toUpperCase();
+            const classe = {
+                PENDENTE: "warning",
+                PARCIAL: "info",
+                PAGO: "success",
+                CANCELADO: "secondary"
+            }[status] || "secondary";
+
+            const acoes = possuiPermissao("change_pagamento")
+                ? `<button class="action-btn" type="button" title="Estornar pagamento"
+                    data-action="refund" data-id="${escapar(pagamento.id)}">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                   </button>`
+                : '<span class="text-muted">—</span>';
+
+            return `
+                <tr>
+                    <td>${escapar(nomePaciente(conta))}</td>
+                    <td>${escapar(conta?.descricao || "Conta a receber")}</td>
+                    <td>${dataBR(pagamento.data_pagamento)}</td>
+                    <td>${escapar(formas[pagamento.forma_pagamento] || pagamento.forma_pagamento || "—")}</td>
+                    <td>${dinheiro(pagamento.valor)}</td>
+                    <td><span class="badge bg-${classe}">${escapar(contasCarregadas ? statusConta(conta) : "Não disponível")}</span></td>
+                    <td class="no-print"><div class="action-buttons">${acoes}</div></td>
+                </tr>`;
+        }).join("");
     }
 
-    // =========================================
-    // 4. CARREGAR PACIENTES
-    // =========================================
-
-    function loadPatients() {
-        const select = document.getElementById("formPatient");
-
-        select.innerHTML = '<option value="">Selecione o paciente</option>';
-
-        patients.forEach(patient => {
-            const option = document.createElement("option");
-            option.value = patient.id;
-            option.textContent = getPatientName(patient);
-            select.appendChild(option);
-        });
+    function podeRegistrarPagamento() {
+        return possuiPermissao("add_pagamento") &&
+            possuiPermissao("view_contareceber") &&
+            possuiPermissao("view_parcela") &&
+            contasCarregadas &&
+            parcelasCarregadas;
     }
 
-    // =========================================
-    // 5. FILTRAR PAGAMENTOS
-    // =========================================
+    function atualizarAcessoNovoPagamento() {
+        const botao = el("newPaymentBtn");
+        const podeCriar = possuiPermissao("add_pagamento");
 
-    function getFilteredPayments() {
-        const search = document.getElementById("searchPayment")
-            .value.trim().toLowerCase();
+        botao.hidden = !podeCriar;
+        botao.disabled = podeCriar && !podeRegistrarPagamento();
 
-        const status = document.getElementById("filterStatus").value;
-        const method = document.getElementById("filterMethod").value;
-        const date = document.getElementById("filterDate").value;
+        botao.title = !podeCriar
+            ? "Você não possui permissão para registrar pagamentos."
+            : !podeRegistrarPagamento()
+                ? "É necessário ter acesso às contas a receber e às parcelas para registrar pagamentos."
+                : "";
+    }
 
-        return payments
-            .filter(payment => {
-                const matchesSearch = [
-                    payment.patient,
-                    payment.description,
-                    payment.reference
-                ].join(" ").toLowerCase().includes(search);
+    async function carregarDados() {
+        el("paymentsTableBody").innerHTML =
+            '<tr><td colspan="7" class="text-center py-4">Carregando dados financeiros...</td></tr>';
 
-                const matchesStatus = !status || payment.status === status;
-                const matchesMethod = !method || payment.method === method;
-                const matchesDate = !date || payment.date === date;
+        if (!possuiPermissao("view_pagamento")) {
+            throw new Error("Você não possui permissão para consultar pagamentos.");
+        }
 
-                return matchesSearch &&
-                    matchesStatus &&
-                    matchesMethod &&
-                    matchesDate;
-            })
+        const podeVerContas = possuiPermissao("view_contareceber");
+        const podeVerParcelas = possuiPermissao("view_parcela");
+        const podeVerPacientes =
+            window.AdminAuth.possuiPermissao("pacientes.view_paciente");
+        const podeVerEstornos = possuiPermissao("change_pagamento");
+
+        const requisicoes = await Promise.allSettled([
+            API("pagamentos/"),
+            podeVerContas ? API("contas-receber/") : Promise.resolve([]),
+            podeVerParcelas ? API("parcelas/") : Promise.resolve([]),
+            podeVerPacientes ? API("pacientes/") : Promise.resolve([]),
+            podeVerEstornos ? API("estornos/") : Promise.resolve([])
+        ]);
+
+        const [resultadoPagamentos, resultadoContas,
+            resultadoParcelas, resultadoPacientes, resultadoEstornos] = requisicoes;
+
+        if (resultadoPagamentos.status !== "fulfilled") {
+            throw resultadoPagamentos.reason;
+        }
+
+        pagamentos = lista(resultadoPagamentos.value);
+
+        const opcional = (resultado, permitido) => {
+            if (!permitido || resultado.status !== "fulfilled") {
+                return { dados: [], sucesso: false };
+            }
+
+            try {
+                return { dados: lista(resultado.value), sucesso: true };
+            } catch {
+                return { dados: [], sucesso: false };
+            }
+        };
+
+        const dadosContas = opcional(resultadoContas, podeVerContas);
+        const dadosParcelas = opcional(resultadoParcelas, podeVerParcelas);
+        const dadosPacientes = opcional(resultadoPacientes, podeVerPacientes);
+        const dadosEstornos = opcional(resultadoEstornos, podeVerEstornos);
+
+        contas = dadosContas.dados;
+        parcelas = dadosParcelas.dados;
+        pacientes = dadosPacientes.dados;
+        estornos = dadosEstornos.dados;
+        estornosCarregados = dadosEstornos.sucesso;
+
+        contasCarregadas = dadosContas.sucesso;
+        el("filterStatus").disabled = !contasCarregadas;
+        el("filterStatus").value = contasCarregadas
+            ? el("filterStatus").value
+            : "";
+        el("filterStatus").title = contasCarregadas
+            ? ""
+            : "Filtro indisponível sem acesso às contas a receber.";
+        parcelasCarregadas = dadosParcelas.sucesso;
+
+        calcularSaldos();
+        preencherContas();
+        renderizarIndicadores();
+        renderizarPagamentos();
+        atualizarAcessoNovoPagamento();
+    }
+
+    async function carregarOpcoesOperacionais() {
+        const [respostaCaixas] = await Promise.all([
+            API("caixas/abertos/")
+        ]);
+
+        caixas = lista(respostaCaixas);
+        atualizarSelect("formCash", caixas, "Selecione o caixa", caixa =>
+            `${caixa.unidade_nome || "Unidade"} — Caixa #${caixa.id} — ${caixa.responsavel_atual_nome || caixa.aberto_por_nome || "Aberto"}`
+        );
+
+        if (ehAdmin) {
+            const [respostaUnidades, respostaMaquininhas] = await Promise.all([
+                API("caixas/unidades-disponiveis/"),
+                API("maquininhas/")
+            ]);
+
+            unidades = lista(respostaUnidades);
+            maquininhas = lista(respostaMaquininhas);
+
+            atualizarSelect("formUnit", unidades, "Selecione a unidade", unidade =>
+                unidade.nome || unidade.codigo || `Unidade #${unidade.id}`
+            );
+        }
+    }
+
+    function parcelasDaConta(contaId) {
+        return parcelas
+            .filter(parcela => normalizarId(parcela.conta) === normalizarId(contaId))
             .sort((a, b) => {
-                return String(b.date || "").localeCompare(String(a.date || ""));
+                const vencimento = String(a.data_vencimento || "")
+                    .localeCompare(String(b.data_vencimento || ""));
+                if (vencimento !== 0) return vencimento;
+
+                const numero = Number(a.numero || 0) - Number(b.numero || 0);
+                if (numero !== 0) return numero;
+
+                return Number(a.id || 0) - Number(b.id || 0);
             });
     }
 
-    // =========================================
-    // 6. INDICADORES FINANCEIROS
-    // =========================================
-
-    function renderStats() {
-        const total = payments
-            .filter(item => item.status !== "Cancelado")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-        const paid = payments
-            .filter(item => item.status === "Pago")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-        const pending = payments
-            .filter(item => item.status === "Pendente")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-        const cancelled = payments
-            .filter(item => item.status === "Cancelado")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-        document.getElementById("totalAmount").textContent = formatCurrency(total);
-        document.getElementById("paidAmount").textContent = formatCurrency(paid);
-        document.getElementById("pendingAmount").textContent = formatCurrency(pending);
-        document.getElementById("cancelledAmount").textContent = formatCurrency(cancelled);
+    function rotuloStatusParcela(status) {
+        const opcoes = {
+            PENDENTE: { texto: "Pendente", classe: "bg-warning text-dark" },
+            PARCIAL: { texto: "Parcial", classe: "bg-info text-dark" },
+            PAGA: { texto: "Paga", classe: "bg-success" }
+        };
+        return opcoes[status] || { texto: status || "—", classe: "bg-secondary" };
     }
 
-    // =========================================
-    // 7. LISTAGEM
-    // =========================================
+    function renderizarParcelasConta() {
+        const contaId = el("formAccount").value;
+        const painel = el("installmentDetailsPanel");
+        const corpo = el("installmentDetailsBody");
+        const vazio = el("installmentDetailsEmpty");
+        const tabela = el("installmentDetailsContent");
+        const previa = el("allocationPreview");
 
-    function renderPayments() {
-        const list = getFilteredPayments();
-        const tbody = document.getElementById("paymentsTableBody");
+        if (!contaId) {
+            painel.classList.add("d-none");
+            previa.classList.add("d-none");
+            corpo.innerHTML = "";
+            return;
+        }
 
-        document.getElementById("resultCount").textContent =
-            `${list.length} ${list.length === 1 ? "registro" : "registros"}`;
+        painel.classList.remove("d-none");
+        const itens = parcelasDaConta(contaId);
 
-        document.getElementById("tableSubtitle").textContent =
-            "Registros encontrados conforme os filtros selecionados";
+        if (!itens.length) {
+            vazio.classList.remove("d-none");
+            tabela.classList.add("d-none");
+            previa.classList.add("d-none");
+            corpo.innerHTML = "";
+            return;
+        }
 
-        renderStats();
+        vazio.classList.add("d-none");
+        tabela.classList.remove("d-none");
+        previa.classList.remove("d-none");
 
-        if (list.length === 0) {
-            tbody.innerHTML = `
+        corpo.innerHTML = itens.map(parcela => {
+            const status = rotuloStatusParcela(parcela.status);
+            return `
                 <tr>
-                    <td colspan="7">
-                        <div class="empty-state">
-                            <i class="bi bi-wallet2"></i>
-                            <h3>Nenhum pagamento encontrado</h3>
-                            <p>Cadastre um pagamento ou ajuste os filtros.</p>
-                        </div>
-                    </td>
+                    <td>${escapar(parcela.numero ?? "—")}</td>
+                    <td>${escapar(dataBR(parcela.data_vencimento))}</td>
+                    <td class="text-end">${dinheiro(parcela.valor)}</td>
+                    <td class="text-end">${dinheiro(parcela.valor_pago)}</td>
+                    <td class="text-end fw-semibold">${dinheiro(parcela.saldo_devedor)}</td>
+                    <td><span class="badge ${status.classe}">${escapar(status.texto)}</span></td>
                 </tr>
             `;
+        }).join("");
 
+        atualizarPreviaAlocacao();
+    }
+
+    function atualizarPreviaAlocacao() {
+        const contaId = el("formAccount").value;
+        const painel = el("allocationPreview");
+        const mensagem = el("allocationPreviewMessage");
+        const corpo = el("allocationPreviewBody");
+
+        if (!contaId) {
+            painel.classList.add("d-none");
             return;
         }
 
-        tbody.innerHTML = list.map(payment => `
-            <tr>
-                <td>
-                    <div class="patient-cell">
-                        <div class="patient-avatar">
-                            <i class="bi bi-person"></i>
-                        </div>
-                        <div>
-                            <strong>${escapeHTML(payment.patient)}</strong>
-                            <small>ID: ${escapeHTML(payment.patientId)}</small>
-                        </div>
-                    </div>
-                </td>
+        const itens = parcelasDaConta(contaId);
+        if (!itens.length) {
+            painel.classList.add("d-none");
+            return;
+        }
 
-                <td>${escapeHTML(payment.description)}</td>
+        painel.classList.remove("d-none");
 
-                <td>${escapeHTML(formatDate(payment.date))}</td>
+        const valorInformado = Number(el("formAmount").value);
+        const valorCentavos = Number.isFinite(valorInformado)
+            ? Math.max(0, Math.round(valorInformado * 100))
+            : 0;
 
-                <td>
-                    <div class="payment-method">
-                        <i class="bi ${getMethodIcon(payment.method)}"></i>
-                        ${escapeHTML(payment.method)}
-                    </div>
-                </td>
+        if (valorCentavos <= 0) {
+            mensagem.className = "small mb-2 text-muted";
+            mensagem.textContent = "Informe o valor do recebimento para visualizar a distribuição.";
+            corpo.innerHTML = "";
+            return;
+        }
 
-                <td>
-                    <span class="payment-amount">
-                        ${escapeHTML(formatCurrency(payment.amount))}
-                    </span>
-                </td>
+        const saldoTotalCentavos = itens.reduce(
+            (total, parcela) => total + Math.max(0, Math.round(Number(parcela.saldo_devedor || 0) * 100)),
+            0
+        );
 
-                <td>
-                    <span class="status-badge ${getStatusClass(payment.status)}">
-                        ${escapeHTML(payment.status)}
-                    </span>
-                </td>
+        const excedeSaldo = valorCentavos > saldoTotalCentavos;
+        let restante = Math.min(valorCentavos, saldoTotalCentavos);
 
-                <td class="no-print">
-                    <div class="action-buttons">
+        mensagem.className = excedeSaldo
+            ? "small mb-2 text-danger"
+            : "small mb-2 text-success";
+        mensagem.textContent = excedeSaldo
+            ? `O valor informado excede o saldo da conta em ${dinheiro((valorCentavos - saldoTotalCentavos) / 100)}. Ajuste o valor antes de confirmar.`
+            : `Total a distribuir: ${dinheiro(valorCentavos / 100)}. Ordem: parcelas com vencimento mais antigo primeiro.`;
 
-                        <button
-                            class="action-btn"
-                            type="button"
-                            title="Editar"
-                            data-action="edit"
-                            data-id="${escapeHTML(payment.id)}"
-                        >
-                            <i class="bi bi-pencil"></i>
-                        </button>
+        corpo.innerHTML = itens.map(parcela => {
+            const saldoAntes = Math.max(
+                0,
+                Math.round(Number(parcela.saldo_devedor || 0) * 100)
+            );
+            const aplicado = Math.min(restante, saldoAntes);
+            restante -= aplicado;
 
-                        <button
-                            class="action-btn delete"
-                            type="button"
-                            title="Excluir"
-                            data-action="delete"
-                            data-id="${escapeHTML(payment.id)}"
-                        >
-                            <i class="bi bi-trash"></i>
-                        </button>
+            const saldoDepois = saldoAntes - aplicado;
+            let situacao = "Sem alteração";
+            let classe = "text-muted";
 
-                    </div>
-                </td>
-            </tr>
-        `).join("");
+            if (aplicado > 0 && saldoDepois === 0) {
+                situacao = "Será quitada";
+                classe = "text-success fw-semibold";
+            } else if (aplicado > 0) {
+                situacao = "Será parcial";
+                classe = "text-primary fw-semibold";
+            }
+
+            return `
+                <tr>
+                    <td>${escapar(parcela.numero ?? "—")}</td>
+                    <td class="text-end">${dinheiro(aplicado / 100)}</td>
+                    <td class="text-end">${dinheiro(saldoDepois / 100)}</td>
+                    <td class="${classe}">${situacao}</td>
+                </tr>
+            `;
+        }).join("");
     }
 
-    // =========================================
-    // 8. ABRIR NOVO PAGAMENTO
-    // =========================================
+    function atualizarContaSelecionada() {
+        const conta = contaPorId.get(normalizarId(el("formAccount").value));
+        if (!conta) {
+            el("formPatient").value = "";
+            el("formDescription").value = "";
+            el("accountBalanceHint").textContent = "Selecione uma conta para consultar o saldo.";
+            el("formAmount").removeAttribute("max");
+            renderizarParcelasConta();
+            return;
+        }
 
-    function openNewPayment() {
-        document.getElementById("paymentForm").reset();
-        document.getElementById("paymentId").value = "";
+        const saldo = saldoConta(conta.id);
+        el("formPatient").value = nomePaciente(conta);
+        el("formDescription").value = conta.descricao || "";
+        el("accountBalanceHint").textContent = `Saldo devedor atual: ${dinheiro(saldo)}.`;
+        el("formAmount").max = saldo.toFixed(2);
+        el("formAmount").value = saldo.toFixed(2);
 
-        document.getElementById("paymentModalTitle").textContent =
-            "Novo pagamento";
+        renderizarParcelasConta();
+        atualizarPreviaAlocacao();
+    }
 
-        document.getElementById("formDate").value = getToday();
-        document.getElementById("formStatus").value = "Pago";
+    async function abrirNovoPagamento() {
+        if (!podeRegistrarPagamento()) {
+            atualizarAcessoNovoPagamento();
+            mostrarErro(
+                "paymentError",
+                "Não é possível registrar pagamentos sem acesso às contas a receber e às parcelas."
+            );
+            return;
+        }
 
-        loadPatients();
+        limparErro("paymentError");
+        el("paymentForm").reset();
+        el("formDate").value = hoje();
+        el("formPatient").value = "";
+        el("formDescription").value = "";
+        el("accountBalanceHint").textContent = "Selecione uma conta para consultar o saldo.";
+
+        preencherContas();
+        atualizarContaSelecionada();
+        atualizarCamposForma();
+
+        try {
+            await carregarOpcoesOperacionais();
+        } catch (erro) {
+            mostrarErro("paymentError", `Falha ao carregar caixas, unidades ou maquininhas: ${mensagemErro(erro)}`);
+            return;
+        }
 
         paymentModal.show();
     }
 
-    // =========================================
-    // 9. EDITAR PAGAMENTO
-    // =========================================
+    async function registrarPagamento(evento) {
+        evento.preventDefault();
 
-    function editPayment(id) {
-        const payment = payments.find(item =>
-            normalizeId(item.id) === normalizeId(id)
-        );
-
-        if (!payment) {
-            alert("Pagamento não encontrado.");
+        if (!podeRegistrarPagamento()) {
+            mostrarErro(
+                "paymentError",
+                "Seu usuário não possui todas as permissões necessárias para registrar pagamentos."
+            );
             return;
         }
 
-        document.getElementById("paymentForm").reset();
+        limparErro("paymentError");
 
-        loadPatients();
+        const contaId = el("formAccount").value;
+        const forma = el("formMethod").value;
+        const valor = Number(el("formAmount").value);
+        const saldo = saldoConta(contaId);
 
-        document.getElementById("paymentId").value = payment.id;
-        document.getElementById("formPatient").value = payment.patientId;
-        document.getElementById("formDescription").value = payment.description;
-        document.getElementById("formAmount").value = payment.amount;
-        document.getElementById("formDate").value = payment.date;
-        document.getElementById("formStatus").value = payment.status;
-        document.getElementById("formMethod").value = payment.method;
-        document.getElementById("formReference").value = payment.reference || "";
-        document.getElementById("formNotes").value = payment.notes || "";
-
-        document.getElementById("paymentModalTitle").textContent =
-            "Editar pagamento";
-
-        paymentModal.show();
-    }
-
-    // =========================================
-    // 10. EXCLUIR PAGAMENTO
-    // =========================================
-
-    function deletePayment(id) {
-        const payment = payments.find(item =>
-            normalizeId(item.id) === normalizeId(id)
-        );
-
-        if (!payment) return;
-
-        const confirmed = confirm(
-            `Deseja realmente excluir o pagamento de ${payment.patient}?`
-        );
-
-        if (!confirmed) return;
-
-        payments = payments.filter(item =>
-            normalizeId(item.id) !== normalizeId(id)
-        );
-
-        if (saveStorage()) {
-            renderPayments();
-            alert("Pagamento excluído do armazenamento local.");
-        }
-    }
-
-    // =========================================
-    // 11. SALVAR PAGAMENTO
-    // =========================================
-
-    document.getElementById("paymentForm").addEventListener("submit", event => {
-        event.preventDefault();
-
-        const id = document.getElementById("paymentId").value;
-        const patientId = document.getElementById("formPatient").value;
-        const patient = getPatientById(patientId);
-
-        if (!patient) {
-            alert("Selecione um paciente válido.");
+        if (!contaId || !forma) {
+            mostrarErro("paymentError", "Selecione a conta e a forma de pagamento.");
             return;
         }
 
-        const amount = Number(document.getElementById("formAmount").value);
-
-        if (!Number.isFinite(amount) || amount <= 0) {
-            alert("Informe um valor válido maior que zero.");
+        if (!Number.isFinite(valor) || valor <= 0 || valor > saldo + 0.001) {
+            mostrarErro("paymentError", `Informe um valor maior que zero e até ${dinheiro(saldo)}.`);
             return;
         }
 
-        const existing = payments.find(item =>
-            normalizeId(item.id) === normalizeId(id)
-        );
-
-        const record = {
-            id: id || String(Date.now()),
-
-            patientId: patientId,
-            patient: getPatientName(patient),
-
-            description: document.getElementById("formDescription").value.trim(),
-            amount: amount,
-            date: document.getElementById("formDate").value,
-            status: document.getElementById("formStatus").value,
-            method: document.getElementById("formMethod").value,
-
-            reference: document.getElementById("formReference").value.trim(),
-            notes: document.getElementById("formNotes").value.trim(),
-
-            createdAt: existing?.createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString()
+        const payload = {
+            conta: Number(contaId),
+            valor: valor.toFixed(2),
+            forma_pagamento: forma,
+            data_pagamento: el("formDate").value,
+            referencia: el("formReference").value.trim(),
+            observacoes: el("formNotes").value.trim()
         };
 
-        if (!record.date || !record.description || !record.method) {
-            alert("Preencha todos os campos obrigatórios.");
+        if (!payload.data_pagamento) {
+            mostrarErro("paymentError", "Informe a data do recebimento.");
             return;
         }
 
-        if (existing) {
-            payments = payments.map(item =>
-                normalizeId(item.id) === normalizeId(id) ? record : item
-            );
-        } else {
-            payments.push(record);
+        if (["DINHEIRO", "PIX", "DEBITO", "CREDITO"].includes(forma)) {
+            if (!el("formCash").value) {
+                mostrarErro("paymentError", "Selecione uma sessão de caixa aberta.");
+                return;
+            }
+            payload.caixa_id = Number(el("formCash").value);
         }
 
-        if (!saveStorage()) return;
+        if (forma === "TRANSFERENCIA") {
+            if (!ehAdmin || !el("formUnit").value) {
+                mostrarErro("paymentError", "Selecione uma unidade válida para a transferência.");
+                return;
+            }
+            payload.unidade_id = Number(el("formUnit").value);
+        }
 
-        renderPayments();
-        paymentModal.hide();
+        if (["DEBITO", "CREDITO"].includes(forma)) {
+            if (!ehAdmin || !el("formMachine").value) {
+                mostrarErro("paymentError", "Selecione uma maquininha ativa.");
+                return;
+            }
+            payload.maquininha_id = Number(el("formMachine").value);
+        }
 
-        alert(existing
-            ? "Pagamento atualizado no armazenamento local."
-            : "Pagamento cadastrado no armazenamento local."
+        if (forma === "CREDITO") {
+            const quantidade = Number(el("formInstallments").value);
+            if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 12) {
+                mostrarErro("paymentError", "Informe uma quantidade válida de parcelas.");
+                return;
+            }
+            payload.numero_parcelas = quantidade;
+        }
+
+        const botao = el("paymentForm").querySelector('[type="submit"]');
+        botao.disabled = true;
+
+        try {
+            await API("pagamentos/", {
+                method: "POST",
+                body: payload
+            });
+
+            paymentModal.hide();
+            await carregarDados();
+        } catch (erro) {
+            mostrarErro("paymentError", mensagemErro(erro));
+        } finally {
+            botao.disabled = false;
+        }
+    }
+
+    function saldoEstornavel(pagamento) {
+        const totalEstornado = estornos
+            .filter(item =>
+                normalizarId(item.pagamento) === normalizarId(pagamento.id)
+            )
+            .reduce((total, item) => total + Number(item.valor || 0), 0);
+
+        return Math.max(
+            0,
+            Math.round((Number(pagamento.valor) - totalEstornado) * 100) / 100
         );
+    }
+
+    function abrirEstorno(id) {
+        const pagamento = pagamentoPorId.get(normalizarId(id));
+        if (!pagamento) return;
+
+        limparErro("refundError");
+        el("refundForm").reset();
+
+        const campoValor = el("refundAmount");
+        const botao = el("refundForm").querySelector('[type="submit"]');
+
+        el("refundPaymentId").value = pagamento.id;
+        el("refundPaymentInfo").textContent =
+            `Pagamento original: ${dinheiro(pagamento.valor)} em ${dataBR(pagamento.data_pagamento)}.`;
+
+        campoValor.disabled = false;
+        botao.disabled = false;
+
+        if (!estornosCarregados) {
+            campoValor.value = "";
+            campoValor.removeAttribute("max");
+            campoValor.disabled = true;
+            botao.disabled = true;
+            mostrarErro(
+                "refundError",
+                "Não foi possível carregar o histórico de estornos. Atualize os dados antes de tentar novamente."
+            );
+            refundModal.show();
+            return;
+        }
+
+        const saldo = saldoEstornavel(pagamento);
+
+        campoValor.min = "0.01";
+        campoValor.max = saldo.toFixed(2);
+        campoValor.value = saldo.toFixed(2);
+
+        if (saldo <= 0) {
+            campoValor.disabled = true;
+            botao.disabled = true;
+            mostrarErro(
+                "refundError",
+                "Este pagamento já foi totalmente estornado."
+            );
+        }
+
+        refundModal.show();
+    }
+
+    async function registrarEstorno(evento) {
+        evento.preventDefault();
+        limparErro("refundError");
+
+        const id = el("refundPaymentId").value;
+        const valor = Number(el("refundAmount").value);
+        const motivo = el("refundReason").value.trim();
+        const pagamento = pagamentoPorId.get(normalizarId(id));
+
+        if (!estornosCarregados) {
+            mostrarErro(
+                "refundError",
+                "O histórico de estornos não está disponível. Atualize os dados antes de continuar."
+            );
+            return;
+        }
+
+        const saldo = pagamento ? saldoEstornavel(pagamento) : 0;
+
+        if (!pagamento || !Number.isFinite(valor) || valor <= 0 ||
+            valor > saldo || !motivo) {
+            mostrarErro(
+                "refundError",
+                `Confira o valor. O saldo ainda estornável é ${dinheiro(saldo)}. Informe também o motivo.`
+            );
+            return;
+        }
+
+        const botao = el("refundForm").querySelector('[type="submit"]');
+        botao.disabled = true;
+
+        try {
+            await API(`pagamentos/${encodeURIComponent(id)}/estornar/`, {
+                method: "POST",
+                body: { valor: valor.toFixed(2), motivo }
+            });
+
+            refundModal.hide();
+            await carregarDados();
+        } catch (erro) {
+            mostrarErro("refundError", mensagemErro(erro));
+        } finally {
+            botao.disabled = false;
+        }
+    }
+
+    function configurarPermissoes() {
+        if (!ehAdmin) {
+            ["DEBITO", "CREDITO", "TRANSFERENCIA"].forEach(valor => {
+                const opcao = el("formMethod").querySelector(`option[value="${valor}"]`);
+                if (opcao) opcao.remove();
+            });
+        }
+
+        const cartoesPermitidos = ehAdmin && possuiPermissao("add_pagamento");
+        if (!cartoesPermitidos) {
+            ["DEBITO", "CREDITO"].forEach(valor => {
+                const opcao = el("formMethod").querySelector(`option[value="${valor}"]`);
+                if (opcao) opcao.remove();
+            });
+        }
+
+        const transferencia = ehAdmin && possuiPermissao("add_pagamento");
+        if (!transferencia) {
+            const opcao = el("formMethod").querySelector('option[value="TRANSFERENCIA"]');
+            if (opcao) opcao.remove();
+        }
+
+        atualizarAcessoNovoPagamento();
+    }
+
+    el("newPaymentBtn").addEventListener("click", abrirNovoPagamento);
+    el("paymentForm").addEventListener("submit", registrarPagamento);
+    el("refundForm").addEventListener("submit", registrarEstorno);
+    el("formMethod").addEventListener("change", atualizarCamposForma);
+    el("formCash").addEventListener("change", atualizarMaquininhas);
+    el("formAccount").addEventListener("change", atualizarContaSelecionada);
+    el("formAmount").addEventListener("input", atualizarPreviaAlocacao);
+
+    el("searchPayment").addEventListener("input", renderizarPagamentos);
+    el("filterStatus").addEventListener("change", renderizarPagamentos);
+    el("filterMethod").addEventListener("change", renderizarPagamentos);
+    el("filterDate").addEventListener("change", renderizarPagamentos);
+
+    el("clearFilters").addEventListener("click", () => {
+        el("searchPayment").value = "";
+        el("filterStatus").value = "";
+        el("filterMethod").value = "";
+        el("filterDate").value = "";
+        renderizarPagamentos();
     });
 
-    // =========================================
-    // 12. EVENTOS
-    // =========================================
+    el("paymentsTableBody").addEventListener("click", evento => {
+        const botao = evento.target.closest("[data-action='refund']");
+        if (botao && possuiPermissao("change_pagamento")) {
+            abrirEstorno(botao.dataset.id);
+        }
+    });
 
-    document.getElementById("newPaymentBtn")
-        .addEventListener("click", openNewPayment);
+    configurarPermissoes();
+    atualizarCamposForma();
 
-    document.getElementById("searchPayment")
-        .addEventListener("input", renderPayments);
-
-    document.getElementById("filterStatus")
-        .addEventListener("change", renderPayments);
-
-    document.getElementById("filterMethod")
-        .addEventListener("change", renderPayments);
-
-    document.getElementById("filterDate")
-        .addEventListener("change", renderPayments);
-
-    document.getElementById("clearFilters")
-        .addEventListener("click", () => {
-            document.getElementById("searchPayment").value = "";
-            document.getElementById("filterStatus").value = "";
-            document.getElementById("filterMethod").value = "";
-            document.getElementById("filterDate").value = "";
-
-            renderPayments();
-        });
-
-    document.getElementById("paymentsTableBody")
-        .addEventListener("click", event => {
-            const button = event.target.closest("[data-action]");
-
-            if (!button) return;
-
-            const action = button.dataset.action;
-            const id = button.dataset.id;
-
-            if (action === "edit") {
-                editPayment(id);
-            }
-
-            if (action === "delete") {
-                deletePayment(id);
-            }
-        });
-
-    // =========================================
-    // 13. INICIALIZAÇÃO
-    // =========================================
-
-    loadPatients();
-    renderPayments();
-
+    try {
+        await carregarDados();
+    } catch (erro) {
+        el("paymentsTableBody").innerHTML =
+            `<tr><td colspan="7" class="text-center text-danger py-4">${escapar(mensagemErro(erro))}</td></tr>`;
+    }
 });
 </script>
 

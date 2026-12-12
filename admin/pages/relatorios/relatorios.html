@@ -397,6 +397,7 @@
             }
         }
     </style>
+    <script src="../../assets/js/config.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/auth-guard.js"></script>
 </head>
@@ -456,7 +457,7 @@
                             <option value="last30">Últimos 30 dias</option>
                             <option value="last90">Últimos 90 dias</option>
                             <option value="year">Este ano</option>
-                            <option value="all">Todo o período</option>
+                            <option value="all">Últimos 12 meses</option>
                             <option value="custom">Personalizado</option>
                         </select>
                     </div>
@@ -490,36 +491,36 @@
                     <div class="stat-icon icon-blue">
                         <i class="bi bi-currency-dollar"></i>
                     </div>
-                    <div class="stat-label">Receitas registradas</div>
+                    <div class="stat-label">Recebimentos líquidos</div>
                     <div class="stat-value" id="revenueValue">R$ 0,00</div>
-                    <div class="stat-description">Pagamentos registrados no período</div>
+                    <div class="stat-description">Recebimentos menos estornos</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon icon-red">
                         <i class="bi bi-wallet2"></i>
                     </div>
-                    <div class="stat-label">Despesas registradas</div>
+                    <div class="stat-label">Pagamentos líquidos a fornecedores</div>
                     <div class="stat-value" id="expenseValue">R$ 0,00</div>
-                    <div class="stat-description">Despesas cadastradas no período</div>
+                    <div class="stat-description">Pagamentos efetivos menos devoluções</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon icon-green">
                         <i class="bi bi-graph-up-arrow"></i>
                     </div>
-                    <div class="stat-label">Saldo operacional</div>
+                    <div class="stat-label">Resultado líquido (caixa)</div>
                     <div class="stat-value" id="balanceValue">R$ 0,00</div>
-                    <div class="stat-description">Receitas menos despesas registradas</div>
+                    <div class="stat-description">Recebimentos líquidos menos pagamentos líquidos</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon icon-purple">
                         <i class="bi bi-calendar-check"></i>
                     </div>
-                    <div class="stat-label">Consultas realizadas</div>
+                    <div class="stat-label">Atividade clínica</div>
                     <div class="stat-value" id="appointmentsValue">0</div>
-                    <div class="stat-description">Consultas concluídas no período</div>
+                    <div class="stat-description">Consultas agendadas ou procedimentos concluídos</div>
                 </div>
 
             </section>
@@ -531,7 +532,7 @@
                 <div class="report-card">
 
                     <div class="report-card-header">
-                        <h2>Receitas e despesas</h2>
+                        <h2>Recebimentos e pagamentos</h2>
                         <span class="text-muted small">Evolução mensal</span>
                     </div>
 
@@ -578,7 +579,7 @@
                 <div class="report-card-header">
                     <h2>
                         <i class="bi bi-calendar2-week text-primary me-2"></i>
-                        Resumo de consultas
+                        Resumo da atividade clínica
                     </h2>
                     <span class="text-muted small">Por situação</span>
                 </div>
@@ -642,10 +643,14 @@
             <div class="notice-box">
                 <i class="bi bi-info-circle"></i>
                 <div>
-                    <strong>Importante:</strong> os relatórios utilizam os dados disponíveis
-                    no localStorage deste navegador. Caso os módulos ainda não tenham registros
-                    ou utilizem estruturas diferentes, alguns indicadores poderão aparecer zerados.
-                    Os resultados são demonstrativos e não representam uma contabilidade oficial.
+                    <strong>Critérios dos relatórios:</strong>
+                    os dados financeiros vêm da API e seguem regime de caixa:
+                    recebimentos líquidos menos pagamentos líquidos a fornecedores.
+                    Estornos são considerados pelas datas próprias e movimentações de
+                    caixa não são somadas novamente. A produção clínica considera
+                    procedimentos concluídos pela data de realização. A agenda, quando
+                    disponível, é apresentada separadamente pela data agendada.
+                    Os indicadores são agregados e não exibem dados pessoais de pacientes.
                 </div>
             </div>
 
@@ -665,45 +670,34 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
-            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
 
-    // =========================================
-    // 1. CONFIGURAÇÕES
-    // =========================================
-
-    const STORAGE = {
-        payments: "clinica_pagamentos",
-        expenses: "clinica_despesas",
-        appointments: "clinica_consultas"
-    };
+    const $ = id => document.getElementById(id);
 
     let financialChart = null;
     let appointmentsChart = null;
+    let financialData = null;
+    let clinicalData = null;
+    let period = { start: "", end: "" };
 
-    let reportData = {
-        payments: [],
-        expenses: [],
-        appointments: []
-    };
+    const notice = document.querySelector(".notice-box");
+    const applyButton = $("applyFilters");
 
-    let period = {
-        start: "",
-        end: ""
-    };
+    function todayISO() {
+        const d = new Date();
+        return [
+            d.getFullYear(),
+            String(d.getMonth() + 1).padStart(2, "0"),
+            String(d.getDate()).padStart(2, "0")
+        ].join("-");
+    }
 
-    // =========================================
-    // 2. FUNÇÕES AUXILIARES
-    // =========================================
-
-    function loadStorage(key) {
-        try {
-            const value = localStorage.getItem(key);
-            const parsed = value ? JSON.parse(value) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            console.error("Erro ao ler:", key, error);
-            return [];
-        }
+    function dateISO(d) {
+        return [
+            d.getFullYear(),
+            String(d.getMonth() + 1).padStart(2, "0"),
+            String(d.getDate()).padStart(2, "0")
+        ].join("-");
     }
 
     function formatCurrency(value) {
@@ -713,485 +707,216 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    function formatDate(date) {
-        if (!date) return "—";
-
-        const parts = String(date).split("-");
-
-        if (parts.length !== 3) return date;
-
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function parseDate(value) {
-        if (!value) return null;
-
-        const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
-
-        if (match) {
-            const date = new Date(
-                Number(match[1]),
-                Number(match[2]) - 1,
-                Number(match[3])
-            );
-
-            if (
-                date.getFullYear() !== Number(match[1]) ||
-                date.getMonth() !== Number(match[2]) - 1 ||
-                date.getDate() !== Number(match[3])
-            ) return null;
-
-            return date;
-        }
-
-        const date = new Date(value);
-
-        return Number.isNaN(date.getTime()) ? null : date;
-    }
-
-    function toISODate(date) {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-    }
-
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
+            "'": "&#39;"
+        })[char]);
     }
 
-    function getFirst(object, keys, fallback = "") {
-        for (const key of keys) {
-            const value = object?.[key];
-
-            if (value !== undefined && value !== null && value !== "") {
-                return value;
-            }
-        }
-
-        return fallback;
+    function formatMonth(value) {
+        const [year, month] = String(value).split("-").map(Number);
+        if (!year || !month) return String(value);
+        return new Date(year, month - 1, 1).toLocaleDateString("pt-BR", {
+            month: "short",
+            year: "2-digit"
+        });
     }
 
-    function getAmount(item) {
-        const raw = getFirst(item, [
-            "amount",
-            "valor",
-            "value",
-            "total",
-            "price"
-        ], 0);
-
-        if (typeof raw === "string") {
-            const normalized = raw
-                .replace(/\s/g, "")
-                .replace(/^R\$\s?/, "")
-                .replace(/\./g, "")
-                .replace(",", ".");
-
-            const parsed = Number(normalized);
-
-            return Number.isFinite(parsed) ? parsed : 0;
-        }
-
-        const value = Number(raw);
-
-        return Number.isFinite(value) ? value : 0;
+    function setNotice(message, isError = false) {
+        if (!notice) return;
+        notice.innerHTML = `
+            <i class="bi bi-${isError ? "exclamation-triangle" : "info-circle"}"></i>
+            <div>${escapeHTML(message)}</div>
+        `;
+        notice.style.borderColor = isError ? "#dc2626" : "";
     }
-
-    function getStatus(item) {
-        return String(getFirst(item, [
-            "status",
-            "situacao",
-            "situation"
-        ], "")).trim();
-    }
-
-    function getDate(item, keys) {
-        const value = getFirst(item, keys, "");
-        const parsed = parseDate(value);
-
-        return parsed ? toISODate(parsed) : "";
-    }
-
-    function isInsidePeriod(date) {
-        if (!date) return false;
-
-        return date >= period.start && date <= period.end;
-    }
-
-    // =========================================
-    // 3. DEFINIR PERÍODO
-    // =========================================
 
     function setPreset(preset) {
-        const today = new Date();
-        let start = new Date(today);
-        let end = new Date(today);
+        const now = new Date();
+        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let start;
 
-        if (preset === "month") {
-            start = new Date(today.getFullYear(), today.getMonth(), 1);
+        switch (preset) {
+            case "month":
+                start = new Date(now.getFullYear(), now.getMonth(), 1);
+                break;
+            case "lastMonth":
+                start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                end.setDate(0);
+                break;
+            case "last30":
+                start = new Date(end);
+                start.setDate(start.getDate() - 29);
+                break;
+            case "last90":
+                start = new Date(end);
+                start.setDate(start.getDate() - 89);
+                break;
+            case "year":
+                start = new Date(now.getFullYear(), 0, 1);
+                break;
+            case "all":
+                start = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+                break;
+            default:
+                return;
         }
 
-        if (preset === "lastMonth") {
-            start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-            end = new Date(today.getFullYear(), today.getMonth(), 0);
-        }
-
-        if (preset === "last30") {
-            start.setDate(today.getDate() - 29);
-        }
-
-        if (preset === "last90") {
-            start.setDate(today.getDate() - 89);
-        }
-
-        if (preset === "year") {
-            start = new Date(today.getFullYear(), 0, 1);
-        }
-
-        if (preset === "all") {
-            const dates = [
-                ...loadStorage(STORAGE.payments),
-                ...loadStorage(STORAGE.expenses),
-                ...loadStorage(STORAGE.appointments)
-            ].map(item => {
-                return getDate(item, [
-                    "date",
-                    "data",
-                    "dueDate",
-                    "paymentDate",
-                    "dataPagamento",
-                    "createdAt"
-                ]);
-            }).filter(Boolean).sort();
-
-            start = dates.length
-                ? parseDate(dates[0])
-                : new Date(today.getFullYear(), 0, 1);
-
-            end = new Date(today);
-        }
-
-        period.start = toISODate(start);
-        period.end = toISODate(end);
-
-        document.getElementById("startDate").value = period.start;
-        document.getElementById("endDate").value = period.end;
-
+        period.start = dateISO(start);
+        period.end = dateISO(end);
+        $("startDate").value = period.start;
+        $("endDate").value = period.end;
         updatePeriodLabel();
     }
 
     function updatePeriodLabel() {
-        document.getElementById("periodLabel").textContent =
-            `${formatDate(period.start)} até ${formatDate(period.end)}`;
+        $("periodLabel").textContent =
+            `${period.start.split("-").reverse().join("/")} até ` +
+            `${period.end.split("-").reverse().join("/")}`;
     }
 
-    // =========================================
-    // 4. CARREGAR DADOS
-    // =========================================
-
-    function loadReportData() {
-        reportData.payments = loadStorage(STORAGE.payments);
-        reportData.expenses = loadStorage(STORAGE.expenses);
-        reportData.appointments = loadStorage(STORAGE.appointments);
+    function showLoading() {
+        $("revenueValue").textContent = "Carregando...";
+        $("expenseValue").textContent = "Carregando...";
+        $("balanceValue").textContent = "Carregando...";
+        $("appointmentsValue").textContent = "Carregando...";
+        $("financialSummaryBody").innerHTML =
+            '<tr><td colspan="3">Consultando API...</td></tr>';
+        $("appointmentSummaryBody").innerHTML =
+            '<tr><td colspan="3">Consultando API...</td></tr>';
     }
 
-    // =========================================
-    // 5. FILTRAR DADOS
-    // =========================================
+    function renderFinancialIndicators(data) {
+        const resumo = data.resumo || {};
+        const revenue = Number(resumo.recebimentos_liquidos || 0);
+        const expenses = Number(resumo.pagamentos_fornecedores_liquidos || 0);
+        const balance = Number(resumo.resultado_liquido || 0);
 
-    function filterRecords(records, keys) {
-        return records.filter(item => {
-            const date = getDate(item, keys);
-            return isInsidePeriod(date);
-        });
+        $("revenueValue").textContent = formatCurrency(revenue);
+        $("expenseValue").textContent = formatCurrency(expenses);
+        $("balanceValue").textContent = formatCurrency(balance);
+        $("balanceValue").style.color = balance >= 0 ? "#15803d" : "#dc2626";
+
+        return { revenue, expenses, balance };
     }
-
-    function getFilteredData() {
-        return {
-            payments: filterRecords(reportData.payments, [
-                "paymentDate",
-                "dataPagamento",
-                "date",
-                "data",
-                "createdAt"
-            ]),
-
-            expenses: filterRecords(reportData.expenses, [
-                "paymentDate",
-                "dueDate",
-                "date",
-                "data",
-                "createdAt"
-            ]),
-
-            appointments: filterRecords(reportData.appointments, [
-                "date",
-                "data",
-                "appointmentDate"
-            ])
-        };
-    }
-
-    // =========================================
-    // 6. INDICADORES
-    // =========================================
-
-    function renderIndicators(data) {
-        const revenue = data.payments
-            .filter(item => {
-                const status = getStatus(item).toLowerCase();
-                return !status || [
-                    "pago",
-                    "paga",
-                    "concluído",
-                    "concluido",
-                    "recebido",
-                    "confirmado"
-                ].includes(status);
-            })
-            .reduce((sum, item) => sum + getAmount(item), 0);
-
-        const expenses = data.expenses
-            .filter(item => getStatus(item).toLowerCase() !== "cancelado")
-            .reduce((sum, item) => sum + getAmount(item), 0);
-
-        const balance = revenue - expenses;
-
-        const completed = data.appointments.filter(item => {
-            const status = getStatus(item).toLowerCase();
-
-            return [
-                "concluída",
-                "concluida",
-                "realizada",
-                "finalizada",
-                "concluído",
-                "concluido"
-            ].includes(status);
-        }).length;
-
-        document.getElementById("revenueValue").textContent =
-            formatCurrency(revenue);
-
-        document.getElementById("expenseValue").textContent =
-            formatCurrency(expenses);
-
-        document.getElementById("balanceValue").textContent =
-            formatCurrency(balance);
-
-        document.getElementById("balanceValue").style.color =
-            balance >= 0 ? "#15803d" : "#dc2626";
-
-        document.getElementById("appointmentsValue").textContent =
-            completed.toLocaleString("pt-BR");
-
-        return { revenue, expenses, balance, completed };
-    }
-
-    // =========================================
-    // 7. GRÁFICO FINANCEIRO
-    // =========================================
 
     function renderFinancialChart(data) {
-        const months = [];
-        const revenueByMonth = [];
-        const expensesByMonth = [];
-
-        const start = parseDate(period.start);
-        const end = parseDate(period.end);
-
-        if (!start || !end) return;
-
-        const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
-        const last = new Date(end.getFullYear(), end.getMonth(), 1);
-
-        while (cursor <= last && months.length < 24) {
-            const year = cursor.getFullYear();
-            const month = cursor.getMonth();
-
-            months.push(
-                cursor.toLocaleDateString("pt-BR", {
-                    month: "short",
-                    year: "2-digit"
-                })
-            );
-
-            const monthlyRevenue = data.payments
-                .filter(item => {
-                    const date = getDate(item, [
-                        "paymentDate",
-                        "dataPagamento",
-                        "date",
-                        "data",
-                        "createdAt"
-                    ]);
-
-                    if (!date) return false;
-
-                    const parsed = parseDate(date);
-
-                    const status = getStatus(item).toLowerCase();
-
-                    const paid = !status || [
-                        "pago",
-                        "paga",
-                        "concluído",
-                        "concluido",
-                        "recebido",
-                        "confirmado"
-                    ].includes(status);
-
-                    return paid &&
-                        parsed.getFullYear() === year &&
-                        parsed.getMonth() === month;
-                })
-                .reduce((sum, item) => sum + getAmount(item), 0);
-
-            const monthlyExpenses = data.expenses
-                .filter(item => {
-                    const date = getDate(item, [
-                        "paymentDate",
-                        "dueDate",
-                        "date",
-                        "data",
-                        "createdAt"
-                    ]);
-
-                    if (!date) return false;
-
-                    const parsed = parseDate(date);
-
-                    return parsed.getFullYear() === year &&
-                        parsed.getMonth() === month &&
-                        getStatus(item).toLowerCase() !== "cancelado";
-                })
-                .reduce((sum, item) => sum + getAmount(item), 0);
-
-            revenueByMonth.push(monthlyRevenue);
-            expensesByMonth.push(monthlyExpenses);
-
-            cursor.setMonth(cursor.getMonth() + 1);
-        }
+        const monthly = data.evolucao_mensal || [];
 
         if (financialChart) financialChart.destroy();
 
-        financialChart = new Chart(
-            document.getElementById("financialChart"),
-            {
-                type: "bar",
-                data: {
-                    labels: months,
-                    datasets: [
-                        {
-                            label: "Receitas",
-                            data: revenueByMonth,
-                            backgroundColor: "#2563eb",
-                            borderRadius: 5
-                        },
-                        {
-                            label: "Despesas",
-                            data: expensesByMonth,
-                            backgroundColor: "#ef4444",
-                            borderRadius: 5
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: context =>
-                                    `${context.dataset.label}: ${formatCurrency(context.raw)}`
-                            }
-                        }
+        financialChart = new Chart($("financialChart"), {
+            type: "bar",
+            data: {
+                labels: monthly.map(item => formatMonth(item.mes)),
+                datasets: [
+                    {
+                        label: "Recebimentos líquidos",
+                        data: monthly.map(item => Number(item.receita_liquida || 0)),
+                        backgroundColor: "#2563eb",
+                        borderRadius: 5
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: value =>
-                                    Number(value).toLocaleString("pt-BR", {
-                                        notation: "compact",
-                                        maximumFractionDigits: 1
-                                    })
-                            }
+                    {
+                        label: "Pagamentos líquidos",
+                        data: monthly.map(item => Number(item.despesas_liquidas || 0)),
+                        backgroundColor: "#ef4444",
+                        borderRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                `${context.dataset.label}: ${formatCurrency(context.raw)}`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value =>
+                                Number(value).toLocaleString("pt-BR", {
+                                    notation: "compact",
+                                    maximumFractionDigits: 1
+                                })
                         }
                     }
                 }
             }
-        );
+        });
     }
 
-    // =========================================
-    // 8. GRÁFICO DE CONSULTAS
-    // =========================================
+    function renderFinancialSummary(data, indicators) {
+        const r = data.resumo || {};
 
-    function renderAppointmentsChart(data) {
-        const statuses = {
-            "Concluídas": 0,
-            "Agendadas": 0,
-            "Canceladas": 0,
-            "Faltas": 0,
-            "Outras": 0
-        };
+        const rows = [
+            ["Recebimentos brutos", r.recebimentos_brutos, "Recebimentos registrados no período."],
+            ["Estornos de recebimentos", r.estornos_recebimentos, "Estornos registrados no período."],
+            ["Recebimentos líquidos", r.recebimentos_liquidos, "Recebimentos menos estornos."],
+            ["Pagamentos brutos a fornecedores", r.pagamentos_fornecedores_brutos, "Pagamentos efetivos no período."],
+            ["Estornos de pagamentos", r.estornos_fornecedores, "Devoluções efetivas no período."],
+            ["Pagamentos líquidos a fornecedores", r.pagamentos_fornecedores_liquidos, "Pagamentos menos devoluções."],
+            ["Resultado líquido", indicators.balance, "Recebimentos líquidos menos pagamentos líquidos."]
+        ];
 
-        data.appointments.forEach(item => {
-            const status = getStatus(item).toLowerCase();
+        $("financialSummaryBody").innerHTML = rows.map(row => `
+            <tr>
+                <td><strong>${escapeHTML(row[0])}</strong></td>
+                <td>${escapeHTML(formatCurrency(row[1]))}</td>
+                <td>${escapeHTML(row[2])}</td>
+            </tr>
+        `).join("");
+    }
 
-            if ([
-                "concluída",
-                "concluida",
-                "realizada",
-                "finalizada"
-            ].includes(status)) {
-                statuses["Concluídas"]++;
-            } else if ([
-                "agendada",
-                "confirmada",
-                "pendente"
-            ].includes(status)) {
-                statuses["Agendadas"]++;
-            } else if (status === "cancelada") {
-                statuses["Canceladas"]++;
-            } else if ([
-                "falta",
-                "faltou",
-                "não compareceu",
-                "nao compareceu"
-            ].includes(status)) {
-                statuses["Faltas"]++;
-            } else {
-                statuses["Outras"]++;
-            }
-        });
+    function renderClinical(data) {
+        const agenda = data && data.agenda_disponivel && data.agenda
+            ? data.agenda
+            : null;
 
-        if (appointmentsChart) appointmentsChart.destroy();
+        const resumo = data?.resumo || {};
+        const quantidadeProcedimentos =
+            Number(resumo.quantidade_procedimentos_concluidos || 0);
 
-        appointmentsChart = new Chart(
-            document.getElementById("appointmentsChart"),
-            {
+        const heading = document.querySelector(
+            "#appointmentsChart"
+        )?.closest(".report-card")?.querySelector("h2");
+
+        const summaryHeading = $("appointmentSummaryBody")
+            ?.closest(".report-card")?.querySelector("h2");
+
+        if (agenda) {
+            $("appointmentsValue").textContent =
+                Number(agenda.quantidade_consultas || 0).toLocaleString("pt-BR");
+
+            if (heading) heading.textContent = "Situação das consultas";
+            if (summaryHeading) summaryHeading.textContent = "Resumo da atividade clínica";
+
+            const statuses = agenda.por_status || [];
+            const labels = statuses.map(item => item.descricao || item.status);
+            const values = statuses.map(item => Number(item.quantidade || 0));
+
+            if (appointmentsChart) appointmentsChart.destroy();
+
+            appointmentsChart = new Chart($("appointmentsChart"), {
                 type: "doughnut",
                 data: {
-                    labels: Object.keys(statuses),
+                    labels,
                     datasets: [{
-                        data: Object.values(statuses),
+                        data: values,
                         backgroundColor: [
-                            "#16a34a",
-                            "#2563eb",
-                            "#ef4444",
-                            "#f59e0b",
-                            "#94a3b8"
+                            "#16a34a", "#2563eb", "#ef4444",
+                            "#f59e0b", "#94a3b8", "#8b5cf6",
+                            "#0d9488", "#64748b"
                         ],
                         borderWidth: 2,
                         borderColor: "#ffffff"
@@ -1212,212 +937,153 @@ document.addEventListener("DOMContentLoaded", async () => {
                         }
                     }
                 }
-            }
-        );
+            });
+
+            const total = Number(agenda.quantidade_consultas || 0);
+
+            $("appointmentSummaryBody").innerHTML = statuses.map(item => {
+                const quantity = Number(item.quantidade || 0);
+                const percentage = total
+                    ? (quantity / total * 100).toFixed(1)
+                    : "0.0";
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(item.descricao || item.status)}</td>
+                        <td><strong>${quantity}</strong></td>
+                        <td>${percentage}%</td>
+                    </tr>
+                `;
+            }).join("") || '<tr><td colspan="3">Nenhuma consulta no período.</td></tr>';
+
+            setNotice(
+                "Relatórios integrados à API. O financeiro segue regime de caixa; " +
+                "a agenda considera a data agendada das consultas, separadamente " +
+                "dos procedimentos clínicos concluídos."
+            );
+        } else {
+            $("appointmentsValue").textContent =
+                quantidadeProcedimentos.toLocaleString("pt-BR");
+
+            if (heading) heading.textContent = "Produção clínica por mês";
+            if (summaryHeading) summaryHeading.textContent = "Produção clínica";
+
+            const monthly = data?.evolucao_mensal || [];
+
+            if (appointmentsChart) appointmentsChart.destroy();
+
+            appointmentsChart = new Chart($("appointmentsChart"), {
+                type: "bar",
+                data: {
+                    labels: monthly.map(item => formatMonth(item.mes)),
+                    datasets: [{
+                        label: "Procedimentos concluídos",
+                        data: monthly.map(item => Number(item.quantidade || 0)),
+                        backgroundColor: "#7c3aed",
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: "bottom" } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+
+            const procedimentos = data?.producao_por_procedimento || [];
+            const total = quantidadeProcedimentos;
+
+            $("appointmentSummaryBody").innerHTML = procedimentos.map(item => {
+                const quantity = Number(item.quantidade || 0);
+                const percentage = total
+                    ? (quantity / total * 100).toFixed(1)
+                    : "0.0";
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(item.procedimento)}</td>
+                        <td><strong>${quantity}</strong></td>
+                        <td>${percentage}%</td>
+                    </tr>
+                `;
+            }).join("") || '<tr><td colspan="3">Nenhum procedimento concluído no período.</td></tr>';
+
+            setNotice(
+                "Financeiro integrado à API. A atividade clínica apresenta procedimentos " +
+                "com status concluído, pela data de realização. A agenda não está disponível " +
+                "para o usuário atual ou não foi retornada pela API."
+            );
+        }
     }
 
-    // =========================================
-    // 9. RESUMO DAS CONSULTAS
-    // =========================================
+    async function loadReports() {
+        if (!period.start || !period.end) return;
 
-    function renderAppointmentSummary(data) {
-        const body = document.getElementById("appointmentSummaryBody");
+        applyButton.disabled = true;
+        showLoading();
 
-        const groups = {
-            "Concluídas": 0,
-            "Agendadas": 0,
-            "Canceladas": 0,
-            "Faltas": 0,
-            "Outras": 0
-        };
+        const query =
+            `?inicio=${encodeURIComponent(period.start)}` +
+            `&fim=${encodeURIComponent(period.end)}`;
 
-        data.appointments.forEach(item => {
-            const status = getStatus(item).toLowerCase();
+        const results = await Promise.allSettled([
+            window.AdminAuth.requisicaoAPI(`relatorios/resultado/${query}`),
+            window.AdminAuth.requisicaoAPI(`relatorios/producao-clinica/${query}`)
+        ]);
 
-            if ([
-                "concluída",
-                "concluida",
-                "realizada",
-                "finalizada"
-            ].includes(status)) {
-                groups["Concluídas"]++;
-            } else if ([
-                "agendada",
-                "confirmada",
-                "pendente"
-            ].includes(status)) {
-                groups["Agendadas"]++;
-            } else if (status === "cancelada") {
-                groups["Canceladas"]++;
-            } else if ([
-                "falta",
-                "faltou",
-                "não compareceu",
-                "nao compareceu"
-            ].includes(status)) {
-                groups["Faltas"]++;
-            } else {
-                groups["Outras"]++;
-            }
-        });
+        applyButton.disabled = false;
 
-        const total = data.appointments.length;
+        if (results[0].status === "rejected") {
+            const error = results[0].reason;
+            const message = error?.message || "Não foi possível carregar o relatório financeiro.";
 
-        body.innerHTML = Object.entries(groups).map(([name, quantity]) => {
-            const percentage = total
-                ? (quantity / total * 100).toFixed(1)
-                : "0.0";
+            setNotice(
+                `Falha ao carregar o relatório financeiro: ${message}`,
+                true
+            );
 
-            let badge = "status-info";
+            $("financialSummaryBody").innerHTML =
+                `<tr><td colspan="3">${escapeHTML(message)}</td></tr>`;
+            $("appointmentSummaryBody").innerHTML =
+                '<tr><td colspan="3">Relatório indisponível.</td></tr>';
 
-            if (name === "Concluídas") badge = "status-success";
-            if (name === "Canceladas" || name === "Faltas") badge = "status-danger";
-            if (name === "Agendadas") badge = "status-warning";
+            $("revenueValue").textContent = "—";
+            $("expenseValue").textContent = "—";
+            $("balanceValue").textContent = "—";
+            $("appointmentsValue").textContent = "—";
 
-            return `
-                <tr>
-                    <td>
-                        <span class="status-badge ${badge}">
-                            ${escapeHTML(name)}
-                        </span>
-                    </td>
-                    <td><strong>${quantity}</strong></td>
-                    <td>${percentage}%</td>
-                </tr>
-            `;
-        }).join("");
+            if (financialChart) financialChart.destroy();
+            if (appointmentsChart) appointmentsChart.destroy();
+            return;
+        }
+
+        financialData = results[0].value;
+        const indicators = renderFinancialIndicators(financialData);
+        renderFinancialChart(financialData);
+        renderFinancialSummary(financialData, indicators);
+
+        if (results[1].status === "fulfilled") {
+            clinicalData = results[1].value;
+            renderClinical(clinicalData);
+        } else {
+            clinicalData = null;
+            $("appointmentsValue").textContent = "—";
+
+            if (appointmentsChart) appointmentsChart.destroy();
+
+            $("appointmentSummaryBody").innerHTML =
+                '<tr><td colspan="3">Sem permissão ou sem dados de produção clínica disponíveis.</td></tr>';
+
+            const error = results[1].reason;
+            setNotice(
+                error?.status === 403
+                    ? "Relatório financeiro carregado. O usuário não possui permissão para visualizar a produção clínica."
+                    : `Relatório financeiro carregado, mas houve falha na produção clínica: ${error?.message || "erro desconhecido"}.`,
+                error?.status !== 403
+            );
+        }
     }
-
-    // =========================================
-    // 10. RESUMO FINANCEIRO
-    // =========================================
-
-    function renderFinancialSummary(data, indicators) {
-        const body = document.getElementById("financialSummaryBody");
-
-        const pendingPayments = data.payments
-            .filter(item => {
-                const status = getStatus(item).toLowerCase();
-
-                return [
-                    "pendente",
-                    "aguardando",
-                    "em aberto"
-                ].includes(status);
-            })
-            .reduce((sum, item) => sum + getAmount(item), 0);
-
-        const paidExpenses = data.expenses
-            .filter(item => getStatus(item).toLowerCase() === "pago")
-            .reduce((sum, item) => sum + getAmount(item), 0);
-
-        const pendingExpenses = data.expenses
-            .filter(item => {
-                const status = getStatus(item).toLowerCase();
-
-                return status === "pendente" || status === "atrasado";
-            })
-            .reduce((sum, item) => sum + getAmount(item), 0);
-
-        const rows = [
-            {
-                label: "Receitas registradas",
-                value: indicators.revenue,
-                description: "Pagamentos considerados recebidos"
-            },
-            {
-                label: "Despesas registradas",
-                value: indicators.expenses,
-                description: "Despesas não canceladas"
-            },
-            {
-                label: "Despesas pagas",
-                value: paidExpenses,
-                description: "Registros marcados como pagos"
-            },
-            {
-                label: "Despesas pendentes",
-                value: pendingExpenses,
-                description: "Despesas pendentes ou atrasadas"
-            },
-            {
-                label: "Recebimentos pendentes",
-                value: pendingPayments,
-                description: "Pagamentos ainda não recebidos"
-            },
-            {
-                label: "Saldo operacional",
-                value: indicators.balance,
-                description: "Receitas menos despesas registradas"
-            }
-        ];
-
-        body.innerHTML = rows.map(row => `
-            <tr>
-                <td><strong>${escapeHTML(row.label)}</strong></td>
-                <td>${escapeHTML(formatCurrency(row.value))}</td>
-                <td>${escapeHTML(row.description)}</td>
-            </tr>
-        `).join("");
-    }
-
-    // =========================================
-    // 11. ATUALIZAR RELATÓRIOS
-    // =========================================
-
-    function renderReports() {
-        loadReportData();
-
-        const data = getFilteredData();
-
-        const indicators = renderIndicators(data);
-
-        renderFinancialChart(data);
-        renderAppointmentsChart(data);
-        renderAppointmentSummary(data);
-        renderFinancialSummary(data, indicators);
-    }
-
-    // =========================================
-    // 12. FILTROS
-    // =========================================
-
-    document.getElementById("periodPreset")
-        .addEventListener("change", event => {
-            const preset = event.target.value;
-
-            if (preset !== "custom") {
-                setPreset(preset);
-            }
-        });
-
-    document.getElementById("applyFilters")
-        .addEventListener("click", () => {
-            const start = document.getElementById("startDate").value;
-            const end = document.getElementById("endDate").value;
-
-            if (!start || !end) {
-                alert("Informe a data inicial e a data final.");
-                return;
-            }
-
-            if (start > end) {
-                alert("A data inicial não pode ser posterior à data final.");
-                return;
-            }
-
-            period.start = start;
-            period.end = end;
-
-            document.getElementById("periodPreset").value = "custom";
-
-            updatePeriodLabel();
-            renderReports();
-        });
-
-    // =========================================
-    // 13. EXPORTAR CSV
-    // =========================================
 
     function downloadCSV(content, filename) {
         const blob = new Blob(["\uFEFF" + content], {
@@ -1426,91 +1092,120 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-
         link.href = url;
         link.download = filename;
-
         document.body.appendChild(link);
         link.click();
         link.remove();
-
         URL.revokeObjectURL(url);
     }
 
     function csvCell(value) {
         let text = String(value ?? "");
 
-        // Evita que planilhas interpretem conteúdo como fórmula.
-        if (/^[=+\-@\t\r]/.test(text)) {
-            text = "'" + text;
-        }
+        if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
 
         return '"' + text.replace(/"/g, '""') + '"';
     }
 
-    document.getElementById("exportCsvBtn")
-        .addEventListener("click", () => {
-            loadReportData();
+    function exportCSV() {
+        if (!financialData) {
+            alert("Carregue o relatório financeiro antes de exportar.");
+            return;
+        }
 
-            const data = getFilteredData();
+        const rows = [
+            ["RELATÓRIO FINANCEIRO E CLÍNICO"],
+            ["Período", period.start, period.end],
+            [],
+            ["RESUMO FINANCEIRO", "VALOR"],
+            ["Recebimentos brutos", financialData.resumo.recebimentos_brutos],
+            ["Estornos de recebimentos", financialData.resumo.estornos_recebimentos],
+            ["Recebimentos líquidos", financialData.resumo.recebimentos_liquidos],
+            ["Pagamentos brutos a fornecedores", financialData.resumo.pagamentos_fornecedores_brutos],
+            ["Estornos de pagamentos", financialData.resumo.estornos_fornecedores],
+            ["Pagamentos líquidos a fornecedores", financialData.resumo.pagamentos_fornecedores_liquidos],
+            ["Resultado líquido", financialData.resumo.resultado_liquido],
+            [],
+            ["EVOLUÇÃO FINANCEIRA", "RECEITAS LÍQUIDAS", "DESPESAS LÍQUIDAS", "RESULTADO"]
+        ];
 
-            const rows = [
-                ["RELATÓRIO FINANCEIRO E ADMINISTRATIVO"],
-                ["Período", period.start, period.end],
-                [],
-                ["RECEITAS"],
-                ["Descrição", "Data", "Valor", "Situação"]
-            ];
-
-            data.payments.forEach(item => {
-                rows.push([
-                    getFirst(item, ["description", "descricao", "patient", "paciente"], "Pagamento"),
-                    getDate(item, ["paymentDate", "dataPagamento", "date", "data", "createdAt"]),
-                    getAmount(item).toFixed(2).replace(".", ","),
-                    getStatus(item)
-                ]);
-            });
-
-            rows.push([]);
-            rows.push(["DESPESAS"]);
-            rows.push(["Descrição", "Vencimento", "Valor", "Situação"]);
-
-            data.expenses.forEach(item => {
-                rows.push([
-                    getFirst(item, ["description", "descricao", "name", "nome"], "Despesa"),
-                    getDate(item, ["dueDate", "date", "data", "createdAt"]),
-                    getAmount(item).toFixed(2).replace(".", ","),
-                    getStatus(item)
-                ]);
-            });
-
-            rows.push([]);
-            rows.push(["CONSULTAS"]);
-            rows.push(["Paciente", "Profissional", "Data", "Situação"]);
-
-            data.appointments.forEach(item => {
-                rows.push([
-                    getFirst(item, ["patient", "paciente", "patientName", "nomePaciente"], "Não informado"),
-                    getFirst(item, ["professional", "profissional", "dentist"], "Não informado"),
-                    getDate(item, ["date", "data", "appointmentDate"]),
-                    getStatus(item)
-                ]);
-            });
-
-            const csv = rows.map(row =>
-                row.map(csvCell).join(";")
-            ).join("\r\n");
-
-            downloadCSV(csv, "relatorio-clinica-sorriso-perfeito.csv");
+        (financialData.evolucao_mensal || []).forEach(item => {
+            rows.push([
+                item.mes,
+                item.receita_liquida,
+                item.despesas_liquidas,
+                item.resultado
+            ]);
         });
 
-    // =========================================
-    // 14. INICIALIZAÇÃO
-    // =========================================
+        if (clinicalData) {
+            rows.push([]);
+            rows.push(["PRODUÇÃO CLÍNICA"]);
+            rows.push([
+                "Procedimentos concluídos",
+                clinicalData.resumo?.quantidade_procedimentos_concluidos || 0
+            ]);
+            rows.push([
+                "Profissionais",
+                clinicalData.resumo?.quantidade_profissionais || 0
+            ]);
 
-    setPreset("month");
-    renderReports();
+            rows.push([]);
+            rows.push(["EVOLUÇÃO DA PRODUÇÃO", "QUANTIDADE"]);
 
+            (clinicalData.evolucao_mensal || []).forEach(item => {
+                rows.push([item.mes, item.quantidade]);
+            });
+
+            if (clinicalData.agenda_disponivel && clinicalData.agenda) {
+                rows.push([]);
+                rows.push(["AGENDA", "QUANTIDADE"]);
+
+                (clinicalData.agenda.por_status || []).forEach(item => {
+                    rows.push([item.descricao || item.status, item.quantidade]);
+                });
+            }
+        }
+
+        const csv = rows.map(row => row.map(csvCell).join(";")).join("\r\n");
+        downloadCSV(csv, "relatorio-clinica-sorriso-perfeito.csv");
+    }
+
+    $("periodPreset").addEventListener("change", event => {
+        if (event.target.value !== "custom") {
+            setPreset(event.target.value);
+            loadReports();
+        }
+    });
+
+    $("applyFilters").addEventListener("click", () => {
+        const start = $("startDate").value;
+        const end = $("endDate").value;
+
+        if (!start || !end) {
+            alert("Informe a data inicial e a data final.");
+            return;
+        }
+
+        if (start > end) {
+            alert("A data inicial não pode ser posterior à data final.");
+            return;
+        }
+
+        period = { start, end };
+        $("periodPreset").value = "custom";
+        updatePeriodLabel();
+        loadReports();
+    });
+
+    $("exportCsvBtn").addEventListener("click", exportCSV);
+
+    // Os relatórios usam o período padrão dos últimos 12 meses,
+    // compatível com o padrão da API.
+    $("periodPreset").value = "all";
+    setPreset("all");
+    await loadReports();
 });
 </script>
 

@@ -343,6 +343,35 @@
             padding: 20px;
         }
 
+        #expenseModal .modal-dialog {
+            height: calc(100vh - 2rem);
+            max-height: calc(100vh - 2rem);
+        }
+
+        #expenseModal .modal-content {
+            height: 100%;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #expenseModal #expenseForm {
+            min-height: 0;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #expenseModal .modal-body {
+            min-height: 0;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
         .modal-footer {
             border-top: 1px solid #edf1f7;
             padding: 15px 20px;
@@ -479,6 +508,7 @@
             }
         }
     </style>
+    <script src="../../assets/js/config.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/auth-guard.js"></script>
 </head>
@@ -530,24 +560,24 @@
                     <div class="stat-icon icon-green">
                         <i class="bi bi-check-circle"></i>
                     </div>
-                    <div class="stat-label">Despesas pagas</div>
-                    <div class="stat-value" id="paidExpenses">R$ 0,00</div>
+                    <div class="stat-label">Em preparação</div>
+                    <div class="stat-value" id="draftExpenses">R$ 0,00</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon icon-yellow">
                         <i class="bi bi-clock-history"></i>
                     </div>
-                    <div class="stat-label">Despesas pendentes</div>
-                    <div class="stat-value" id="pendingExpenses">R$ 0,00</div>
+                    <div class="stat-label">Despesas confirmadas</div>
+                    <div class="stat-value" id="confirmedExpenses">R$ 0,00</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon icon-red">
                         <i class="bi bi-exclamation-circle"></i>
                     </div>
-                    <div class="stat-label">Despesas atrasadas</div>
-                    <div class="stat-value" id="overdueExpenses">R$ 0,00</div>
+                    <div class="stat-label">Despesas canceladas</div>
+                    <div class="stat-value" id="cancelledExpenses">R$ 0,00</div>
                 </div>
 
             </section>
@@ -581,16 +611,6 @@
                             <label class="form-label" for="filterCategory">Categoria</label>
                             <select class="form-select" id="filterCategory">
                                 <option value="">Todas</option>
-                                <option value="Aluguel">Aluguel</option>
-                                <option value="Materiais odontológicos">Materiais odontológicos</option>
-                                <option value="Equipamentos">Equipamentos</option>
-                                <option value="Água e energia">Água e energia</option>
-                                <option value="Internet e telefone">Internet e telefone</option>
-                                <option value="Salários">Salários</option>
-                                <option value="Marketing">Marketing</option>
-                                <option value="Manutenção">Manutenção</option>
-                                <option value="Impostos">Impostos</option>
-                                <option value="Outros">Outros</option>
                             </select>
                         </div>
 
@@ -598,9 +618,9 @@
                             <label class="form-label" for="filterStatus">Situação</label>
                             <select class="form-select" id="filterStatus">
                                 <option value="">Todas</option>
-                                <option value="Pago">Pago</option>
-                                <option value="Pendente">Pendente</option>
-                                <option value="Atrasado">Atrasado</option>
+                                <option value="RASCUNHO">Em preparação</option>
+                                <option value="CONFIRMADA">Confirmada</option>
+                                <option value="CANCELADA">Cancelada</option>
                             </select>
                         </div>
 
@@ -671,12 +691,11 @@
             </section>
 
             <div class="notice-box">
-                <i class="bi bi-shield-lock"></i>
+                <i class="bi bi-info-circle"></i>
                 <div>
-                    <strong>Ambiente demonstrativo:</strong> os registros são armazenados
-                    somente no navegador por meio do localStorage. Este módulo não realiza
-                    pagamentos, transferências ou integração bancária. Utilize dados fictícios
-                    durante o desenvolvimento.
+                    <strong>Controle de obrigações:</strong> despesas confirmadas representam
+                    compromissos registrados, não pagamentos realizados. A quitação será
+                    controlada no módulo de pagamentos.
                 </div>
             </div>
 
@@ -729,14 +748,17 @@
                             <label class="form-label" for="formDescription">
                                 Descrição <span class="required-mark">*</span>
                             </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="formDescription"
-                                maxlength="150"
-                                placeholder="Ex.: Compra de materiais"
-                                required
-                            >
+                            <input type="text" class="form-control" id="formDescription"
+                                maxlength="200" placeholder="Ex.: Compra de materiais" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="formSupplier">
+                                Fornecedor <span class="required-mark">*</span>
+                            </label>
+                            <select class="form-select" id="formSupplier" required>
+                                <option value="">Selecione um fornecedor</option>
+                            </select>
                         </div>
 
                         <div class="col-md-6">
@@ -744,40 +766,8 @@
                                 Categoria <span class="required-mark">*</span>
                             </label>
                             <select class="form-select" id="formCategory" required>
-                                <option value="">Selecione</option>
-                                <option value="Aluguel">Aluguel</option>
-                                <option value="Materiais odontológicos">Materiais odontológicos</option>
-                                <option value="Equipamentos">Equipamentos</option>
-                                <option value="Água e energia">Água e energia</option>
-                                <option value="Internet e telefone">Internet e telefone</option>
-                                <option value="Salários">Salários</option>
-                                <option value="Marketing">Marketing</option>
-                                <option value="Manutenção">Manutenção</option>
-                                <option value="Impostos">Impostos</option>
-                                <option value="Outros">Outros</option>
+                                <option value="">Selecione uma categoria</option>
                             </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="formSupplier">Fornecedor / Responsável</label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="formSupplier"
-                                maxlength="150"
-                                placeholder="Nome do fornecedor ou responsável"
-                            >
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="formReference">Referência</label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="formReference"
-                                maxlength="100"
-                                placeholder="Ex.: Nota fiscal ou número da conta"
-                            >
                         </div>
 
                     </div>
@@ -788,17 +778,17 @@
 
                         <div class="col-md-4">
                             <label class="form-label" for="formAmount">
-                                Valor (R$) <span class="required-mark">*</span>
+                                Valor total (R$) <span class="required-mark">*</span>
                             </label>
-                            <input
-                                type="number"
-                                class="form-control"
-                                id="formAmount"
-                                min="0.01"
-                                step="0.01"
-                                placeholder="0,00"
-                                required
-                            >
+                            <input type="number" class="form-control" id="formAmount"
+                                min="0.01" step="0.01" placeholder="0,00" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="formIssueDate">
+                                Data de emissão <span class="required-mark">*</span>
+                            </label>
+                            <input type="date" class="form-control" id="formIssueDate" required>
                         </div>
 
                         <div class="col-md-4">
@@ -808,46 +798,47 @@
                             <input type="date" class="form-control" id="formDueDate" required>
                         </div>
 
-                        <div class="col-md-4">
-                            <label class="form-label" for="formPaymentDate">Data do pagamento</label>
-                            <input type="date" class="form-control" id="formPaymentDate">
-                        </div>
+                    </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label" for="formStatus">
-                                Situação <span class="required-mark">*</span>
-                            </label>
-                            <select class="form-select" id="formStatus" required>
-                                <option value="Pendente">Pendente</option>
-                                <option value="Pago">Pago</option>
-                                <option value="Atrasado">Atrasado</option>
-                            </select>
-                        </div>
+                    <h6 class="form-section-title">Rateio por unidade</h6>
 
-                        <div class="col-md-6">
-                            <label class="form-label" for="formMethod">Forma de pagamento</label>
-                            <select class="form-select" id="formMethod">
-                                <option value="">Não informado</option>
-                                <option value="Dinheiro">Dinheiro</option>
-                                <option value="Pix">Pix</option>
-                                <option value="Cartão">Cartão</option>
-                                <option value="Transferência">Transferência</option>
-                                <option value="Boleto">Boleto</option>
-                                <option value="Outro">Outro</option>
-                            </select>
-                        </div>
+                    <p class="text-muted small">
+                        Distribua o valor total entre uma ou mais unidades. A soma deve
+                        corresponder exatamente ao valor da despesa.
+                    </p>
 
+                    <div id="expenseAllocations" class="d-flex flex-column gap-2">
+                        <div class="row g-2 allocation-row">
+                            <div class="col-md-7">
+                                <select class="form-select allocation-unit" required>
+                                    <option value="">Selecione a unidade</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <input type="number" class="form-control allocation-amount"
+                                    min="0.01" step="0.01" placeholder="Valor do rateio" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-light-custom mt-2" id="addAllocationBtn">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Adicionar unidade
+                    </button>
+
+                    <div class="mt-2">
+                        <small id="allocationTotal" class="text-muted">
+                            Total rateado: R$ 0,00
+                        </small>
+                    </div>
+
+                    <div class="row g-3 mt-2">
                         <div class="col-12">
                             <label class="form-label" for="formNotes">Observações</label>
-                            <textarea
-                                class="form-control"
-                                id="formNotes"
-                                rows="3"
+                            <textarea class="form-control" id="formNotes" rows="3"
                                 maxlength="1000"
-                                placeholder="Informações adicionais sobre a despesa..."
-                            ></textarea>
+                                placeholder="Informações adicionais sobre a despesa..."></textarea>
                         </div>
-
                     </div>
 
                     <div class="form-footer">
@@ -876,499 +867,538 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
-            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
 
-    // =========================================
-    // 1. CONFIGURAÇÕES
-    // =========================================
+    const API = window.AdminAuth.requisicaoAPI;
+    const possuiPermissao = window.AdminAuth.possuiPermissao;
 
-    const STORAGE_KEY = "clinica_despesas";
+    const podeCriarDespesa =
+        possuiPermissao("financeiro.add_despesa") &&
+        possuiPermissao("financeiro.add_rateiodespesa");
+
+    const podeEditarDespesa =
+        possuiPermissao("financeiro.change_despesa") &&
+        possuiPermissao("financeiro.change_rateiodespesa");
+
+    const podeAlterarDespesa =
+        possuiPermissao("financeiro.change_despesa");
 
     const modalElement = document.getElementById("expenseModal");
     const expenseModal = new bootstrap.Modal(modalElement);
 
-    let expenses = loadStorage(STORAGE_KEY, []);
+    let expenses = [];
+    let suppliers = [];
+    let categories = [];
+    let units = [];
 
-    // =========================================
-    // 2. ARMAZENAMENTO
-    // =========================================
-
-    function loadStorage(key, fallback) {
-        try {
-            const value = localStorage.getItem(key);
-            return value ? JSON.parse(value) : fallback;
-        } catch (error) {
-            console.error("Erro ao carregar:", key, error);
-            return fallback;
-        }
-    }
-
-    function saveStorage() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
-            return true;
-        } catch (error) {
-            console.error("Erro ao salvar despesas:", error);
-            alert("Não foi possível salvar os dados neste navegador.");
-            return false;
-        }
-    }
-
-    // =========================================
-    // 3. FUNÇÕES AUXILIARES
-    // =========================================
+    const el = id => document.getElementById(id);
 
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
-    }
-
-    function normalizeId(value) {
-        return String(value ?? "");
+        return String(value ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#039;"
+        })[c]);
     }
 
     function formatCurrency(value) {
         return Number(value || 0).toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
+            style: "currency", currency: "BRL"
         });
     }
 
-    function formatDate(date) {
-        if (!date) return "—";
-
-        const parts = String(date).split("-");
-
-        if (parts.length !== 3) return date;
-
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    function formatDate(value) {
+        if (!value) return "—";
+        const parts = String(value).slice(0, 10).split("-");
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
     }
 
-    function getToday() {
-        const now = new Date();
-        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-        return local.toISOString().slice(0, 10);
-    }
-
-    function getEffectiveStatus(expense) {
-        if (expense.status === "Pago") return "Pago";
-
-        if (
-            expense.status === "Pendente" &&
-            expense.dueDate &&
-            expense.dueDate < getToday()
-        ) {
-            return "Atrasado";
+    function registros(resposta) {
+        const lista = Array.isArray(resposta) ? resposta : resposta?.results;
+        if (!Array.isArray(lista)) {
+            throw new Error("A API retornou um formato de lista inesperado.");
         }
-
-        return expense.status;
+        return lista;
     }
 
-    function getStatusClass(status) {
-        if (status === "Pago") return "status-pago";
-        if (status === "Atrasado") return "status-atrasado";
-        return "status-pendente";
+    function nomeFornecedor(item) {
+        return item.nome_fantasia || item.nome || "Fornecedor sem nome";
     }
 
-    function getCategoryIcon(category) {
-        const icons = {
-            "Aluguel": "bi-house",
-            "Materiais odontológicos": "bi-box-seam",
-            "Equipamentos": "bi-tools",
-            "Água e energia": "bi-lightning",
-            "Internet e telefone": "bi-wifi",
-            "Salários": "bi-people",
-            "Marketing": "bi-megaphone",
-            "Manutenção": "bi-wrench-adjustable",
-            "Impostos": "bi-receipt",
-            "Outros": "bi-three-dots"
-        };
-
-        return icons[category] || "bi-wallet2";
+    function preencherSelect(select, itens, texto, valor, selecionado = "") {
+        select.innerHTML = `<option value="">${texto}</option>` +
+            itens.map(item =>
+                `<option value="${escapeHTML(item[valor])}" ${
+                    String(item[valor]) === String(selecionado) ? "selected" : ""
+                }>${escapeHTML(item.nome)}</option>`
+            ).join("");
     }
 
-    // =========================================
-    // 4. FILTRAR DESPESAS
-    // =========================================
+    async function carregarReferencias() {
+        const [fornecedoresResp, categoriasResp, unidadesResp] = await Promise.all([
+            API("fornecedores/"),
+            API("categorias-despesa/"),
+            API("despesas/unidades/")
+        ]);
 
-    function getFilteredExpenses() {
-        const search = document.getElementById("searchExpense")
-            .value.trim().toLowerCase();
+        suppliers = registros(fornecedoresResp).filter(item => item.ativo);
+        categories = registros(categoriasResp).filter(item => item.ativo);
+        units = registros(unidadesResp);
 
-        const category = document.getElementById("filterCategory").value;
-        const status = document.getElementById("filterStatus").value;
-        const date = document.getElementById("filterDate").value;
+        preencherSelect(
+            el("formSupplier"),
+            suppliers.map(item => ({ id: item.id, nome: nomeFornecedor(item) })),
+            "Selecione um fornecedor", "id"
+        );
 
-        return expenses
-            .filter(expense => {
-                const matchesSearch = [
-                    expense.description,
-                    expense.supplier,
-                    expense.reference
-                ].join(" ").toLowerCase().includes(search);
+        preencherSelect(
+            el("formCategory"),
+            categories.map(item => ({ id: item.id, nome: item.nome })),
+            "Selecione uma categoria", "id"
+        );
 
-                const matchesCategory =
-                    !category || expense.category === category;
+        preencherSelect(
+            el("filterCategory"),
+            categories.map(item => ({ id: item.id, nome: item.nome })),
+            "Todas", "id"
+        );
 
-                const matchesStatus =
-                    !status || getEffectiveStatus(expense) === status;
-
-                const matchesDate =
-                    !date || expense.dueDate === date;
-
-                return matchesSearch &&
-                    matchesCategory &&
-                    matchesStatus &&
-                    matchesDate;
-            })
-            .sort((a, b) => {
-                return String(a.dueDate || "").localeCompare(
-                    String(b.dueDate || "")
-                );
-            });
+        document.querySelectorAll(".allocation-unit").forEach(select => {
+            preencherSelect(
+                select,
+                units.map(item => ({ id: item.id, nome: item.nome })),
+                "Selecione a unidade", "id"
+            );
+        });
     }
 
-    // =========================================
-    // 5. INDICADORES
-    // =========================================
+    async function carregarDespesas() {
+        const resposta = await API("despesas/");
+        expenses = registros(resposta);
+        renderExpenses();
+    }
+
+    function statusLabel(status) {
+        return ({
+            RASCUNHO: "Em preparação",
+            CONFIRMADA: "Confirmada",
+            CANCELADA: "Cancelada"
+        })[status] || status;
+    }
+
+    function statusClass(status) {
+        return ({
+            RASCUNHO: "status-pendente",
+            CONFIRMADA: "status-pago",
+            CANCELADA: "status-atrasado"
+        })[status] || "status-pendente";
+    }
 
     function renderStats() {
         const total = expenses
-            .filter(item => item.status !== "Cancelado")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            .filter(item => item.status !== "CANCELADA")
+            .reduce((s, item) => s + Number(item.valor_total || 0), 0);
 
-        const paid = expenses
-            .filter(item => item.status === "Pago")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const soma = status => expenses
+            .filter(item => item.status === status)
+            .reduce((s, item) => s + Number(item.valor_total || 0), 0);
 
-        const pending = expenses
-            .filter(item => getEffectiveStatus(item) === "Pendente")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-        const overdue = expenses
-            .filter(item => getEffectiveStatus(item) === "Atrasado")
-            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-        document.getElementById("totalExpenses").textContent = formatCurrency(total);
-        document.getElementById("paidExpenses").textContent = formatCurrency(paid);
-        document.getElementById("pendingExpenses").textContent = formatCurrency(pending);
-        document.getElementById("overdueExpenses").textContent = formatCurrency(overdue);
+        el("totalExpenses").textContent = formatCurrency(total);
+        el("draftExpenses").textContent = formatCurrency(soma("RASCUNHO"));
+        el("confirmedExpenses").textContent = formatCurrency(soma("CONFIRMADA"));
+        el("cancelledExpenses").textContent = formatCurrency(soma("CANCELADA"));
     }
 
-    // =========================================
-    // 6. LISTAGEM
-    // =========================================
+    function getFilteredExpenses() {
+        const busca = el("searchExpense").value.trim().toLowerCase();
+        const categoria = el("filterCategory").value;
+        const status = el("filterStatus").value;
+        const data = el("filterDate").value;
+
+        return expenses.filter(item => {
+            const texto = [
+                item.descricao,
+                item.fornecedor_nome,
+                item.categoria_nome
+            ].join(" ").toLowerCase();
+
+            return (!busca || texto.includes(busca)) &&
+                (!categoria || String(item.categoria) === categoria) &&
+                (!status || item.status === status) &&
+                (!data || item.data_vencimento === data);
+        }).sort((a, b) =>
+            String(a.data_vencimento).localeCompare(String(b.data_vencimento))
+        );
+    }
 
     function renderExpenses() {
-        const list = getFilteredExpenses();
-        const tbody = document.getElementById("expensesTableBody");
+        const lista = getFilteredExpenses();
+        const tbody = el("expensesTableBody");
 
-        document.getElementById("resultCount").textContent =
-            `${list.length} ${list.length === 1 ? "registro" : "registros"}`;
+        el("resultCount").textContent =
+            `${lista.length} ${lista.length === 1 ? "registro" : "registros"}`;
 
-        document.getElementById("tableSubtitle").textContent =
-            "Registros encontrados conforme os filtros selecionados";
+        el("tableSubtitle").textContent = "Registros cadastrados no sistema";
 
         renderStats();
 
-        if (list.length === 0) {
+        if (!lista.length) {
             tbody.innerHTML = `
-                <tr>
-                    <td colspan="7">
-                        <div class="empty-state">
-                            <i class="bi bi-receipt"></i>
-                            <h3>Nenhuma despesa encontrada</h3>
-                            <p>Cadastre uma despesa ou ajuste os filtros.</p>
-                        </div>
-                    </td>
-                </tr>
-            `;
-
+                <tr><td colspan="7">
+                    <div class="empty-state">
+                        <i class="bi bi-receipt"></i>
+                        <h3>Nenhuma despesa encontrada</h3>
+                        <p>Cadastre uma despesa ou ajuste os filtros.</p>
+                    </div>
+                </td></tr>`;
             return;
         }
 
-        tbody.innerHTML = list.map(expense => {
-            const status = getEffectiveStatus(expense);
+        tbody.innerHTML = lista.map(item => {
+            const acoes = [];
+
+            if (item.status === "RASCUNHO" && podeEditarDespesa) {
+                acoes.push(`
+                    <button class="action-btn" title="Editar"
+                        data-action="edit" data-id="${item.id}">
+                        <i class="bi bi-pencil"></i>
+                    </button>`);
+            }
+
+            if (item.status === "RASCUNHO" && podeAlterarDespesa) {
+                acoes.push(`
+                    <button class="action-btn" title="Confirmar"
+                        data-action="confirm" data-id="${item.id}">
+                        <i class="bi bi-check-lg"></i>
+                    </button>`);
+            }
+
+            if (item.status !== "CANCELADA" && podeAlterarDespesa) {
+                acoes.push(`
+                    <button class="action-btn delete" title="Cancelar despesa"
+                        data-action="cancel" data-id="${item.id}">
+                        <i class="bi bi-x-circle"></i>
+                    </button>`);
+            }
+
+            acoes.push(`
+                <button class="action-btn" title="Ver histórico"
+                    data-action="history" data-id="${item.id}">
+                    <i class="bi bi-clock-history"></i>
+                </button>`);
 
             return `
                 <tr>
                     <td>
                         <div class="expense-title">
-                            <div class="expense-icon">
-                                <i class="bi ${getCategoryIcon(expense.category)}"></i>
-                            </div>
+                            <div class="expense-icon"><i class="bi bi-receipt"></i></div>
                             <div>
-                                <strong>${escapeHTML(expense.description)}</strong>
-                                <small>${escapeHTML(expense.reference || "Sem referência")}</small>
+                                <strong>${escapeHTML(item.descricao)}</strong>
+                                <small>#${item.id}</small>
                             </div>
                         </div>
                     </td>
-
-                    <td>${escapeHTML(expense.category)}</td>
-
-                    <td>${escapeHTML(expense.supplier || "Não informado")}</td>
-
-                    <td>${escapeHTML(formatDate(expense.dueDate))}</td>
-
-                    <td>
-                        <span class="expense-amount">
-                            ${escapeHTML(formatCurrency(expense.amount))}
-                        </span>
-                    </td>
-
-                    <td>
-                        <span class="status-badge ${getStatusClass(status)}">
-                            ${escapeHTML(status)}
-                        </span>
-                    </td>
-
-                    <td class="no-print">
-                        <div class="action-buttons">
-
-                            <button
-                                class="action-btn"
-                                type="button"
-                                title="Editar"
-                                data-action="edit"
-                                data-id="${escapeHTML(expense.id)}"
-                            >
-                                <i class="bi bi-pencil"></i>
-                            </button>
-
-                            <button
-                                class="action-btn delete"
-                                type="button"
-                                title="Excluir"
-                                data-action="delete"
-                                data-id="${escapeHTML(expense.id)}"
-                            >
-                                <i class="bi bi-trash"></i>
-                            </button>
-
-                        </div>
-                    </td>
-                </tr>
-            `;
+                    <td>${escapeHTML(item.categoria_nome)}</td>
+                    <td>${escapeHTML(item.fornecedor_nome)}</td>
+                    <td>${formatDate(item.data_vencimento)}</td>
+                    <td><span class="expense-amount">${formatCurrency(item.valor_total)}</span></td>
+                    <td><span class="status-badge ${statusClass(item.status)}">
+                        ${statusLabel(item.status)}
+                    </span></td>
+                    <td class="no-print"><div class="action-buttons">
+                        ${acoes.join("")}
+                    </div></td>
+                </tr>`;
         }).join("");
     }
 
-    // =========================================
-    // 7. ABRIR NOVA DESPESA
-    // =========================================
+    function adicionarLinhaRateio(dados = null) {
+        const linha = document.createElement("div");
+        linha.className = "row g-2 allocation-row";
 
-    function openNewExpense() {
-        document.getElementById("expenseForm").reset();
-        document.getElementById("expenseId").value = "";
+        linha.innerHTML = `
+            <div class="col-md-6">
+                <select class="form-select allocation-unit" required>
+                    <option value="">Selecione a unidade</option>
+                    ${units.map(u => `<option value="${u.id}">${escapeHTML(u.nome)}</option>`).join("")}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="number" class="form-control allocation-amount"
+                    min="0.01" step="0.01" placeholder="Valor do rateio" required>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn-light-custom w-100 remove-allocation"
+                    title="Remover unidade"><i class="bi bi-trash"></i></button>
+            </div>`;
 
-        document.getElementById("expenseModalTitle").textContent =
-            "Nova despesa";
+        if (dados) {
+            linha.querySelector(".allocation-unit").value = dados.unidade;
+            linha.querySelector(".allocation-amount").value = dados.valor;
+        }
 
-        document.getElementById("formDueDate").value = getToday();
-        document.getElementById("formStatus").value = "Pendente";
-
-        expenseModal.show();
+        el("expenseAllocations").appendChild(linha);
+        atualizarTotalRateio();
     }
 
-    // =========================================
-    // 8. EDITAR DESPESA
-    // =========================================
+    function atualizarTotalRateio() {
+        const valores = [...document.querySelectorAll(".allocation-amount")];
+        const total = valores.reduce((s, input) => s + Number(input.value || 0), 0);
+        const valorDespesa = Number(el("formAmount").value || 0);
 
-    function editExpense(id) {
-        const expense = expenses.find(item =>
-            normalizeId(item.id) === normalizeId(id)
-        );
+        el("allocationTotal").textContent =
+            `Total rateado: ${formatCurrency(total)} — Total da despesa: ${formatCurrency(valorDespesa)}`;
 
-        if (!expense) {
-            alert("Despesa não encontrada.");
+        el("allocationTotal").className =
+            Math.abs(total - valorDespesa) < 0.005
+                ? "text-success small"
+                : "text-danger small";
+    }
+
+    function limparRateios() {
+        el("expenseAllocations").innerHTML = "";
+        adicionarLinhaRateio();
+    }
+
+    function abrirNovaDespesa() {
+        if (!podeCriarDespesa) {
+            alert("Você não tem permissão para cadastrar despesas.");
             return;
         }
 
-        document.getElementById("expenseForm").reset();
+        el("expenseForm").reset();
+        el("expenseId").value = "";
+        el("expenseModalTitle").textContent = "Nova despesa";
+        el("formIssueDate").value = new Date().toLocaleDateString("en-CA");
+        el("formDueDate").value = "";
+        limparRateios();
+        expenseModal.show();
+    }
 
-        document.getElementById("expenseId").value = expense.id;
-        document.getElementById("formDescription").value = expense.description;
-        document.getElementById("formCategory").value = expense.category;
-        document.getElementById("formSupplier").value = expense.supplier || "";
-        document.getElementById("formReference").value = expense.reference || "";
-        document.getElementById("formAmount").value = expense.amount;
-        document.getElementById("formDueDate").value = expense.dueDate;
-        document.getElementById("formPaymentDate").value = expense.paymentDate || "";
-        document.getElementById("formStatus").value = expense.status;
-        document.getElementById("formMethod").value = expense.method || "";
-        document.getElementById("formNotes").value = expense.notes || "";
+    function editarDespesa(id) {
+        if (!podeEditarDespesa) {
+            alert("Você não tem permissão para editar despesas.");
+            return;
+        }
 
-        document.getElementById("expenseModalTitle").textContent =
-            "Editar despesa";
+        const item = expenses.find(e => String(e.id) === String(id));
+        if (!item || item.status !== "RASCUNHO") return;
+
+        el("expenseForm").reset();
+        el("expenseId").value = item.id;
+        el("formDescription").value = item.descricao || "";
+        el("formSupplier").value = item.fornecedor;
+        el("formCategory").value = item.categoria;
+        el("formAmount").value = item.valor_total;
+        el("formIssueDate").value = item.data_emissao;
+        el("formDueDate").value = item.data_vencimento;
+        el("formNotes").value = item.observacoes || "";
+        el("expenseModalTitle").textContent = "Editar despesa";
+
+        el("expenseAllocations").innerHTML = "";
+        (item.rateios || []).forEach(rateio => adicionarLinhaRateio(rateio));
+        if (!(item.rateios || []).length) adicionarLinhaRateio();
 
         expenseModal.show();
     }
 
-    // =========================================
-    // 9. EXCLUIR DESPESA
-    // =========================================
-
-    function deleteExpense(id) {
-        const expense = expenses.find(item =>
-            normalizeId(item.id) === normalizeId(id)
-        );
-
-        if (!expense) return;
-
-        const confirmed = confirm(
-            `Deseja realmente excluir a despesa "${expense.description}"?`
-        );
-
-        if (!confirmed) return;
-
-        expenses = expenses.filter(item =>
-            normalizeId(item.id) !== normalizeId(id)
-        );
-
-        if (saveStorage()) {
-            renderExpenses();
-            alert("Despesa excluída do armazenamento local.");
-        }
+    function coletarRateios() {
+        return [...document.querySelectorAll(".allocation-row")].map(linha => ({
+            unidade_id: Number(linha.querySelector(".allocation-unit").value),
+            valor: linha.querySelector(".allocation-amount").value
+        }));
     }
 
-    // =========================================
-    // 10. SALVAR DESPESA
-    // =========================================
-
-    document.getElementById("expenseForm").addEventListener("submit", event => {
+    async function salvarDespesa(event) {
         event.preventDefault();
 
-        const id = document.getElementById("expenseId").value;
+        const id = el("expenseId").value;
 
-        const amount = Number(document.getElementById("formAmount").value);
-
-        if (!Number.isFinite(amount) || amount <= 0) {
-            alert("Informe um valor válido maior que zero.");
+        if (id ? !podeEditarDespesa : !podeCriarDespesa) {
+            alert("Você não tem permissão para executar esta operação.");
             return;
         }
 
-        const status = document.getElementById("formStatus").value;
-        const paymentDate = document.getElementById("formPaymentDate").value;
+        const rateios = coletarRateios();
+        const total = Number(el("formAmount").value);
+        const somaRateios = rateios.reduce((s, r) => s + Number(r.valor || 0), 0);
 
-        if (status === "Pago" && !paymentDate) {
-            alert("Informe a data do pagamento para uma despesa marcada como paga.");
+        if (!Number.isFinite(total) || total <= 0) {
+            alert("Informe um valor total válido.");
             return;
         }
 
-        if (status !== "Pago" && paymentDate) {
-            alert("Para informar uma data de pagamento, altere a situação para Pago.");
+        if (rateios.some(r => !r.unidade_id || !r.valor || Number(r.valor) <= 0)) {
+            alert("Preencha a unidade e o valor de todos os rateios.");
             return;
         }
 
-        const existing = expenses.find(item =>
-            normalizeId(item.id) === normalizeId(id)
-        );
+        if (new Set(rateios.map(r => r.unidade_id)).size !== rateios.length) {
+            alert("Não repita a mesma unidade no rateio.");
+            return;
+        }
 
-        const record = {
-            id: id || String(Date.now()),
+        if (Math.abs(somaRateios - total) >= 0.005) {
+            alert("A soma dos rateios deve ser igual ao valor total da despesa.");
+            return;
+        }
 
-            description: document.getElementById("formDescription").value.trim(),
-            category: document.getElementById("formCategory").value,
-            supplier: document.getElementById("formSupplier").value.trim(),
-            reference: document.getElementById("formReference").value.trim(),
-
-            amount: amount,
-            dueDate: document.getElementById("formDueDate").value,
-            paymentDate: paymentDate,
-
-            status: status,
-            method: document.getElementById("formMethod").value,
-            notes: document.getElementById("formNotes").value.trim(),
-
-            createdAt: existing?.createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString()
+        const dados = {
+            fornecedor_id: Number(el("formSupplier").value),
+            categoria_id: Number(el("formCategory").value),
+            descricao: el("formDescription").value.trim(),
+            valor_total: total.toFixed(2),
+            data_emissao: el("formIssueDate").value,
+            data_vencimento: el("formDueDate").value,
+            observacoes: el("formNotes").value.trim(),
+            rateios
         };
 
-        if (
-            !record.description ||
-            !record.category ||
-            !record.dueDate
-        ) {
+        if (!dados.fornecedor_id || !dados.categoria_id ||
+            !dados.descricao || !dados.data_emissao || !dados.data_vencimento) {
             alert("Preencha todos os campos obrigatórios.");
             return;
         }
 
-        if (existing) {
-            expenses = expenses.map(item =>
-                normalizeId(item.id) === normalizeId(id) ? record : item
-            );
-        } else {
-            expenses.push(record);
+        const botao = el("expenseForm").querySelector('[type="submit"]');
+        botao.disabled = true;
+
+        try {
+            await API(id ? `despesas/${id}/` : "despesas/", {
+                method: id ? "PUT" : "POST",
+                body: dados
+            });
+
+            expenseModal.hide();
+            await carregarDespesas();
+            alert(id ? "Rascunho atualizado." : "Despesa cadastrada como rascunho.");
+        } catch (error) {
+            console.error("Erro ao salvar despesa:", error);
+            alert(error.message || "Não foi possível salvar a despesa.");
+        } finally {
+            botao.disabled = false;
+        }
+    }
+
+    async function confirmarDespesa(id) {
+        if (!podeAlterarDespesa) {
+            alert("Você não tem permissão para confirmar despesas.");
+            return;
         }
 
-        if (!saveStorage()) return;
+        if (!confirm("Deseja confirmar esta despesa? Após a confirmação, ela não poderá mais ser editada.")) return;
 
+        try {
+            await API(`despesas/${id}/confirmar/`, { method: "POST" });
+            await carregarDespesas();
+            alert("Despesa confirmada.");
+        } catch (error) {
+            alert(error.message || "Não foi possível confirmar a despesa.");
+        }
+    }
+
+    async function cancelarDespesa(id) {
+        if (!podeAlterarDespesa) {
+            alert("Você não tem permissão para cancelar despesas.");
+            return;
+        }
+
+        const motivo = prompt("Informe o motivo do cancelamento:");
+        if (motivo === null) return;
+        if (!motivo.trim()) {
+            alert("O motivo do cancelamento é obrigatório.");
+            return;
+        }
+
+        try {
+            await API(`despesas/${id}/cancelar/`, {
+                method: "POST",
+                body: { motivo: motivo.trim() }
+            });
+            await carregarDespesas();
+            alert("Despesa cancelada. O histórico foi preservado.");
+        } catch (error) {
+            alert(error.message || "Não foi possível cancelar a despesa.");
+        }
+    }
+
+    async function verHistorico(id) {
+        try {
+            const eventos = registros(await API(`despesas/${id}/historico/`));
+            const texto = eventos.map(evento =>
+                `${formatDate(evento.criado_em?.slice(0, 10))} ${evento.criado_em?.slice(11, 16) || ""}\n` +
+                `${evento.tipo_evento} — ${evento.usuario_nome || "Usuário"}\n` +
+                `${evento.descricao || ""}` +
+                (evento.motivo ? `\nMotivo: ${evento.motivo}` : "")
+            ).join("\n\n");
+
+            alert(texto || "Nenhum evento registrado.");
+        } catch (error) {
+            alert(error.message || "Não foi possível consultar o histórico.");
+        }
+    }
+
+    el("newExpenseBtn").hidden = !podeCriarDespesa;
+    el("newExpenseBtn").addEventListener("click", abrirNovaDespesa);
+    el("expenseForm").addEventListener("submit", salvarDespesa);
+
+    ["searchExpense", "filterCategory", "filterStatus", "filterDate"]
+        .forEach(id => el(id).addEventListener(
+            id === "searchExpense" ? "input" : "change", renderExpenses
+        ));
+
+    el("clearFilters").addEventListener("click", () => {
+        el("searchExpense").value = "";
+        el("filterCategory").value = "";
+        el("filterStatus").value = "";
+        el("filterDate").value = "";
         renderExpenses();
-        expenseModal.hide();
-
-        alert(existing
-            ? "Despesa atualizada no armazenamento local."
-            : "Despesa cadastrada no armazenamento local."
-        );
     });
 
-    // =========================================
-    // 11. EVENTOS
-    // =========================================
+    el("addAllocationBtn").addEventListener("click", () => adicionarLinhaRateio());
 
-    document.getElementById("newExpenseBtn")
-        .addEventListener("click", openNewExpense);
+    el("expenseAllocations").addEventListener("click", event => {
+        const botao = event.target.closest(".remove-allocation");
+        if (!botao) return;
 
-    document.getElementById("searchExpense")
-        .addEventListener("input", renderExpenses);
+        if (document.querySelectorAll(".allocation-row").length === 1) {
+            alert("A despesa precisa ter pelo menos uma unidade no rateio.");
+            return;
+        }
 
-    document.getElementById("filterCategory")
-        .addEventListener("change", renderExpenses);
+        botao.closest(".allocation-row").remove();
+        atualizarTotalRateio();
+    });
 
-    document.getElementById("filterStatus")
-        .addEventListener("change", renderExpenses);
+    el("expenseAllocations").addEventListener("input", atualizarTotalRateio);
+    el("formAmount").addEventListener("input", atualizarTotalRateio);
 
-    document.getElementById("filterDate")
-        .addEventListener("change", renderExpenses);
+    el("expensesTableBody").addEventListener("click", event => {
+        const botao = event.target.closest("[data-action]");
+        if (!botao) return;
 
-    document.getElementById("clearFilters")
-        .addEventListener("click", () => {
-            document.getElementById("searchExpense").value = "";
-            document.getElementById("filterCategory").value = "";
-            document.getElementById("filterStatus").value = "";
-            document.getElementById("filterDate").value = "";
+        const { action, id } = botao.dataset;
 
-            renderExpenses();
-        });
+        if (action === "edit") editarDespesa(id);
+        if (action === "confirm") confirmarDespesa(id);
+        if (action === "cancel") cancelarDespesa(id);
+        if (action === "history") verHistorico(id);
+    });
 
-    document.getElementById("expensesTableBody")
-        .addEventListener("click", event => {
-            const button = event.target.closest("[data-action]");
-
-            if (!button) return;
-
-            const action = button.dataset.action;
-            const id = button.dataset.id;
-
-            if (action === "edit") {
-                editExpense(id);
-            }
-
-            if (action === "delete") {
-                deleteExpense(id);
-            }
-        });
-
-    // =========================================
-    // 12. INICIALIZAÇÃO
-    // =========================================
-
-    renderExpenses();
-
+    try {
+        await carregarReferencias();
+        limparRateios();
+        await carregarDespesas();
+    } catch (error) {
+        console.error("Erro ao inicializar despesas:", error);
+        el("expensesTableBody").innerHTML = `
+            <tr><td colspan="7">
+                <div class="empty-state">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <h3>Não foi possível carregar as despesas</h3>
+                    <p>${escapeHTML(error.message)}</p>
+                </div>
+            </td></tr>`;
+    }
 });
 </script>
 

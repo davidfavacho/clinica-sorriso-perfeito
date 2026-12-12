@@ -207,7 +207,7 @@
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 18px;
             margin-bottom: 22px;
         }
@@ -278,9 +278,10 @@
 
         .chart-area {
             display: grid;
-            grid-template-columns: 35px 1fr;
+            grid-template-columns: 35px minmax(0, 1fr);
             gap: 10px;
             height: 220px;
+            overflow-x: auto;
         }
 
         .chart-y-axis {
@@ -350,9 +351,9 @@
         }
 
         .quick-links {
-            display: flex;
-            flex-direction: column;
-            gap: 11px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
         }
 
         .quick-link {
@@ -538,6 +539,10 @@
         }
 
         @media (max-width: 700px) {
+            .quick-links {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
             .bottom-grid {
                 grid-template-columns: 1fr;
             }
@@ -564,6 +569,10 @@
         }
 
         @media (max-width: 450px) {
+            .quick-links {
+                grid-template-columns: 1fr;
+            }
+
             .financial-grid {
                 grid-template-columns: 1fr;
             }
@@ -610,6 +619,7 @@
             }
         }
     </style>
+    <script src="../../assets/js/config.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/auth-guard.js"></script>
 </head>
@@ -652,18 +662,6 @@
                 </div>
             </section>
 
-            <!-- AVISO -->
-
-            <div class="demo-notice">
-                <i class="bi bi-info-circle-fill"></i>
-                <div>
-                    <strong>Painel demonstrativo:</strong>
-                    os valores apresentados são exemplos para desenvolvimento.
-                    As informações financeiras são armazenadas localmente no navegador,
-                    sem integração bancária ou processamento de pagamentos.
-                </div>
-            </div>
-
             <!-- FILTRO DE PERÍODO -->
 
             <section class="content-card mb-4">
@@ -681,7 +679,7 @@
                             <option value="month">Este mês</option>
                             <option value="lastMonth">Mês anterior</option>
                             <option value="year">Este ano</option>
-                            <option value="all">Todo o período</option>
+                            <option value="all">Últimos 12 meses</option>
                         </select>
                     </div>
                 </div>
@@ -761,8 +759,8 @@
                             <p>Comparativo mensal de receitas e despesas</p>
                         </div>
 
-                        <span class="badge bg-primary-subtle text-primary">
-                            Últimos 6 meses
+                        <span class="badge bg-primary-subtle text-primary" id="chartPeriodLabel">
+                            Período selecionado
                         </span>
                     </div>
 
@@ -826,6 +824,19 @@
                                 <i class="bi bi-chevron-right"></i>
                             </a>
 
+                            <a href="contas-receber.html"
+                               class="quick-link"
+                               data-permission-access="financeiro.view_contareceber">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+                                <div class="quick-link-info">
+                                    <strong>Contas a receber</strong>
+                                    <span>Gerenciar cobranças e parcelas de pacientes</span>
+                                </div>
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
                             <a href="despesas.html" class="quick-link">
                                 <div class="quick-link-icon">
                                     <i class="bi bi-receipt"></i>
@@ -834,6 +845,81 @@
                                 <div class="quick-link-info">
                                     <strong>Despesas</strong>
                                     <span>Controlar gastos da clínica</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                            <a href="contas-pagar.html"
+                               class="quick-link"
+                               data-permission-access="financeiro.view_contapagar">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-calendar2-check"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Contas a pagar</strong>
+                                    <span>Consultar despesas e parcelas a vencer</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                            <a href="fornecedores.html"
+                               class="quick-link"
+                               data-permission-access="financeiro.view_fornecedor">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-truck"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Fornecedores</strong>
+                                    <span>Cadastrar e consultar fornecedores</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                            <a href="categorias.html"
+                               class="quick-link"
+                               data-permission-access="financeiro.view_categoriadespesa">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-tags"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Categorias de despesas</strong>
+                                    <span>Organizar as categorias financeiras</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                            <a href="cartoes.html"
+                               class="quick-link"
+                               data-permission-access="financeiro.view_operadoracartao">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-credit-card-2-front"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Cartões e Maquininhas</strong>
+                                    <span>Gerenciar operadoras, equipamentos e taxas</span>
+                                </div>
+
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                            <a href="unidades.html"
+                               class="quick-link"
+                               data-permission-access="financeiro.view_unidade">
+                                <div class="quick-link-icon">
+                                    <i class="bi bi-building"></i>
+                                </div>
+
+                                <div class="quick-link-info">
+                                    <strong>Unidades</strong>
+                                    <span>Gerenciar as unidades da clínica</span>
                                 </div>
 
                                 <i class="bi bi-chevron-right"></i>
@@ -882,7 +968,7 @@
 
                             <thead>
                                 <tr>
-                                    <th>Paciente</th>
+                                    <th>Conta / Referência</th>
                                     <th>Data</th>
                                     <th>Valor</th>
                                     <th>Situação</th>
@@ -953,135 +1039,36 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
-            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+    "use strict";
 
-    // =========================================
-    // 1. CONFIGURAÇÕES
-    // =========================================
+    const auth = window.AdminAuth;
 
-    const PAYMENT_KEY = "clinica_pagamentos";
-    const EXPENSE_KEY = "clinica_despesas";
+    if (!auth || !(await auth.aguardarAutenticacao())) {
+        return;
+    }
 
     const periodFilter = document.getElementById("periodFilter");
+    const chart = document.getElementById("financialChart");
+    const yAxis = document.getElementById("chartYAxis");
 
-    let payments = loadStorage(PAYMENT_KEY, null);
-    let expenses = loadStorage(EXPENSE_KEY, null);
+    let dashboard = null;
+    let payments = [];
+    let expenses = [];
+    let requisicaoAtual = 0;
 
-    // Dados fictícios para visualização inicial.
-    // Os módulos de pagamentos e despesas deverão utilizar
-    // as mesmas chaves e os mesmos campos.
-
-    if (!Array.isArray(payments)) {
-        payments = [
-            {
-                id: "demo-p1",
-                paciente: "Maria Oliveira",
-                descricao: "Consulta odontológica",
-                valor: 250,
-                data: getDateOffset(-2),
-                status: "Pago",
-                metodo: "Pix",
-                demonstrativo: true
-            },
-            {
-                id: "demo-p2",
-                paciente: "João Santos",
-                descricao: "Tratamento odontológico",
-                valor: 480,
-                data: getDateOffset(-5),
-                status: "Pendente",
-                metodo: "Cartão",
-                demonstrativo: true
-            },
-            {
-                id: "demo-p3",
-                paciente: "Ana Costa",
-                descricao: "Avaliação clínica",
-                valor: 150,
-                data: getDateOffset(-8),
-                status: "Pago",
-                metodo: "Dinheiro",
-                demonstrativo: true
-            }
-        ];
-
-        localStorage.setItem(PAYMENT_KEY, JSON.stringify(payments));
-    }
-
-    if (!Array.isArray(expenses)) {
-        expenses = [
-            {
-                id: "demo-d1",
-                descricao: "Materiais odontológicos",
-                categoria: "Materiais",
-                valor: 320,
-                data: getDateOffset(-3),
-                status: "Pago",
-                demonstrativo: true
-            },
-            {
-                id: "demo-d2",
-                descricao: "Energia elétrica",
-                categoria: "Contas",
-                valor: 180,
-                data: getDateOffset(-6),
-                status: "Pago",
-                demonstrativo: true
-            },
-            {
-                id: "demo-d3",
-                descricao: "Manutenção de equipamentos",
-                categoria: "Manutenção",
-                valor: 250,
-                data: getDateOffset(-9),
-                status: "Pendente",
-                demonstrativo: true
-            }
-        ];
-
-        localStorage.setItem(EXPENSE_KEY, JSON.stringify(expenses));
-    }
-
-    // =========================================
-    // 2. FUNÇÕES AUXILIARES
-    // =========================================
-
-    function loadStorage(key, fallback) {
-        try {
-            const value = localStorage.getItem(key);
-            return value === null ? fallback : JSON.parse(value);
-        } catch (error) {
-            console.error("Erro ao carregar:", key, error);
-            return fallback;
-        }
-    }
-
-    function getDateOffset(days) {
-        const date = new Date();
-        date.setDate(date.getDate() + days);
-
-        const localDate = new Date(
-            date.getTime() - date.getTimezoneOffset() * 60000
-        );
-
-        return localDate.toISOString().slice(0, 10);
-    }
+    const formaPagamentoLabels = {
+        DINHEIRO: "Dinheiro",
+        PIX: "Pix",
+        DEBITO: "Cartão de débito",
+        CREDITO: "Cartão de crédito",
+        TRANSFERENCIA: "Transferência"
+    };
 
     function formatCurrency(value) {
         return Number(value || 0).toLocaleString("pt-BR", {
             style: "currency",
             currency: "BRL"
         });
-    }
-
-    function formatDate(value) {
-        if (!value) return "—";
-
-        const parts = String(value).split("-");
-
-        if (parts.length !== 3) return value;
-
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
     function escapeHTML(value) {
@@ -1094,279 +1081,213 @@ document.addEventListener("DOMContentLoaded", async () => {
         })[character]);
     }
 
-    function getPaymentName(payment) {
-        return payment.paciente ||
-            payment.patient ||
-            payment.nomePaciente ||
-            payment.nome ||
-            "Paciente não identificado";
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const parts = String(value).slice(0, 10).split("-");
+
+        if (parts.length !== 3) return "—";
+
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    function getPaymentStatus(payment) {
-        const status = String(payment.status || "").toLowerCase();
+    function localDateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
 
-        if (["pago", "recebido", "concluído", "concluido"].includes(status)) {
-            return "Pago";
-        }
-
-        if (["cancelado", "cancelada"].includes(status)) {
-            return "Cancelado";
-        }
-
-        return "Pendente";
+        return `${year}-${month}-${day}`;
     }
-
-    function getExpenseStatus(expense) {
-        const status = String(expense.status || "").toLowerCase();
-
-        if (["pago", "quitado", "concluído", "concluido"].includes(status)) {
-            return "Pago";
-        }
-
-        if (["cancelado", "cancelada"].includes(status)) {
-            return "Cancelado";
-        }
-
-        return "Pendente";
-    }
-
-    function getStatusBadge(status) {
-        if (status === "Pago") {
-            return '<span class="status-badge status-paid">Pago</span>';
-        }
-
-        if (status === "Cancelado") {
-            return '<span class="status-badge status-cancelled">Cancelado</span>';
-        }
-
-        return '<span class="status-badge status-pending">Pendente</span>';
-    }
-
-    function parseLocalDate(value) {
-        if (!value) return null;
-
-        const parts = String(value).split("-");
-
-        if (parts.length !== 3) return null;
-
-        const date = new Date(
-            Number(parts[0]),
-            Number(parts[1]) - 1,
-            Number(parts[2])
-        );
-
-        return Number.isNaN(date.getTime()) ? null : date;
-    }
-
-    // =========================================
-    // 3. FILTRO DE PERÍODO
-    // =========================================
 
     function getPeriodDates() {
-        const now = new Date();
-        const currentYear = now.getFullYear();
-        const currentMonth = now.getMonth();
+        const hoje = new Date();
+        const ano = hoje.getFullYear();
+        const mes = hoje.getMonth();
+        const opcao = periodFilter.value;
 
-        const period = periodFilter.value;
-
-        if (period === "month") {
+        if (opcao === "month") {
             return {
-                start: new Date(currentYear, currentMonth, 1),
-                end: new Date(currentYear, currentMonth + 1, 0, 23, 59, 59),
+                inicio: localDateString(new Date(ano, mes, 1)),
+                fim: localDateString(hoje),
                 label: "Este mês"
             };
         }
 
-        if (period === "lastMonth") {
+        if (opcao === "lastMonth") {
             return {
-                start: new Date(currentYear, currentMonth - 1, 1),
-                end: new Date(currentYear, currentMonth, 0, 23, 59, 59),
+                inicio: localDateString(new Date(ano, mes - 1, 1)),
+                fim: localDateString(new Date(ano, mes, 0)),
                 label: "Mês anterior"
             };
         }
 
-        if (period === "year") {
+        if (opcao === "year") {
             return {
-                start: new Date(currentYear, 0, 1),
-                end: new Date(currentYear, 11, 31, 23, 59, 59),
+                inicio: localDateString(new Date(ano, 0, 1)),
+                fim: localDateString(hoje),
                 label: "Este ano"
             };
         }
 
         return {
-            start: null,
-            end: null,
-            label: "Todo o período"
+            inicio: localDateString(new Date(ano, mes - 11, 1)),
+            fim: localDateString(hoje),
+            label: "Últimos 12 meses"
         };
     }
 
-    function isWithinPeriod(dateValue, period) {
-        const date = parseLocalDate(dateValue);
+    function isWithinPeriod(value, period) {
+        if (!value) return false;
 
-        if (!date) return false;
+        const data = String(value).slice(0, 10);
 
-        if (!period.start || !period.end) return true;
-
-        return date >= period.start && date <= period.end;
+        return data >= period.inicio && data <= period.fim;
     }
 
-    // =========================================
-    // 4. CALCULAR MOVIMENTAÇÕES
-    // =========================================
-
-    function getPeriodData() {
-        const period = getPeriodDates();
-
-        const filteredPayments = payments.filter(payment =>
-            isWithinPeriod(payment.data || payment.date, period)
-        );
-
-        const filteredExpenses = expenses.filter(expense =>
-            isWithinPeriod(expense.data || expense.date, period)
-        );
-
-        const received = filteredPayments
-            .filter(payment => getPaymentStatus(payment) === "Pago")
-            .reduce((total, payment) => total + Number(payment.valor || payment.value || 0), 0);
-
-        const pending = filteredPayments
-            .filter(payment => getPaymentStatus(payment) === "Pendente")
-            .reduce((total, payment) => total + Number(payment.valor || payment.value || 0), 0);
-
-        const paidExpenses = filteredExpenses
-            .filter(expense => getExpenseStatus(expense) === "Pago")
-            .reduce((total, expense) => total + Number(expense.valor || expense.value || 0), 0);
-
-        return {
-            period,
-            payments: filteredPayments,
-            expenses: filteredExpenses,
-            received,
-            pending,
-            paidExpenses,
-            balance: received - paidExpenses
-        };
-    }
-
-    // =========================================
-    // 5. ATUALIZAR INDICADORES
-    // =========================================
-
-    function renderIndicators() {
-        const data = getPeriodData();
-
-        document.getElementById("totalIncome").textContent =
-            formatCurrency(data.received);
-
-        document.getElementById("totalExpenses").textContent =
-            formatCurrency(data.paidExpenses);
-
-        document.getElementById("totalBalance").textContent =
-            formatCurrency(data.balance);
-
-        document.getElementById("totalPending").textContent =
-            formatCurrency(data.pending);
-
-        document.getElementById("totalBalance").style.color =
-            data.balance < 0 ? "#dc2626" : "#1e293b";
-
-        document.getElementById("periodDescription").textContent =
-            `Resumo financeiro: ${data.period.label.toLowerCase()}`;
-    }
-
-    // =========================================
-    // 6. GRÁFICO DOS ÚLTIMOS 6 MESES
-    // =========================================
-
-    function renderChart() {
-        const chart = document.getElementById("financialChart");
-        const yAxis = document.getElementById("chartYAxis");
-
-        const now = new Date();
-        const months = [];
-
-        for (let index = 5; index >= 0; index--) {
-            const date = new Date(
-                now.getFullYear(),
-                now.getMonth() - index,
-                1
-            );
-
-            months.push({
-                year: date.getFullYear(),
-                month: date.getMonth(),
-                label: date.toLocaleDateString("pt-BR", {
-                    month: "short"
-                }).replace(".", "")
-            });
+    function normalizeCollection(response) {
+        if (Array.isArray(response)) {
+            return response;
         }
 
-        const chartData = months.map(month => {
-            const income = payments
-                .filter(payment => {
-                    const date = parseLocalDate(payment.data || payment.date);
+        if (response && Array.isArray(response.results)) {
+            return response.results;
+        }
 
-                    return date &&
-                        date.getFullYear() === month.year &&
-                        date.getMonth() === month.month &&
-                        getPaymentStatus(payment) === "Pago";
-                })
-                .reduce((total, payment) =>
-                    total + Number(payment.valor || payment.value || 0), 0
+        return [];
+    }
+
+    function getStatusBadge(label, type) {
+        const classes = {
+            success: "status-paid",
+            warning: "status-pending",
+            danger: "status-cancelled"
+        };
+
+        return `<span class="status-badge ${classes[type] || "status-pending"}">${escapeHTML(label)}</span>`;
+    }
+
+    function setMetric(id, value) {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value;
+        }
+    }
+
+    function renderIndicators(period) {
+        if (!dashboard || !dashboard.resumo) {
+            ["totalIncome", "totalExpenses", "totalBalance", "totalPending"]
+                .forEach(id => setMetric(id, "—"));
+
+            document.getElementById("periodDescription").textContent =
+                "Não foi possível carregar os indicadores financeiros.";
+
+            return;
+        }
+
+        const resumo = dashboard.resumo;
+
+        const receita = Number(resumo.receita_recebida_liquida || 0);
+        const despesa = Number(resumo.despesas_pagas_liquidas || 0);
+        const resultado = Number(resumo.resultado_financeiro || 0);
+        const pendente = Number(resumo.saldo_a_receber || 0);
+
+        setMetric("totalIncome", formatCurrency(receita));
+        setMetric("totalExpenses", formatCurrency(despesa));
+        setMetric("totalBalance", formatCurrency(resultado));
+        setMetric("totalPending", formatCurrency(pendente));
+
+        document.getElementById("totalBalance").style.color =
+            resultado < 0 ? "#dc2626" : "#1e293b";
+
+        document.getElementById("periodDescription").textContent =
+            `Resumo financeiro: ${period.label.toLowerCase()}`;
+    }
+
+    function renderChart(period) {
+        if (!dashboard || !Array.isArray(dashboard.evolucao_mensal)) {
+            chart.innerHTML =
+                '<div class="chart-empty">Evolução financeira indisponível.</div>';
+            yAxis.innerHTML = "";
+            return;
+        }
+
+        const dados = dashboard.evolucao_mensal;
+
+        if (!dados.length) {
+            chart.innerHTML =
+                '<div class="chart-empty">Nenhuma movimentação no período.</div>';
+            yAxis.innerHTML = "";
+            return;
+        }
+
+        chart.style.gridTemplateColumns =
+            `repeat(${dados.length}, minmax(0, 1fr))`;
+
+        chart.style.minWidth =
+            dados.length > 6 ? `${dados.length * 55}px` : "100%";
+
+        document.getElementById("chartPeriodLabel").textContent =
+            period.label;
+
+        const valores = dados.map(item => Math.max(
+            Number(item.receita_liquida || 0),
+            Number(item.despesas_liquidas || 0)
+        ));
+
+        const maiorValor = Math.max(...valores, 100);
+        const escala = Math.ceil(maiorValor / 4 / 100) * 100 || 100;
+
+        yAxis.innerHTML = [4, 3, 2, 1, 0].map(valor =>
+            `<span>${escapeHTML(formatCompactCurrency(escala * valor / 4))}</span>`
+        ).join("");
+
+        chart.innerHTML = dados.map(item => {
+            const receita = Number(item.receita_liquida || 0);
+            const despesa = Number(item.despesas_liquidas || 0);
+
+            const alturaReceita = Math.max(
+                (receita / escala) * 100,
+                receita > 0 ? 2 : 0
+            );
+
+            const alturaDespesa = Math.max(
+                (despesa / escala) * 100,
+                despesa > 0 ? 2 : 0
+            );
+
+            const partes = String(item.mes || "").split("-");
+            let rotulo = item.mes || "—";
+
+            if (partes.length === 2) {
+                const data = new Date(
+                    Number(partes[0]),
+                    Number(partes[1]) - 1,
+                    1
                 );
 
-            const expense = expenses
-                .filter(item => {
-                    const date = parseLocalDate(item.data || item.date);
-
-                    return date &&
-                        date.getFullYear() === month.year &&
-                        date.getMonth() === month.month &&
-                        getExpenseStatus(item) === "Pago";
-                })
-                .reduce((total, item) =>
-                    total + Number(item.valor || item.value || 0), 0
-                );
-
-            return {
-                ...month,
-                income,
-                expense
-            };
-        });
-
-        const maxValue = Math.max(
-            ...chartData.map(item => Math.max(item.income, item.expense)),
-            100
-        );
-
-        const roundedMax = Math.ceil(maxValue / 4 / 100) * 100 || 100;
-
-        yAxis.innerHTML = [4, 3, 2, 1, 0].map(value => {
-            return `<span>${formatCompactCurrency(roundedMax * value / 4)}</span>`;
-        }).join("");
-
-        chart.innerHTML = chartData.map(item => {
-            const incomeHeight = Math.max((item.income / roundedMax) * 100, item.income > 0 ? 2 : 0);
-            const expenseHeight = Math.max((item.expense / roundedMax) * 100, item.expense > 0 ? 2 : 0);
+                rotulo = data.toLocaleDateString("pt-BR", {
+                    month: "short"
+                }).replace(".", "");
+            }
 
             return `
                 <div class="chart-month">
                     <div class="chart-bars">
                         <div
                             class="chart-bar income"
-                            style="height:${incomeHeight}%"
-                            title="Receitas: ${escapeHTML(formatCurrency(item.income))}"
+                            style="height:${alturaReceita}%"
+                            title="Receitas líquidas: ${escapeHTML(formatCurrency(receita))}"
                         ></div>
 
                         <div
                             class="chart-bar expense"
-                            style="height:${expenseHeight}%"
-                            title="Despesas: ${escapeHTML(formatCurrency(item.expense))}"
+                            style="height:${alturaDespesa}%"
+                            title="Despesas líquidas: ${escapeHTML(formatCurrency(despesa))}"
                         ></div>
                     </div>
 
-                    <span class="chart-month-label">${escapeHTML(item.label)}</span>
+                    <span class="chart-month-label">${escapeHTML(rotulo)}</span>
                 </div>
             `;
         }).join("");
@@ -1382,35 +1303,62 @@ document.addEventListener("DOMContentLoaded", async () => {
         return `R$ ${Math.round(value)}`;
     }
 
-    // =========================================
-    // 7. TABELA DE PAGAMENTOS
-    // =========================================
-
-    function renderPayments() {
+    function renderPayments(period) {
         const container = document.getElementById("recentPayments");
 
-        const list = getPeriodData().payments
+        const lista = payments
+            .filter(item => isWithinPeriod(item.data_pagamento, period))
             .sort((a, b) =>
-                String(b.data || b.date || "").localeCompare(String(a.data || a.date || ""))
+                String(b.data_pagamento || "").localeCompare(
+                    String(a.data_pagamento || "")
+                )
             )
             .slice(0, 5);
 
-        if (list.length === 0) {
+        if (!lista.length) {
             container.innerHTML = `
                 <tr>
                     <td colspan="4" class="empty-table">
-                        Nenhum pagamento encontrado neste período.
+                        Nenhum recebimento encontrado neste período.
                     </td>
                 </tr>
             `;
             return;
         }
 
-        container.innerHTML = list.map(payment => {
-            const name = getPaymentName(payment);
-            const description = payment.descricao || payment.description || "Pagamento";
-            const status = getPaymentStatus(payment);
-            const value = Number(payment.valor || payment.value || 0);
+        container.innerHTML = lista.map(item => {
+            const conta = item.conta
+                ? `Conta a receber #${item.conta}`
+                : "Conta a receber";
+
+            const forma = formaPagamentoLabels[item.forma_pagamento] ||
+                item.forma_pagamento ||
+                "Forma não informada";
+
+            const valorOriginal = Number(item.valor || 0);
+            const totalEstornado = (Array.isArray(item.estornos) ? item.estornos : [])
+                .reduce((total, estorno) => total + Number(estorno.valor || 0), 0);
+
+            const valorLiquido = Math.max(0, valorOriginal - totalEstornado);
+            const houveEstorno = totalEstornado > 0.001;
+            const estornoTotal = valorLiquido <= 0.001;
+
+            let status = {
+                label: "Recebido",
+                type: "success"
+            };
+
+            if (houveEstorno && estornoTotal) {
+                status = {
+                    label: "Estornado",
+                    type: "danger"
+                };
+            } else if (houveEstorno) {
+                status = {
+                    label: "Parcialmente estornado",
+                    type: "warning"
+                };
+            }
 
             return `
                 <tr>
@@ -1421,38 +1369,37 @@ document.addEventListener("DOMContentLoaded", async () => {
                             </div>
 
                             <div>
-                                <strong>${escapeHTML(name)}</strong>
-                                <span>${escapeHTML(description)}</span>
+                                <strong>${escapeHTML(conta)}</strong>
+                                <span>${escapeHTML(forma)}</span>
                             </div>
                         </div>
                     </td>
 
-                    <td>${escapeHTML(formatDate(payment.data || payment.date))}</td>
+                    <td>${escapeHTML(formatDate(item.data_pagamento))}</td>
 
-                    <td class="${status === "Pago" ? "amount-positive" : ""}">
-                        ${escapeHTML(formatCurrency(value))}
+                    <td class="amount-positive">
+                        ${escapeHTML(formatCurrency(valorLiquido))}
                     </td>
 
-                    <td>${getStatusBadge(status)}</td>
+                    <td>${getStatusBadge(status.label, status.type)}</td>
                 </tr>
             `;
         }).join("");
     }
 
-    // =========================================
-    // 8. TABELA DE DESPESAS
-    // =========================================
-
-    function renderExpenses() {
+    function renderExpenses(period) {
         const container = document.getElementById("recentExpenses");
 
-        const list = getPeriodData().expenses
+        const lista = expenses
+            .filter(item => isWithinPeriod(item.data_emissao, period))
             .sort((a, b) =>
-                String(b.data || b.date || "").localeCompare(String(a.data || a.date || ""))
+                String(b.data_emissao || "").localeCompare(
+                    String(a.data_emissao || "")
+                )
             )
             .slice(0, 5);
 
-        if (list.length === 0) {
+        if (!lista.length) {
             container.innerHTML = `
                 <tr>
                     <td colspan="4" class="empty-table">
@@ -1463,11 +1410,27 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        container.innerHTML = list.map(expense => {
-            const description = expense.descricao || expense.description || "Despesa";
-            const category = expense.categoria || expense.category || "Geral";
-            const status = getExpenseStatus(expense);
-            const value = Number(expense.valor || expense.value || 0);
+        container.innerHTML = lista.map(item => {
+            const status = {
+                RASCUNHO: {
+                    label: "Em preparação",
+                    type: "warning"
+                },
+                CONFIRMADA: {
+                    label: "Confirmada",
+                    type: "success"
+                },
+                CANCELADA: {
+                    label: "Cancelada",
+                    type: "danger"
+                }
+            }[item.status] || {
+                label: item.status || "Não informado",
+                type: "warning"
+            };
+
+            const fornecedor = item.fornecedor_nome || "Fornecedor não informado";
+            const categoria = item.categoria_nome || "Sem categoria";
 
             return `
                 <tr>
@@ -1478,47 +1441,109 @@ document.addEventListener("DOMContentLoaded", async () => {
                             </div>
 
                             <div>
-                                <strong>${escapeHTML(description)}</strong>
-                                <span>${escapeHTML(category)}</span>
+                                <strong>${escapeHTML(item.descricao || "Despesa")}</strong>
+                                <span>${escapeHTML(fornecedor)} · ${escapeHTML(categoria)}</span>
                             </div>
                         </div>
                     </td>
 
-                    <td>${escapeHTML(formatDate(expense.data || expense.date))}</td>
+                    <td>${escapeHTML(formatDate(item.data_emissao))}</td>
 
-                    <td class="${status === "Pago" ? "amount-negative" : ""}">
-                        ${escapeHTML(formatCurrency(value))}
-                    </td>
+                    <td>${escapeHTML(formatCurrency(item.valor_total))}</td>
 
-                    <td>${getStatusBadge(status)}</td>
+                    <td>${getStatusBadge(status.label, status.type)}</td>
                 </tr>
             `;
         }).join("");
     }
 
-    // =========================================
-    // 9. ATUALIZAR PAINEL
-    // =========================================
-
-    function renderDashboard() {
-        renderIndicators();
-        renderChart();
-        renderPayments();
-        renderExpenses();
+    function renderError(container, message, colspan = 4) {
+        container.innerHTML = `
+            <tr>
+                <td colspan="${colspan}" class="empty-table">
+                    ${escapeHTML(message)}
+                </td>
+            </tr>
+        `;
     }
 
-    // =========================================
-    // 10. EVENTOS
-    // =========================================
+    async function carregarPainel() {
+        const numeroRequisicao = ++requisicaoAtual;
+        const period = getPeriodDates();
 
-    periodFilter.addEventListener("change", renderDashboard);
+        document.getElementById("periodDescription").textContent =
+            "Carregando informações financeiras...";
 
-    // =========================================
-    // 11. INICIALIZAÇÃO
-    // =========================================
+        chart.innerHTML =
+            '<div class="chart-empty">Carregando movimentações...</div>';
 
-    renderDashboard();
+        const query = new URLSearchParams({
+            inicio: period.inicio,
+            fim: period.fim
+        });
 
+        const resultados = await Promise.allSettled([
+            auth.requisicaoAPI(`dashboard-financeiro/?${query.toString()}`),
+            auth.requisicaoAPI("pagamentos/"),
+            auth.requisicaoAPI("despesas/")
+        ]);
+
+        if (numeroRequisicao !== requisicaoAtual) {
+            return;
+        }
+
+        if (resultados[0].status === "fulfilled") {
+            dashboard = resultados[0].value;
+            renderIndicators(period);
+            renderChart(period);
+        } else {
+            dashboard = null;
+            renderIndicators(period);
+
+            chart.innerHTML =
+                '<div class="chart-empty">Não foi possível carregar a evolução financeira. Verifique suas permissões.</div>';
+
+            console.error("Erro ao carregar dashboard financeiro:", resultados[0].reason);
+        }
+
+        if (resultados[1].status === "fulfilled") {
+            payments = normalizeCollection(resultados[1].value);
+            renderPayments(period);
+        } else {
+            payments = [];
+            renderError(
+                document.getElementById("recentPayments"),
+                "Não foi possível carregar os recebimentos. Verifique sua permissão."
+            );
+
+            console.error("Erro ao carregar pagamentos:", resultados[1].reason);
+        }
+
+        if (resultados[2].status === "fulfilled") {
+            expenses = normalizeCollection(resultados[2].value);
+            renderExpenses(period);
+        } else {
+            expenses = [];
+            renderError(
+                document.getElementById("recentExpenses"),
+                "Não foi possível carregar as despesas. Verifique sua permissão."
+            );
+
+            console.error("Erro ao carregar despesas:", resultados[2].reason);
+        }
+    }
+
+    periodFilter.addEventListener("change", carregarPainel);
+
+    carregarPainel().catch(error => {
+        console.error("Erro inesperado no painel financeiro:", error);
+
+        document.getElementById("periodDescription").textContent =
+            "Ocorreu um erro ao carregar o painel.";
+
+        chart.innerHTML =
+            '<div class="chart-empty">Erro ao carregar os dados financeiros.</div>';
+    });
 });
 </script>
 

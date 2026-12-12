@@ -6,7 +6,7 @@
 (() => {
     "use strict";
 
-    const API_URL = window.location.port === "5500" ? `${window.location.protocol}//${window.location.hostname}:8000/api` : "/api";
+    const API_URL = window.API_URL;
 
     const TIPOS_USUARIO = Object.freeze({
         ADMIN: "ADMIN",

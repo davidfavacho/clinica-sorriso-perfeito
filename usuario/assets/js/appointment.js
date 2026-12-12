@@ -4,7 +4,9 @@
 ============================================ */
 
 // Endereço do backend no ambiente local de desenvolvimento.
-const API_BASE_URL = "/api";
+const API_BASE_URL = ["5500", "5501", "5502"].includes(window.location.port)
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : "/api";
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("appointmentForm");

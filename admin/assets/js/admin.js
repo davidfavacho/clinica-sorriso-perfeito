@@ -79,6 +79,8 @@ const ADMIN_ROUTES = {
 
     financeiro: "pages/financeiro/financeiro.html",
 
+    caixa: "pages/financeiro/caixa.html",
+
     relatorios: "pages/relatorios/relatorios.html",
 
     configuracoes: "pages/configuracoes/configuracoes.html",
@@ -318,6 +320,7 @@ function initializeRoleNavigation() {
         prontuarios: ["prontuarios.view_prontuario"],
         odontograma: ["odontograma.view_odontograma"],
         financeiro: null,
+        caixa: null,
         relatorios: null,
         configuracoes: null,
         usuarios: ["usuarios.gerenciar_usuarios"],

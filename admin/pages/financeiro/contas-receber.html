@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contas a receber | Clínica</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .page-heading {
+            display:flex; justify-content:space-between; align-items:center;
+            gap:16px; flex-wrap:wrap; margin-bottom:24px;
+        }
+        .page-heading h1 { font-size:1.55rem; font-weight:800; color:#172b4d; margin-bottom:5px; }
+        .page-heading p { color:#718096; font-size:.9rem; margin:0; }
+        .page-actions { display:flex; gap:10px; }
+        .btn-primary-custom,.btn-light-custom {
+            min-height:42px; border-radius:9px; padding:10px 16px;
+            font-size:.86rem; font-weight:600;
+        }
+        .btn-primary-custom { background:#2563eb; border:1px solid #2563eb; color:#fff; }
+        .btn-primary-custom:hover { background:#1d4ed8; color:#fff; }
+        .btn-light-custom { background:#fff; border:1px solid #e2e8f0; color:#475569; }
+        .stats-grid {
+            display:grid; grid-template-columns:repeat(4,1fr);
+            gap:15px; margin-bottom:22px;
+        }
+        .stat-card {
+            background:#fff; border:1px solid #e8edf5; border-radius:12px;
+            padding:18px; transition:box-shadow .2s ease;
+        }
+        .stat-card:hover { box-shadow:0 5px 16px rgba(15,23,42,.05); }
+        .stat-icon {
+            width:38px; height:38px; border-radius:10px;
+            display:flex; align-items:center; justify-content:center;
+            margin-bottom:13px; font-size:1.1rem;
+        }
+        .icon-yellow { background:#fef3c7; color:#b45309; }
+        .icon-blue { background:#eff6ff; color:#2563eb; }
+        .icon-green { background:#dcfce7; color:#15803d; }
+        .icon-red { background:#fee2e2; color:#dc2626; }
+        .stat-label { color:#64748b; font-size:.8rem; margin-bottom:7px; }
+        .stat-value { color:#1e293b; font-size:1.35rem; font-weight:800; }
+        .content-card {
+            background:#fff; border:1px solid #e8edf5;
+            border-radius:13px; overflow:hidden; margin-bottom:22px;
+        }
+        .content-card-header {
+            padding:18px 20px; border-bottom:1px solid #edf1f7;
+            display:flex; align-items:center; justify-content:space-between;
+            gap:12px; flex-wrap:wrap;
+        }
+        .content-card-header h2 { color:#1e293b; font-size:1rem; font-weight:700; margin:0; }
+        .content-card-body { padding:20px; }
+        .filter-grid {
+            display:grid; grid-template-columns:2fr 1fr 1fr auto;
+            gap:12px; align-items:end;
+        }
+        .form-label { color:#475569; font-size:.82rem; font-weight:600; margin-bottom:7px; }
+        .form-control,.form-select {
+            min-height:43px; border:1px solid #dfe6ef;
+            border-radius:8px; font-size:.85rem;
+        }
+        .table-wrapper { overflow-x:auto; }
+        .receivables-table { width:100%; min-width:900px; border-collapse:collapse; }
+        .receivables-table th {
+            background:#f8fafc; color:#64748b; font-size:.73rem;
+            letter-spacing:.03em; text-transform:uppercase;
+            padding:14px 16px; border-bottom:1px solid #e8edf5; white-space:nowrap;
+        }
+        .receivables-table td {
+            padding:15px 16px; font-size:.82rem; color:#475569;
+            border-bottom:1px solid #edf1f7; vertical-align:middle;
+        }
+        .receivables-table tbody tr:hover { background:#fafcff; }
+        .status-badge {
+            display:inline-flex; padding:5px 9px; border-radius:20px;
+            font-size:.7rem; font-weight:700; white-space:nowrap;
+        }
+        .status-PENDENTE { background:#fef3c7; color:#b45309; }
+        .status-PARCIAL { background:#dbeafe; color:#1d4ed8; }
+        .status-PAGO { background:#dcfce7; color:#15803d; }
+        .status-CANCELADO { background:#fee2e2; color:#dc2626; }
+        .action-buttons { display:flex; gap:6px; }
+        .action-btn {
+            width:32px; height:32px; border:1px solid #e2e8f0;
+            border-radius:7px; background:#fff; color:#64748b;
+            display:inline-flex; align-items:center; justify-content:center;
+            cursor:pointer;
+        }
+        .action-btn:hover { color:#2563eb; background:#eff6ff; }
+        .action-btn.danger:hover { color:#dc2626; background:#fef2f2; }
+        .empty-state { padding:50px 20px; text-align:center; color:#94a3b8; }
+        .empty-state i { font-size:2.5rem; display:block; margin-bottom:12px; }
+        .empty-state h3 { color:#475569; font-size:1rem; font-weight:700; }
+        .empty-state p { font-size:.83rem; margin:0; }
+        .notice-box {
+            display:flex; gap:10px; background:#eff6ff; border:1px solid #dbeafe;
+            border-radius:9px; padding:13px; color:#1e40af;
+            font-size:.8rem; line-height:1.5; margin-top:18px;
+        }
+        .detail-table { width:100%; border-collapse:collapse; }
+        .detail-table th,.detail-table td {
+            padding:10px; border-bottom:1px solid #edf1f7;
+            font-size:.82rem; text-align:left;
+        }
+        .detail-table th { color:#64748b; }
+        .modal-content { border:0; border-radius:13px; }
+        .modal-header { padding:18px 20px; border-bottom:1px solid #edf1f7; }
+        .modal-title { color:#1e293b; font-weight:700; font-size:1rem; }
+        .modal-body { padding:20px; }
+        .modal-footer { padding:15px 20px; border-top:1px solid #edf1f7; }
+        .installment-summary {
+            background:#f8fafc; border:1px solid #e8edf5;
+            border-radius:9px; padding:12px; font-size:.83rem;
+        }
+        @media(max-width:1100px) {
+            .stats-grid { grid-template-columns:repeat(2,1fr); }
+            .filter-grid { grid-template-columns:repeat(2,1fr); }
+        }
+        @media(max-width:600px) {
+            .page-heading { align-items:flex-start; }
+            .page-actions { width:100%; }
+            .page-actions button { flex:1; }
+            .stats-grid { gap:10px; }
+            .stat-card { padding:13px; }
+            .stat-value { font-size:1.1rem; }
+            .filter-grid { grid-template-columns:1fr; }
+            .content-card-body { padding:14px; }
+            .content-card-header { padding:15px; }
+        }
+        @media print {
+            .admin-sidebar,.admin-header,.admin-footer,.page-actions,
+            .filters-card,.action-buttons,[data-component="sidebar"],
+            [data-component="header"],[data-component="footer"] {
+                display:none !important;
+            }
+            .admin-main { margin:0 !important; width:100% !important; }
+            .admin-content { padding:0 !important; }
+            .table-wrapper { overflow:visible; }
+            .receivables-table { min-width:0; }
+        }
+    </style>
+
+    <script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+
+<body>
+<div class="admin-layout">
+    <div data-component="sidebar"></div>
+    <div class="admin-main">
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+            <div class="page-heading">
+                <div>
+                    <h1>Contas a receber</h1>
+                    <p>Gerencie cobranças de pacientes, vencimentos e parcelas.</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn-light-custom" type="button" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i> Imprimir
+                    </button>
+                    <button class="btn-primary-custom" type="button" id="newAccountBtn"
+                            data-permission-access="financeiro.add_contareceber">
+                        <i class="bi bi-plus-lg me-1"></i> Nova cobrança
+                    </button>
+                </div>
+            </div>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-icon icon-yellow"><i class="bi bi-clock-history"></i></div>
+                    <div class="stat-label">Contas pendentes</div>
+                    <div class="stat-value" id="pendingCount">0</div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon icon-blue"><i class="bi bi-hourglass-split"></i></div>
+                    <div class="stat-label">Contas parciais</div>
+                    <div class="stat-value" id="partialCount">0</div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon icon-green"><i class="bi bi-check-circle"></i></div>
+                    <div class="stat-label">Contas pagas</div>
+                    <div class="stat-value" id="paidCount">0</div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon icon-red"><i class="bi bi-x-circle"></i></div>
+                    <div class="stat-label">Contas canceladas</div>
+                    <div class="stat-value" id="cancelledCount">0</div>
+                </article>
+            </section>
+
+            <section class="content-card filters-card">
+                <div class="content-card-header">
+                    <h2><i class="bi bi-funnel text-primary me-2"></i>Filtrar cobranças</h2>
+                </div>
+                <div class="content-card-body">
+                    <div class="filter-grid">
+                        <div>
+                            <label class="form-label" for="searchAccount">Pesquisar</label>
+                            <input class="form-control" id="searchAccount" type="search"
+                                   placeholder="Paciente ou descrição...">
+                        </div>
+                        <div>
+                            <label class="form-label" for="filterStatus">Situação</label>
+                            <select class="form-select" id="filterStatus">
+                                <option value="">Todas</option>
+                                <option value="PENDENTE">Pendente</option>
+                                <option value="PARCIAL">Parcial</option>
+                                <option value="PAGO">Paga</option>
+                                <option value="CANCELADO">Cancelada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="filterDueDate">Vencimento até</label>
+                            <input class="form-control" id="filterDueDate" type="date">
+                        </div>
+                        <button class="btn-light-custom" type="button" id="clearFilters">
+                            <i class="bi bi-x-circle me-1"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="content-card-header">
+                    <div>
+                        <h2>Cobranças cadastradas</h2>
+                        <small class="text-muted" id="tableSubtitle">Contas a receber dos pacientes</small>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary" id="resultCount">0 registros</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="receivables-table">
+                        <thead>
+                            <tr>
+                                <th>Paciente</th>
+                                <th>Descrição</th>
+                                <th>Valor líquido</th>
+                                <th>Vencimento</th>
+                                <th>Situação</th>
+                                <th class="no-print">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountsTableBody">
+                            <tr><td colspan="6">
+                                <div class="empty-state">
+                                    <i class="bi bi-wallet2"></i>
+                                    <h3>Carregando cobranças</h3>
+                                    <p>Aguarde enquanto consultamos os registros.</p>
+                                </div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="notice-box">
+                <i class="bi bi-info-circle"></i>
+                <div>
+                    <strong>Recebimentos e histórico:</strong>
+                    esta tela administra as cobranças e parcelas. O registro de recebimentos
+                    continua na tela Pagamentos. Contas e parcelas não podem ser excluídas;
+                    cancelamentos exigem justificativa e ficam registrados no histórico.
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Cadastro de conta -->
+<div class="modal fade" id="accountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cadastrar cobrança</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="accountForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="accountPatient">Paciente</label>
+                        <select class="form-select" id="accountPatient" required>
+                            <option value="">Carregando pacientes...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="accountDescription">Descrição da cobrança</label>
+                        <input class="form-control" id="accountDescription" maxlength="200"
+                               required placeholder="Ex.: Tratamento odontológico">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="accountAmount">Valor original (R$)</label>
+                            <input class="form-control" id="accountAmount" type="number"
+                                   min="0.01" step="0.01" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="accountDiscount">Desconto (R$)</label>
+                            <input class="form-control" id="accountDiscount" type="number"
+                                   min="0" step="0.01" value="0" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="accountDueDate">Vencimento</label>
+                            <input class="form-control" id="accountDueDate" type="date" required>
+                        </div>
+                    </div>
+                    <div class="alert alert-light border mt-3 mb-0 d-flex justify-content-between">
+                        <span>Valor líquido da cobrança</span>
+                        <strong id="accountNetAmount">R$ 0,00</strong>
+                    </div>
+                    <div class="small text-muted mt-2">
+                        A data de emissão e a situação inicial são definidas pelo backend.
+                        A consulta e o procedimento podem ser vinculados em uma etapa posterior.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Voltar</button>
+                    <button type="submit" class="btn btn-primary" id="accountSubmitBtn">Cadastrar cobrança</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Detalhes -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalhes da cobrança</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body" id="detailContent"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Nova parcela -->
+<div class="modal fade" id="installmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Gerar parcelas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="installmentForm">
+                <div class="modal-body">
+                    <input type="hidden" id="installmentAccountId">
+
+                    <div class="installment-summary mb-3" id="installmentBalanceInfo">
+                        Consulte os dados da conta para calcular o valor disponível para parcelamento.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="installmentQuantity">Quantidade de parcelas</label>
+                        <input class="form-control" id="installmentQuantity" type="number"
+                               min="1" max="120" step="1" value="1" required>
+                        <div class="form-text">Informe quantas parcelas mensais deseja gerar (máximo de 120).</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="installmentDueDate">Data do primeiro vencimento</label>
+                        <input class="form-control" id="installmentDueDate" type="date" required>
+                        <div class="form-text">As próximas parcelas vencerão mensalmente, mantendo o dia escolhido sempre que possível.</div>
+                    </div>
+
+                    <p class="text-muted small mb-0">
+                        O sistema dividirá o saldo disponível automaticamente entre as parcelas, ajustando os centavos para fechar o valor total.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Voltar</button>
+                    <button type="submit" class="btn btn-primary" id="installmentSubmitBtn">Gerar parcelas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Cancelamento -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancelar cobrança</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="cancelForm">
+                <div class="modal-body">
+                    <p class="text-muted small">
+                        O cancelamento exige justificativa. O backend impedirá a operação
+                        quando houver pagamento líquido registrado.
+                    </p>
+                    <input type="hidden" id="cancelAccountId">
+                    <label class="form-label" for="cancelReason">Motivo do cancelamento</label>
+                    <textarea class="form-control" id="cancelReason" rows="4"
+                              maxlength="1000" required placeholder="Descreva o motivo..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Voltar</button>
+                    <button type="submit" class="btn btn-danger" id="cancelSubmitBtn">Confirmar cancelamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    const API = window.AdminAuth.requisicaoAPI;
+    const possuiPermissao = window.AdminAuth.possuiPermissao;
+
+    const podeCriarConta = possuiPermissao("financeiro.add_contareceber");
+    const podeCancelar = possuiPermissao("financeiro.change_contareceber");
+    const podeCriarParcela = possuiPermissao("financeiro.add_parcela");
+    const podeVerParcelas = possuiPermissao("financeiro.view_parcela");
+    const podeGerenciarParcelamento = podeCriarParcela && podeVerParcelas;
+
+    const accountModal = new bootstrap.Modal(document.getElementById("accountModal"));
+    const detailModal = new bootstrap.Modal(document.getElementById("detailModal"));
+    const installmentModal = new bootstrap.Modal(document.getElementById("installmentModal"));
+    const cancelModal = new bootstrap.Modal(document.getElementById("cancelModal"));
+
+    const $ = id => document.getElementById(id);
+    let contas = [];
+    let pacientes = [];
+    let parcelas = [];
+    let contaSelecionada = null;
+
+    function registros(resposta) {
+        if (Array.isArray(resposta)) return resposta;
+        if (Array.isArray(resposta?.results)) return resposta.results;
+        throw new Error("A API retornou um formato de lista inesperado.");
+    }
+
+    function escapeHTML(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+            "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+        })[caractere]);
+    }
+
+    function moeda(valor) {
+        return Number(valor || 0).toLocaleString("pt-BR", {
+            style:"currency", currency:"BRL"
+        });
+    }
+
+    function dataBR(valor) {
+        if (!valor) return "—";
+        const partes = String(valor).slice(0,10).split("-");
+        return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : "—";
+    }
+
+    function hoje() {
+        const agora = new Date();
+        return `${agora.getFullYear()}-${String(agora.getMonth()+1).padStart(2,"0")}-${String(agora.getDate()).padStart(2,"0")}`;
+    }
+
+    function nomePaciente(id) {
+        const paciente = pacientes.find(item => Number(item.id) === Number(id));
+        return paciente?.nome_completo || `Paciente #${id}`;
+    }
+
+    function statusHTML(status) {
+        const nomes = {
+            PENDENTE:"Pendente", PARCIAL:"Parcial",
+            PAGO:"Paga", CANCELADO:"Cancelada"
+        };
+        return `<span class="status-badge status-${escapeHTML(status)}">${escapeHTML(nomes[status] || status || "—")}</span>`;
+    }
+
+    function parcelasDaConta(contaId) {
+        return parcelas.filter(item => Number(item.conta) === Number(contaId));
+    }
+
+    function totalParcelado(contaId) {
+        return parcelasDaConta(contaId).reduce((total, item) => total + Number(item.valor || 0), 0);
+    }
+
+    function renderStats() {
+        $("pendingCount").textContent = contas.filter(item => item.status === "PENDENTE").length;
+        $("partialCount").textContent = contas.filter(item => item.status === "PARCIAL").length;
+        $("paidCount").textContent = contas.filter(item => item.status === "PAGO").length;
+        $("cancelledCount").textContent = contas.filter(item => item.status === "CANCELADO").length;
+    }
+
+    function renderAccounts() {
+        const busca = $("searchAccount").value.trim().toLocaleLowerCase("pt-BR");
+        const status = $("filterStatus").value;
+        const vencimento = $("filterDueDate").value;
+
+        const lista = contas.filter(conta => {
+            const nome = nomePaciente(conta.paciente).toLocaleLowerCase("pt-BR");
+            const descricao = String(conta.descricao || "").toLocaleLowerCase("pt-BR");
+            if (busca && !nome.includes(busca) && !descricao.includes(busca)) return false;
+            if (status && conta.status !== status) return false;
+            if (vencimento && String(conta.data_vencimento || "") > vencimento) return false;
+            return true;
+        }).sort((a,b) => String(a.data_vencimento || "").localeCompare(String(b.data_vencimento || "")));
+
+        $("resultCount").textContent = `${lista.length} registro(s)`;
+        const tbody = $("accountsTableBody");
+
+        if (!lista.length) {
+            tbody.innerHTML = `<tr><td colspan="6">
+                <div class="empty-state">
+                    <i class="bi bi-wallet2"></i>
+                    <h3>${contas.length ? "Nenhuma cobrança encontrada" : "Nenhuma conta a receber cadastrada"}</h3>
+                    <p>${contas.length ? "Altere os filtros para consultar outros registros." : "As cobranças cadastradas aparecerão aqui."}</p>
+                </div></td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = lista.map(conta => {
+            const acoes = [
+                `<button class="action-btn" type="button" data-action="detail" data-id="${conta.id}" title="Ver detalhes"><i class="bi bi-eye"></i></button>`
+            ];
+            if (podeGerenciarParcelamento && conta.status !== "CANCELADO" && conta.status !== "PAGO") {
+                acoes.push(`<button class="action-btn" type="button" data-action="installment" data-id="${conta.id}" title="Adicionar parcela"><i class="bi bi-plus-circle"></i></button>`);
+            }
+            if (podeCancelar && conta.status !== "CANCELADO") {
+                acoes.push(`<button class="action-btn danger" type="button" data-action="cancel" data-id="${conta.id}" title="Cancelar cobrança"><i class="bi bi-x-circle"></i></button>`);
+            }
+            return `<tr>
+                <td><strong>${escapeHTML(nomePaciente(conta.paciente))}</strong></td>
+                <td>${escapeHTML(conta.descricao || "—")}</td>
+                <td><strong>${escapeHTML(moeda(conta.valor_liquido))}</strong></td>
+                <td>${escapeHTML(dataBR(conta.data_vencimento))}</td>
+                <td>${statusHTML(conta.status)}</td>
+                <td class="no-print"><div class="action-buttons">${acoes.join("")}</div></td>
+            </tr>`;
+        }).join("");
+    }
+
+    async function carregarTudo() {
+        $("accountsTableBody").innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="bi bi-arrow-repeat"></i><h3>Atualizando cobranças...</h3><p>Aguarde.</p></div></td></tr>`;
+
+        try {
+            const tarefas = [
+                API("contas-receber/"),
+                API("pacientes/")
+            ];
+            if (podeVerParcelas) tarefas.push(API("parcelas/"));
+
+            const resultados = await Promise.all(tarefas);
+            contas = registros(resultados[0]);
+            pacientes = registros(resultados[1]);
+            parcelas = podeVerParcelas ? registros(resultados[2]) : [];
+
+            renderStats();
+            renderAccounts();
+        } catch (erro) {
+            console.error("Erro ao carregar contas a receber:", erro);
+            $("accountsTableBody").innerHTML = `<tr><td colspan="6">
+                <div class="empty-state">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <h3>Não foi possível carregar as cobranças</h3>
+                    <p>${escapeHTML(erro.message || "Verifique sua conexão e permissões.")}</p>
+                    <button class="btn btn-sm btn-outline-primary mt-3" id="retryLoadBtn">Tentar novamente</button>
+                </div></td></tr>`;
+        }
+    }
+
+    function atualizarValorLiquido() {
+        const bruto = Number($("accountAmount").value || 0);
+        const desconto = Number($("accountDiscount").value || 0);
+        $("accountNetAmount").textContent = moeda(Math.max(0, bruto - desconto));
+    }
+
+    $("newAccountBtn")?.addEventListener("click", () => {
+        if (!podeCriarConta) return;
+        $("accountForm").reset();
+        $("accountDiscount").value = "0";
+        $("accountDueDate").value = hoje();
+        atualizarValorLiquido();
+        accountModal.show();
+    });
+
+    $("accountAmount").addEventListener("input", atualizarValorLiquido);
+    $("accountDiscount").addEventListener("input", atualizarValorLiquido);
+
+    $("accountForm").addEventListener("submit", async evento => {
+        evento.preventDefault();
+        if (!podeCriarConta) return;
+
+        const bruto = Number($("accountAmount").value);
+        const desconto = Number($("accountDiscount").value || 0);
+        if (desconto > bruto) {
+            alert("O desconto não pode ser maior que o valor original.");
+            return;
+        }
+        if (bruto <= 0 || bruto - desconto <= 0) {
+            alert("Informe um valor válido para a cobrança.");
+            return;
+        }
+
+        const botao = $("accountSubmitBtn");
+        botao.disabled = true;
+        botao.textContent = "Salvando...";
+
+        try {
+            await API("contas-receber/", {
+                method:"POST",
+                body:{
+                    paciente:Number($("accountPatient").value),
+                    descricao:$("accountDescription").value.trim(),
+                    valor_original:bruto.toFixed(2),
+                    desconto:desconto.toFixed(2),
+                    data_vencimento:$("accountDueDate").value
+                }
+            });
+            accountModal.hide();
+            await carregarTudo();
+            alert("Cobrança cadastrada com sucesso.");
+        } catch (erro) {
+            alert(erro.message || "Não foi possível cadastrar a cobrança.");
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Cadastrar cobrança";
+        }
+    });
+
+    async function abrirDetalhes(id) {
+        const conta = contas.find(item => Number(item.id) === Number(id));
+        if (!conta) return;
+
+        const listaParcelas = parcelasDaConta(id);
+        const totalParcelas = listaParcelas.reduce((soma,item) => soma + Number(item.valor || 0), 0);
+        const totalPago = listaParcelas.reduce((soma,item) => soma + Number(item.valor_pago || 0), 0);
+        const saldoParcelas = listaParcelas.reduce((soma,item) => soma + Number(item.saldo_devedor || 0), 0);
+
+        let tabelaParcelas = `<p class="text-muted small mb-0">Nenhuma parcela cadastrada.</p>`;
+        if (listaParcelas.length) {
+            tabelaParcelas = `<div class="table-responsive"><table class="detail-table">
+                <thead><tr><th>Parcela</th><th>Valor</th><th>Pago</th><th>Saldo</th><th>Vencimento</th><th>Situação</th></tr></thead>
+                <tbody>${listaParcelas.sort((a,b) => Number(a.numero)-Number(b.numero)).map(item => `<tr>
+                    <td>${escapeHTML(item.numero)}</td>
+                    <td>${escapeHTML(moeda(item.valor))}</td>
+                    <td>${escapeHTML(moeda(item.valor_pago))}</td>
+                    <td>${escapeHTML(moeda(item.saldo_devedor))}</td>
+                    <td>${escapeHTML(dataBR(item.data_vencimento))}</td>
+                    <td>${statusHTML(item.status)}</td>
+                </tr>`).join("")}</tbody></table></div>`;
+        }
+
+        $("detailContent").innerHTML = `
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><small class="text-muted">Paciente</small><div class="fw-semibold">${escapeHTML(nomePaciente(conta.paciente))}</div></div>
+                <div class="col-md-6"><small class="text-muted">Situação</small><div>${statusHTML(conta.status)}</div></div>
+                <div class="col-md-6"><small class="text-muted">Descrição</small><div>${escapeHTML(conta.descricao || "—")}</div></div>
+                <div class="col-md-6"><small class="text-muted">Vencimento</small><div>${escapeHTML(dataBR(conta.data_vencimento))}</div></div>
+                <div class="col-md-4"><small class="text-muted">Valor original</small><div class="fw-semibold">${escapeHTML(moeda(conta.valor_original))}</div></div>
+                <div class="col-md-4"><small class="text-muted">Desconto</small><div class="fw-semibold">${escapeHTML(moeda(conta.desconto))}</div></div>
+                <div class="col-md-4"><small class="text-muted">Valor líquido</small><div class="fw-semibold">${escapeHTML(moeda(conta.valor_liquido))}</div></div>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">Parcelas</h6>
+                <span class="badge bg-light text-dark">${listaParcelas.length} parcela(s)</span>
+            </div>
+            ${podeVerParcelas ? tabelaParcelas : '<p class="text-muted small">Seu perfil não possui acesso à consulta de parcelas.</p>'}
+            ${listaParcelas.length ? `<div class="row g-2 mt-2">
+                <div class="col-md-4"><div class="installment-summary">Total parcelado<br><strong>${escapeHTML(moeda(totalParcelas))}</strong></div></div>
+                <div class="col-md-4"><div class="installment-summary">Total pago nas parcelas<br><strong>${escapeHTML(moeda(totalPago))}</strong></div></div>
+                <div class="col-md-4"><div class="installment-summary">Saldo das parcelas<br><strong>${escapeHTML(moeda(saldoParcelas))}</strong></div></div>
+            </div>` : ""}
+            <p class="text-muted small mt-3 mb-0">Cadastro: ${escapeHTML(dataBR(conta.data_emissao))}</p>
+        `;
+        detailModal.show();
+    }
+
+    function abrirNovaParcela(id) {
+        const conta = contas.find(item => Number(item.id) === Number(id));
+        if (!conta || !podeGerenciarParcelamento) return;
+
+        const soma = totalParcelado(id);
+        const liquido = Number(conta.valor_liquido || 0);
+        const disponivel = Math.max(0, liquido - soma);
+
+        if (disponivel <= 0) {
+            alert("O valor líquido da conta já está totalmente distribuído em parcelas.");
+            return;
+        }
+
+        $("installmentForm").reset();
+        $("installmentAccountId").value = conta.id;
+        $("installmentQuantity").value = 1;
+        $("installmentDueDate").value = conta.data_vencimento || hoje();
+        $("installmentBalanceInfo").textContent =
+            `Valor líquido: ${moeda(liquido)}. Já parcelado: ${moeda(soma)}. Saldo disponível para gerar parcelas: ${moeda(disponivel)}.`;
+        installmentModal.show();
+    }
+
+    $("installmentForm").addEventListener("submit", async evento => {
+        evento.preventDefault();
+        if (!podeGerenciarParcelamento) return;
+
+        const contaId = Number($("installmentAccountId").value);
+        const conta = contas.find(item => Number(item.id) === contaId);
+        const quantidade = Number($("installmentQuantity").value);
+        const primeiroVencimento = $("installmentDueDate").value;
+        const disponivel = Math.max(0, Number(conta?.valor_liquido || 0) - totalParcelado(contaId));
+
+        if (!conta || !Number.isInteger(quantidade) || quantidade < 1 || quantidade > 120) {
+            alert("Informe uma quantidade válida de parcelas, entre 1 e 120.");
+            return;
+        }
+
+        if (!primeiroVencimento) {
+            alert("Informe a data do primeiro vencimento.");
+            return;
+        }
+
+        const centavosDisponiveis = Math.round(disponivel * 100);
+        if (centavosDisponiveis < quantidade) {
+            alert("A quantidade de parcelas não pode ser maior que o saldo disponível em centavos.");
+            return;
+        }
+
+        const botao = $("installmentSubmitBtn");
+        botao.disabled = true;
+        botao.textContent = "Gerando parcelas...";
+
+        try {
+            const resultado = await API("parcelas/gerar/", {
+                method:"POST",
+                body:{
+                    conta:contaId,
+                    quantidade,
+                    data_primeiro_vencimento:primeiroVencimento
+                }
+            });
+            installmentModal.hide();
+            await carregarTudo();
+            alert(`${resultado.quantidade_criada} parcela(s) gerada(s) com sucesso. Total: ${moeda(resultado.valor_total)}.`);
+        } catch (erro) {
+            alert(erro.message || "Não foi possível gerar as parcelas.");
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Gerar parcelas";
+        }
+    });
+
+    function abrirCancelamento(id) {
+        const conta = contas.find(item => Number(item.id) === Number(id));
+        if (!conta || !podeCancelar || conta.status === "CANCELADO") return;
+        $("cancelForm").reset();
+        $("cancelAccountId").value = conta.id;
+        $("cancelModal").querySelector(".modal-title").textContent = `Cancelar cobrança #${conta.id}`;
+        cancelModal.show();
+    }
+
+    $("cancelForm").addEventListener("submit", async evento => {
+        evento.preventDefault();
+        if (!podeCancelar) return;
+
+        const id = $("cancelAccountId").value;
+        const motivo = $("cancelReason").value.trim();
+        if (!motivo) {
+            alert("Informe o motivo do cancelamento.");
+            return;
+        }
+
+        const botao = $("cancelSubmitBtn");
+        botao.disabled = true;
+        botao.textContent = "Cancelando...";
+
+        try {
+            await API(`contas-receber/${id}/cancelar/`, {
+                method:"POST",
+                body:{motivo}
+            });
+            cancelModal.hide();
+            await carregarTudo();
+            alert("Cobrança cancelada. O registro permanece no histórico.");
+        } catch (erro) {
+            alert(erro.message || "Não foi possível cancelar a cobrança.");
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Confirmar cancelamento";
+        }
+    });
+
+    $("accountsTableBody").addEventListener("click", evento => {
+        const botao = evento.target.closest("[data-action]");
+        if (!botao) return;
+
+        const id = Number(botao.dataset.id);
+        const acao = botao.dataset.action;
+        if (acao === "detail") abrirDetalhes(id);
+        if (acao === "installment") abrirNovaParcela(id);
+        if (acao === "cancel") abrirCancelamento(id);
+    });
+
+    ["searchAccount","filterStatus","filterDueDate"].forEach(id => {
+        $(id).addEventListener(id === "searchAccount" ? "input" : "change", renderAccounts);
+    });
+
+    $("clearFilters").addEventListener("click", () => {
+        $("searchAccount").value = "";
+        $("filterStatus").value = "";
+        $("filterDueDate").value = "";
+        renderAccounts();
+    });
+
+    document.addEventListener("click", evento => {
+        if (evento.target.closest("#retryLoadBtn")) carregarTudo();
+    });
+
+    try {
+        const respostaPacientes = await API("pacientes/");
+        pacientes = registros(respostaPacientes);
+        const seletor = $("accountPatient");
+        seletor.innerHTML = '<option value="">Selecione um paciente...</option>';
+        pacientes.filter(item => item.ativo !== false).forEach(paciente => {
+            const option = document.createElement("option");
+            option.value = paciente.id;
+            option.textContent = paciente.nome_completo || `Paciente #${paciente.id}`;
+            seletor.appendChild(option);
+        });
+        if (!seletor.options.length || seletor.options.length === 1) {
+            seletor.innerHTML = '<option value="">Nenhum paciente ativo disponível</option>';
+        }
+    } catch (erro) {
+        console.error("Erro ao carregar pacientes:", erro);
+        $("accountPatient").innerHTML = '<option value="">Não foi possível carregar pacientes</option>';
+    }
+
+    await carregarTudo();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartões e Maquininhas | Financeiro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #334155;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 6px;
+            color: #172b4d;
+            font-size: 1.55rem;
+            font-weight: 800;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #718096;
+            font-size: .9rem;
+        }
+
+        .card-section {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 0;
+            margin-bottom: 22px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf1f7;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .section-heading h2 i {
+            color: #2563eb;
+        }
+
+        .section-heading p {
+            margin: 5px 0 0;
+            color: #718096;
+            font-size: .82rem;
+        }
+
+        .btn-primary-custom {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 10px 16px;
+            border: 1px solid #2563eb;
+            border-radius: 9px;
+            background: #2563eb;
+            color: #fff;
+            font-size: .84rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .2s, border-color .2s;
+        }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #fff;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .data-table th {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e8edf5;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .03em;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #edf1f7;
+            color: #475569;
+            font-size: .82rem;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .data-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+        .empty-state {
+            padding: 32px 15px !important;
+            color: #94a3b8 !important;
+            text-align: center !important;
+        }
+
+        /* Grades dos filtros e formulários */
+        .card-section > .form-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+            align-items: end;
+            padding: 18px 20px 4px;
+        }
+
+        .modal-body .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .modal-body .form-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: .72rem;
+            font-weight: 700;
+        }
+
+        .status-active {
+            color: #15803d;
+            background: #dcfce7;
+        }
+
+        .status-inactive {
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        .action-btn {
+            padding: 6px 9px;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            background: #fff;
+            color: #475569;
+            cursor: pointer;
+            font-size: .9rem;
+            transition: background .2s, color .2s;
+        }
+
+        .action-btn:hover {
+            background: #f8fafc;
+            color: #2563eb;
+        }
+
+        .section-note {
+            margin: 0;
+            padding: 13px 20px;
+            border-top: 1px solid #edf1f7;
+            background: #fafcff;
+            color: #64748b;
+            font-size: .78rem;
+        }
+
+        .form-error {
+            display: none;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #b42318;
+            font-size: .84rem;
+        }
+
+        .form-label {
+            margin-bottom: 7px;
+            color: #475569;
+            font-size: .82rem;
+            font-weight: 600;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 42px;
+            border: 1px solid #dfe6ef;
+            border-radius: 8px;
+            color: #334155;
+            font-size: .85rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #93b4fd;
+            box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .10);
+        }
+
+        .required-mark {
+            color: #dc2626;
+        }
+
+        .modal-content {
+            overflow: hidden;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, .16);
+        }
+
+        .modal-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid #edf1f7;
+        }
+
+        .modal-title {
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            border-top: 1px solid #edf1f7;
+        }
+
+        @media (max-width: 1100px) {
+            .card-section > .form-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .card-section > .form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                padding: 16px 16px 4px;
+            }
+
+            .modal-body .form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .admin-content {
+                padding: 18px 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 1.3rem;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                padding: 16px;
+            }
+
+            .section-heading .btn-primary-custom {
+                width: 100%;
+            }
+
+            .modal-body {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .card-section > .form-grid,
+            .modal-body .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-body .form-grid .full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="admin-layout">
+    <div data-component="sidebar"></div>
+
+    <div class="admin-main">
+        <div data-component="header"></div>
+
+        <main class="admin-content">
+            <div class="page-heading">
+                <div>
+                    <h1>Cartões e Maquininhas</h1>
+                    <p>Gerencie operadoras, equipamentos e condições de recebimento.</p>
+                </div>
+            </div>
+
+            <section class="card-section">
+                <div class="section-heading">
+                    <div>
+                        <h2><i class="bi bi-credit-card me-2"></i>Operadoras</h2>
+                        <p>Cadastre as operadoras utilizadas pela clínica.</p>
+                    </div>
+                    <button type="button" class="btn-primary-custom" id="newOperatorBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Nova operadora
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="operatorsTableBody">
+                            <tr><td colspan="3" class="empty-state">Carregando operadoras...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card-section">
+                <div class="section-heading">
+                    <div>
+                        <h2><i class="bi bi-upc-scan me-2"></i>Maquininhas</h2>
+                        <p>Vincule cada equipamento à sua unidade e operadora.</p>
+                    </div>
+                    <button type="button" class="btn-primary-custom" id="newMachineBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Nova maquininha
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Identificação</th>
+                                <th>Apelido</th>
+                                <th>Operadora</th>
+                                <th>Unidade</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="machinesTableBody">
+                            <tr><td colspan="6" class="empty-state">Carregando maquininhas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card-section">
+                <div class="section-heading">
+                    <div>
+                        <h2><i class="bi bi-percent me-2"></i>Taxas e prazos</h2>
+                        <p>Consulte as condições cadastradas e registre novas vigências.</p>
+                    </div>
+                    <button type="button" class="btn-primary-custom" id="newRateBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Nova taxa
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Maquininha</th>
+                                <th>Modalidade</th>
+                                <th>Parcelas</th>
+                                <th>Taxa</th>
+                                <th>Tarifa fixa</th>
+                                <th>Recebimento</th>
+                                <th>Vigência</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ratesTableBody">
+                            <tr><td colspan="8" class="empty-state">Carregando taxas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="section-note">
+                    As condições de uma taxa cadastrada não podem ser editadas ou excluídas.
+                    Para alterar uma condição, cadastre uma nova vigência.
+                </p>
+            </section>
+
+            <section class="card-section" id="receivablesSection">
+                <div class="section-heading">
+                    <div>
+                        <h2><i class="bi bi-wallet2 me-2"></i>Recebíveis de cartão</h2>
+                        <p>Acompanhe os valores líquidos previstos e a liquidação das parcelas.</p>
+                    </div>
+                </div>
+                <div class="form-grid mb-3">
+                    <div>
+                        <label class="form-label" for="receivableUnitFilter">Unidade</label>
+                        <select class="form-select" id="receivableUnitFilter">
+                            <option value="">Todas as unidades</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="receivableMachineFilter">Maquininha</label>
+                        <select class="form-select" id="receivableMachineFilter">
+                            <option value="">Todas as maquininhas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="receivableStatusFilter">Situação</label>
+                        <select class="form-select" id="receivableStatusFilter">
+                            <option value="">Todas</option>
+                            <option value="PREVISTO">Previsto</option>
+                            <option value="LIQUIDADO">Liquidado</option>
+                            <option value="CANCELADO">Cancelado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="receivableDateFrom">Pagamento a partir de</label>
+                        <input class="form-control" type="date" id="receivableDateFrom">
+                    </div>
+                    <div>
+                        <label class="form-label" for="receivableDateTo">Pagamento até</label>
+                        <input class="form-control" type="date" id="receivableDateTo">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Pagamento</th>
+                                <th>Unidade</th>
+                                <th>Maquininha</th>
+                                <th>Parcela</th>
+                                <th>Bruto</th>
+                                <th>Taxa</th>
+                                <th>Líquido previsto</th>
+                                <th>Previsão</th>
+                                <th>Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="receivablesTableBody">
+                            <tr><td colspan="9" class="empty-state">Carregando recebíveis...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card-section" id="cardRefundsSection">
+                <div class="section-heading">
+                    <div>
+                        <h2><i class="bi bi-arrow-counterclockwise me-2"></i>Estornos de cartão</h2>
+                        <p>Consulte os estornos distribuídos entre as parcelas dos recebíveis.</p>
+                    </div>
+                </div>
+                <div class="form-grid mb-3">
+                    <div>
+                        <label class="form-label" for="refundDateFrom">Registro a partir de</label>
+                        <input class="form-control" type="date" id="refundDateFrom">
+                    </div>
+                    <div>
+                        <label class="form-label" for="refundDateTo">Registro até</label>
+                        <input class="form-control" type="date" id="refundDateTo">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Registro</th>
+                                <th>Estorno</th>
+                                <th>Pagamento</th>
+                                <th>Recebível</th>
+                                <th>Valor estornado</th>
+                                <th>Situação do recebível no estorno</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cardRefundsTableBody">
+                            <tr><td colspan="6" class="empty-state">Carregando estornos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Modal: Operadora -->
+<div class="modal fade" id="operatorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="operatorForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="operatorModalTitle">Nova operadora</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="operatorId">
+                    <label class="form-label" for="operatorName">Nome <span class="required">*</span></label>
+                    <input class="form-control" id="operatorName" maxlength="120" required>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="operatorActive" checked>
+                        <label class="form-check-label" for="operatorActive">Operadora ativa</label>
+                    </div>
+                    <div class="alert alert-danger mt-3 d-none" id="operatorError" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-light-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-primary-custom">Salvar operadora</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Maquininha -->
+<div class="modal fade" id="machineModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="machineForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="machineModalTitle">Nova maquininha</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="machineId">
+                    <div class="form-grid">
+                        <div>
+                            <label class="form-label" for="machineUnit">Unidade <span class="required">*</span></label>
+                            <select class="form-select" id="machineUnit" required></select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="machineOperator">Operadora <span class="required">*</span></label>
+                            <select class="form-select" id="machineOperator" required></select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="machineIdentification">Identificação <span class="required">*</span></label>
+                            <input class="form-control" id="machineIdentification" maxlength="80" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="machineNickname">Apelido</label>
+                            <input class="form-control" id="machineNickname" maxlength="100">
+                        </div>
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="machineActive" checked>
+                        <label class="form-check-label" for="machineActive">Maquininha ativa</label>
+                    </div>
+                    <div class="alert alert-danger mt-3 d-none" id="machineError" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-light-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-primary-custom">Salvar maquininha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Taxa -->
+<div class="modal fade" id="rateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="rateForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nova condição de taxa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="full">
+                            <label class="form-label" for="rateMachine">Maquininha <span class="required">*</span></label>
+                            <select class="form-select" id="rateMachine" required></select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="rateModality">Modalidade <span class="required">*</span></label>
+                            <select class="form-select" id="rateModality" required>
+                                <option value="DEBITO">Débito</option>
+                                <option value="CREDITO">Crédito</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="rateInstallments">Número de parcelas <span class="required">*</span></label>
+                            <input class="form-control" id="rateInstallments" type="number" min="1" max="24" value="1" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="ratePercentage">Taxa (%) <span class="required">*</span></label>
+                            <input class="form-control" id="ratePercentage" type="number" min="0" max="100" step="0.0001" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="rateFixedFee">Tarifa fixa (R$)</label>
+                            <input class="form-control" id="rateFixedFee" type="number" min="0" step="0.01" value="0.00">
+                        </div>
+                        <div>
+                            <label class="form-label" for="rateSettlementDays">Prazo para recebimento (dias) <span class="required">*</span></label>
+                            <input class="form-control" id="rateSettlementDays" type="number" min="1" value="1" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="rateAnticipationPercentage">Taxa de antecipação (%)</label>
+                            <input class="form-control" id="rateAnticipationPercentage" type="number" min="0" max="100" step="0.0001">
+                        </div>
+                        <div>
+                            <label class="form-label" for="rateAnticipationDays">Prazo com antecipação (dias)</label>
+                            <input class="form-control" id="rateAnticipationDays" type="number" min="1">
+                        </div>
+                        <div>
+                            <label class="form-label" for="rateStartDate">Início da vigência <span class="required">*</span></label>
+                            <input class="form-control" id="rateStartDate" type="date" required>
+                        </div>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        Após cadastrar, as condições financeiras não poderão ser alteradas. Para mudar uma taxa, cadastre uma nova vigência.
+                    </div>
+                    <div class="alert alert-danger mt-3 d-none" id="rateError" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-light-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-primary-custom">Salvar taxa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    const API = window.AdminAuth.requisicaoAPI;
+    const el = id => document.getElementById(id);
+
+    const permissao = codigo =>
+        window.AdminAuth.possuiPermissao(`financeiro.${codigo}`);
+
+    const pode = {
+        operatorAdd: permissao("add_operadoracartao"),
+        operatorChange: permissao("change_operadoracartao"),
+        machineAdd: permissao("add_maquininha"),
+        machineChange: permissao("change_maquininha"),
+        rateAdd: permissao("add_taxacartao"),
+        rateChange: permissao("change_taxacartao"),
+        receivablesView: permissao("view_recebivelcartao"),
+        refundsView: permissao("view_estornorecebivelcartao")
+    };
+
+    const operatorModal = new bootstrap.Modal(el("operatorModal"));
+    const machineModal = new bootstrap.Modal(el("machineModal"));
+    const rateModal = new bootstrap.Modal(el("rateModal"));
+
+    let operators = [];
+    let machines = [];
+    let rates = [];
+    let units = [];
+    let receivables = [];
+    let cardRefunds = [];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#039;"
+        })[c]);
+    }
+
+    function listFromResponse(response) {
+        const list = Array.isArray(response) ? response : response?.results;
+        if (!Array.isArray(list)) {
+            throw new Error("A API retornou um formato de lista inesperado.");
+        }
+        return list;
+    }
+
+    function apiError(error) {
+        if (error?.data && typeof error.data === "object") {
+            return Object.entries(error.data).map(([field, value]) =>
+                `${field}: ${Array.isArray(value) ? value.join(", ") : value}`
+            ).join(" | ");
+        }
+        return error?.message || "Não foi possível concluir a operação.";
+    }
+
+    function showError(id, message) {
+        el(id).textContent = message;
+        el(id).classList.remove("d-none");
+    }
+
+    function clearError(id) {
+        el(id).textContent = "";
+        el(id).classList.add("d-none");
+    }
+
+    function today() {
+        const d = new Date();
+        return [
+            d.getFullYear(),
+            String(d.getMonth() + 1).padStart(2, "0"),
+            String(d.getDate()).padStart(2, "0")
+        ].join("-");
+    }
+
+    function dateBR(value) {
+        if (!value) return "Em aberto";
+        const parts = String(value).slice(0, 10).split("-");
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    }
+
+    function money(value) {
+        return Number(value || 0).toLocaleString("pt-BR", {
+            style: "currency", currency: "BRL"
+        });
+    }
+
+    function percent(value) {
+        return `${Number(value || 0).toLocaleString("pt-BR", {
+            minimumFractionDigits: 2, maximumFractionDigits: 4
+        })}%`;
+    }
+
+    function status(item) {
+        return `<span class="status-pill ${item ? "status-active" : "status-inactive"}">${item ? "Ativo" : "Inativo"}</span>`;
+    }
+
+    function updateButtons() {
+        el("newOperatorBtn").classList.toggle("d-none", !pode.operatorAdd);
+        el("newMachineBtn").classList.toggle("d-none", !pode.machineAdd);
+        el("newRateBtn").classList.toggle("d-none", !pode.rateAdd);
+        el("receivablesSection").classList.toggle("d-none", !pode.receivablesView);
+        el("cardRefundsSection").classList.toggle("d-none", !pode.refundsView);
+
+        el("operatorName").readOnly = !pode.operatorAdd && !pode.operatorChange;
+        el("operatorActive").disabled = !pode.operatorChange;
+        el("machineUnit").disabled = !pode.machineAdd && !pode.machineChange;
+        el("machineOperator").disabled = !pode.machineAdd && !pode.machineChange;
+        el("machineIdentification").readOnly = !pode.machineAdd && !pode.machineChange;
+        el("machineNickname").readOnly = !pode.machineAdd && !pode.machineChange;
+        el("machineActive").disabled = !pode.machineChange;
+    }
+
+    function renderOperators() {
+        const body = el("operatorsTableBody");
+
+        if (!operators.length) {
+            body.innerHTML = '<tr><td colspan="3" class="empty-state">Nenhuma operadora cadastrada.</td></tr>';
+            return;
+        }
+
+        body.innerHTML = operators.map(item => {
+            const actions = [];
+            if (pode.operatorChange) {
+                actions.push(`<button class="action-btn" type="button" data-action="edit" data-id="${item.id}" title="Editar"><i class="bi bi-pencil"></i></button>`);
+                actions.push(`<button class="action-btn" type="button" data-action="toggle" data-id="${item.id}" title="${item.ativo ? "Desativar" : "Ativar"}"><i class="bi ${item.ativo ? "bi-toggle-on" : "bi-toggle-off"}"></i></button>`);
+            }
+            return `<tr>
+                <td><strong>${escapeHTML(item.nome)}</strong></td>
+                <td>${status(item.ativo)}</td>
+                <td>${actions.join(" ") || "—"}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    function renderMachines() {
+        const body = el("machinesTableBody");
+
+        if (!machines.length) {
+            body.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhuma maquininha cadastrada.</td></tr>';
+            return;
+        }
+
+        body.innerHTML = machines.map(item => {
+            const actions = [];
+            if (pode.machineChange) {
+                actions.push(`<button class="action-btn" type="button" data-action="edit" data-id="${item.id}" title="Editar"><i class="bi bi-pencil"></i></button>`);
+                actions.push(`<button class="action-btn" type="button" data-action="toggle" data-id="${item.id}" title="${item.ativo ? "Desativar" : "Ativar"}"><i class="bi ${item.ativo ? "bi-toggle-on" : "bi-toggle-off"}"></i></button>`);
+            }
+            return `<tr>
+                <td><strong>${escapeHTML(item.identificacao)}</strong></td>
+                <td>${escapeHTML(item.apelido || "—")}</td>
+                <td>${escapeHTML(item.operadora_nome || "—")}</td>
+                <td>${escapeHTML(item.unidade_nome || "—")}</td>
+                <td>${status(item.ativo)}</td>
+                <td>${actions.join(" ") || "—"}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    function renderRates() {
+        const body = el("ratesTableBody");
+
+        if (!rates.length) {
+            body.innerHTML = '<tr><td colspan="8" class="empty-state">Nenhuma taxa cadastrada.</td></tr>';
+            return;
+        }
+
+        body.innerHTML = rates.map(item => {
+            const aberta = !item.vigencia_fim;
+            const action = aberta && pode.rateChange
+                ? `<button class="action-btn" type="button" data-action="close" data-id="${item.id}" title="Encerrar vigência"><i class="bi bi-calendar-x"></i></button>`
+                : "—";
+
+            return `<tr>
+                <td>${escapeHTML(item.maquininha_nome || "—")}</td>
+                <td>${item.modalidade === "DEBITO" ? "Débito" : "Crédito"}</td>
+                <td>${item.numero_parcelas}x</td>
+                <td>${percent(item.percentual)}</td>
+                <td>${money(item.tarifa_fixa)}</td>
+                <td>${item.prazo_recebimento_dias} dia(s)</td>
+                <td>${dateBR(item.vigencia_inicio)} até ${dateBR(item.vigencia_fim)}</td>
+                <td>${action}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    function statusRecebivel(value) {
+        const labels = {
+            PREVISTO: "Previsto",
+            LIQUIDADO: "Liquidado",
+            CANCELADO: "Cancelado"
+        };
+        return `<span class="status-pill">${escapeHTML(labels[value] || value || "—")}</span>`;
+    }
+
+    function renderReceivables() {
+        const body = el("receivablesTableBody");
+        const unit = el("receivableUnitFilter").value;
+        const machine = el("receivableMachineFilter").value;
+        const situation = el("receivableStatusFilter").value;
+        const from = el("receivableDateFrom").value;
+        const to = el("receivableDateTo").value;
+
+        const filtered = receivables.filter(item => {
+            const date = String(item.pagamento_data_pagamento || "").slice(0, 10);
+            return (!unit || String(item.unidade_nome || "") === unit)
+                && (!machine || String(item.maquininha) === machine)
+                && (!situation || item.status === situation)
+                && (!from || (date && date >= from))
+                && (!to || (date && date <= to));
+        });
+
+        if (!filtered.length) {
+            body.innerHTML = '<tr><td colspan="9" class="empty-state">Nenhum recebível encontrado para os filtros selecionados.</td></tr>';
+            return;
+        }
+
+        body.innerHTML = filtered.map(item => `<tr>
+            <td>#${escapeHTML(item.pagamento)}<br><small>${dateBR(item.pagamento_data_pagamento)}</small></td>
+            <td>${escapeHTML(item.unidade_nome || "—")}</td>
+            <td>${escapeHTML(item.maquininha_nome || "—")}</td>
+            <td>${item.numero_parcela}/${item.total_parcelas}</td>
+            <td>${money(item.valor_bruto)}</td>
+            <td>${money(item.valor_taxa)}</td>
+            <td><strong>${money(item.valor_liquido_previsto)}</strong></td>
+            <td>${dateBR(item.data_prevista_recebimento)}</td>
+            <td>${statusRecebivel(item.status)}</td>
+        </tr>`).join("");
+    }
+
+    function renderCardRefunds() {
+        const body = el("cardRefundsTableBody");
+        const from = el("refundDateFrom").value;
+        const to = el("refundDateTo").value;
+
+        const filtered = cardRefunds.filter(item => {
+            const date = String(item.criado_em || "").slice(0, 10);
+            return (!from || (date && date >= from))
+                && (!to || (date && date <= to));
+        });
+
+        if (!filtered.length) {
+            body.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhum estorno encontrado para o período selecionado.</td></tr>';
+            return;
+        }
+
+        body.innerHTML = filtered.map(item => {
+            const date = item.criado_em ? dateBR(item.criado_em) : "—";
+            const situation = item.status_recebivel_no_estorno === "LIQUIDADO"
+                ? "Liquidado" : "Previsto";
+
+            return `<tr>
+                <td>${date}</td>
+                <td>#${escapeHTML(item.estorno)}</td>
+                <td>#${escapeHTML(item.pagamento)}</td>
+                <td>#${escapeHTML(item.recebivel)}</td>
+                <td><strong>${money(item.valor_bruto)}</strong></td>
+                <td>${escapeHTML(situation)}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    function fillOperationalFilters() {
+        const unitFilter = el("receivableUnitFilter");
+        const machineFilter = el("receivableMachineFilter");
+        const selectedUnit = unitFilter.value;
+        const selectedMachine = machineFilter.value;
+
+        unitFilter.innerHTML = '<option value="">Todas as unidades</option>' +
+            [...new Set(receivables.map(item => item.unidade_nome).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b, "pt-BR"))
+                .map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`)
+                .join("");
+
+        machineFilter.innerHTML = '<option value="">Todas as maquininhas</option>' +
+            [...new Map(receivables.map(item => [
+                String(item.maquininha),
+                item.maquininha_nome
+            ])).entries()]
+                .filter(([id, name]) => name)
+                .sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
+                .map(([id, name]) => `<option value="${escapeHTML(id)}">${escapeHTML(name)}</option>`)
+                .join("");
+
+        unitFilter.value = selectedUnit;
+        machineFilter.value = selectedMachine;
+    }
+
+    async function loadOperationalData() {
+        const receivablesBody = el("receivablesTableBody");
+        const refundsBody = el("cardRefundsTableBody");
+
+        if (pode.receivablesView) {
+            receivablesBody.innerHTML = '<tr><td colspan="9" class="empty-state">Carregando recebíveis...</td></tr>';
+            try {
+                receivables = listFromResponse(await API("recebiveis-cartao/"));
+                fillOperationalFilters();
+                renderReceivables();
+            } catch (error) {
+                receivablesBody.innerHTML = `<tr><td colspan="9" class="empty-state">${escapeHTML(apiError(error))}</td></tr>`;
+            }
+        }
+
+        if (pode.refundsView) {
+            refundsBody.innerHTML = '<tr><td colspan="6" class="empty-state">Carregando estornos...</td></tr>';
+            try {
+                cardRefunds = listFromResponse(await API("estornos-recebiveis-cartao/"));
+                renderCardRefunds();
+            } catch (error) {
+                refundsBody.innerHTML = `<tr><td colspan="6" class="empty-state">${escapeHTML(apiError(error))}</td></tr>`;
+            }
+        }
+    }
+
+    async function loadAll() {
+        const targets = [
+            ["operatorsTableBody", 3, "Carregando operadoras..."],
+            ["machinesTableBody", 6, "Carregando maquininhas..."],
+            ["ratesTableBody", 8, "Carregando taxas..."]
+        ];
+
+        targets.forEach(([id, colspan, message]) => {
+            el(id).innerHTML = `<tr><td colspan="${colspan}" class="empty-state">${message}</td></tr>`;
+        });
+
+        try {
+            const results = await Promise.all([
+                API("operadoras-cartao/"),
+                API("maquininhas/"),
+                API("taxas-cartao/"),
+                API("despesas/unidades/")
+            ]);
+
+            operators = listFromResponse(results[0]);
+            machines = listFromResponse(results[1]);
+            rates = listFromResponse(results[2]);
+            units = listFromResponse(results[3]);
+
+            renderOperators();
+            renderMachines();
+            renderRates();
+            fillSelects();
+        } catch (error) {
+            const message = escapeHTML(apiError(error));
+            targets.forEach(([id, colspan]) => {
+                el(id).innerHTML = `<tr><td colspan="${colspan}" class="empty-state">${message}</td></tr>`;
+            });
+        }
+    }
+
+    function fillSelects(selectedMachine = null) {
+        const activeOperators = operators.filter(item => item.ativo);
+        const activeUnits = units;
+        const activeMachines = machines.filter(item => item.ativo);
+
+        el("machineOperator").innerHTML =
+            '<option value="">Selecione a operadora</option>' +
+            activeOperators.map(item =>
+                `<option value="${item.id}">${escapeHTML(item.nome)}</option>`
+            ).join("");
+
+        el("machineUnit").innerHTML =
+            '<option value="">Selecione a unidade</option>' +
+            activeUnits.map(item =>
+                `<option value="${item.id}">${escapeHTML(item.nome)}</option>`
+            ).join("");
+
+        el("rateMachine").innerHTML =
+            '<option value="">Selecione a maquininha</option>' +
+            activeMachines.map(item =>
+                `<option value="${item.id}">${escapeHTML(item.identificacao)} — ${escapeHTML(item.operadora_nome || "")} / ${escapeHTML(item.unidade_nome || "")}</option>`
+            ).join("");
+
+        if (selectedMachine) el("rateMachine").value = String(selectedMachine);
+    }
+
+    function openNewOperator() {
+        if (!pode.operatorAdd) return;
+        el("operatorForm").reset();
+        el("operatorId").value = "";
+        el("operatorActive").checked = true;
+        el("operatorModalTitle").textContent = "Nova operadora";
+        clearError("operatorError");
+        updateButtons();
+        operatorModal.show();
+    }
+
+    function openEditOperator(item) {
+        if (!pode.operatorChange) return;
+        el("operatorForm").reset();
+        el("operatorId").value = item.id;
+        el("operatorName").value = item.nome || "";
+        el("operatorActive").checked = item.ativo;
+        el("operatorModalTitle").textContent = "Editar operadora";
+        clearError("operatorError");
+        updateButtons();
+        operatorModal.show();
+    }
+
+    el("operatorForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clearError("operatorError");
+
+        const id = el("operatorId").value;
+        if (id ? !pode.operatorChange : !pode.operatorAdd) return;
+
+        const button = el("operatorForm").querySelector('[type="submit"]');
+        button.disabled = true;
+
+        try {
+            await API(id ? `operadoras-cartao/${id}/` : "operadoras-cartao/", {
+                method: id ? "PATCH" : "POST",
+                body: {
+                    nome: el("operatorName").value.trim(),
+                    ativo: el("operatorActive").checked
+                }
+            });
+            operatorModal.hide();
+            await loadAll();
+        } catch (error) {
+            showError("operatorError", apiError(error));
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    el("operatorsTableBody").addEventListener("click", async event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const item = operators.find(x => String(x.id) === button.dataset.id);
+        if (!item) return;
+
+        if (button.dataset.action === "edit") {
+            openEditOperator(item);
+            return;
+        }
+
+        if (button.dataset.action === "toggle" && pode.operatorChange) {
+            const action = item.ativo ? "desativar" : "ativar";
+            if (!confirm(`Deseja realmente ${action} esta operadora?`)) return;
+            button.disabled = true;
+            try {
+                await API(`operadoras-cartao/${item.id}/`, {
+                    method: "PATCH", body: { ativo: !item.ativo }
+                });
+                await loadAll();
+            } catch (error) {
+                alert(apiError(error));
+                button.disabled = false;
+            }
+        }
+    });
+
+    function openNewMachine() {
+        if (!pode.machineAdd) return;
+        el("machineForm").reset();
+        el("machineId").value = "";
+        fillSelects();
+        el("machineActive").checked = true;
+        el("machineModalTitle").textContent = "Nova maquininha";
+        clearError("machineError");
+        updateButtons();
+        machineModal.show();
+    }
+
+    function openEditMachine(item) {
+        if (!pode.machineChange) return;
+        el("machineForm").reset();
+        el("machineId").value = item.id;
+        fillSelects();
+        el("machineUnit").value = String(item.unidade);
+        el("machineOperator").value = String(item.operadora);
+        el("machineIdentification").value = item.identificacao || "";
+        el("machineNickname").value = item.apelido || "";
+        el("machineActive").checked = item.ativo;
+        el("machineModalTitle").textContent = "Editar maquininha";
+        clearError("machineError");
+        updateButtons();
+        machineModal.show();
+    }
+
+    el("machineForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clearError("machineError");
+
+        const id = el("machineId").value;
+        if (id ? !pode.machineChange : !pode.machineAdd) return;
+
+        const button = el("machineForm").querySelector('[type="submit"]');
+        button.disabled = true;
+
+        try {
+            await API(id ? `maquininhas/${id}/` : "maquininhas/", {
+                method: id ? "PATCH" : "POST",
+                body: {
+                    unidade: Number(el("machineUnit").value),
+                    operadora: Number(el("machineOperator").value),
+                    identificacao: el("machineIdentification").value.trim(),
+                    apelido: el("machineNickname").value.trim(),
+                    ativo: el("machineActive").checked
+                }
+            });
+            machineModal.hide();
+            await loadAll();
+        } catch (error) {
+            showError("machineError", apiError(error));
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    el("machinesTableBody").addEventListener("click", async event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const item = machines.find(x => String(x.id) === button.dataset.id);
+        if (!item) return;
+
+        if (button.dataset.action === "edit") {
+            openEditMachine(item);
+            return;
+        }
+
+        if (button.dataset.action === "toggle" && pode.machineChange) {
+            const action = item.ativo ? "desativar" : "ativar";
+            if (!confirm(`Deseja realmente ${action} esta maquininha?`)) return;
+            button.disabled = true;
+            try {
+                await API(`maquininhas/${item.id}/`, {
+                    method: "PATCH", body: { ativo: !item.ativo }
+                });
+                await loadAll();
+            } catch (error) {
+                alert(apiError(error));
+                button.disabled = false;
+            }
+        }
+    });
+
+    function openNewRate() {
+        if (!pode.rateAdd) return;
+        el("rateForm").reset();
+        fillSelects();
+        el("rateInstallments").value = "1";
+        el("rateFixedFee").value = "0.00";
+        el("rateStartDate").value = today();
+        el("rateModality").value = "DEBITO";
+        el("rateInstallments").disabled = true;
+        clearError("rateError");
+        rateModal.show();
+    }
+
+    el("rateModality").addEventListener("change", () => {
+        const debit = el("rateModality").value === "DEBITO";
+        el("rateInstallments").disabled = debit;
+        if (debit) el("rateInstallments").value = "1";
+        else if (Number(el("rateInstallments").value) < 2) {
+            el("rateInstallments").value = "2";
+        }
+    });
+
+    el("rateForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clearError("rateError");
+        if (!pode.rateAdd) return;
+
+        const anticipationPercentage = el("rateAnticipationPercentage").value;
+        const anticipationDays = el("rateAnticipationDays").value;
+
+        if (Boolean(anticipationPercentage) !== Boolean(anticipationDays)) {
+            showError("rateError", "Informe a taxa e o prazo de antecipação juntos.");
+            return;
+        }
+
+        const button = el("rateForm").querySelector('[type="submit"]');
+        button.disabled = true;
+
+        const payload = {
+            maquininha: Number(el("rateMachine").value),
+            modalidade: el("rateModality").value,
+            numero_parcelas: Number(el("rateInstallments").value),
+            percentual: el("ratePercentage").value,
+            tarifa_fixa: el("rateFixedFee").value || "0.00",
+            prazo_recebimento_dias: Number(el("rateSettlementDays").value),
+            percentual_antecipacao: anticipationPercentage || null,
+            prazo_antecipacao_dias: anticipationDays ? Number(anticipationDays) : null,
+            vigencia_inicio: el("rateStartDate").value
+        };
+
+        try {
+            await API("taxas-cartao/", { method: "POST", body: payload });
+            rateModal.hide();
+            await loadAll();
+        } catch (error) {
+            showError("rateError", apiError(error));
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    el("ratesTableBody").addEventListener("click", async event => {
+        const button = event.target.closest('[data-action="close"]');
+        if (!button || !pode.rateChange) return;
+
+        const item = rates.find(x => String(x.id) === button.dataset.id);
+        if (!item || item.vigencia_fim) return;
+
+        if (!confirm("Deseja encerrar a vigência desta taxa hoje?")) return;
+
+        button.disabled = true;
+        try {
+            await API(`taxas-cartao/${item.id}/`, {
+                method: "PATCH",
+                body: { vigencia_fim: today() }
+            });
+            await loadAll();
+        } catch (error) {
+            alert(apiError(error));
+            button.disabled = false;
+        }
+    });
+
+    [
+        "receivableUnitFilter",
+        "receivableMachineFilter",
+        "receivableStatusFilter",
+        "receivableDateFrom",
+        "receivableDateTo"
+    ].forEach(id => el(id).addEventListener("change", renderReceivables));
+
+    ["refundDateFrom", "refundDateTo"].forEach(id =>
+        el(id).addEventListener("change", renderCardRefunds)
+    );
+
+    el("newOperatorBtn").addEventListener("click", openNewOperator);
+    el("newMachineBtn").addEventListener("click", openNewMachine);
+    el("newRateBtn").addEventListener("click", openNewRate);
+
+    updateButtons();
+    await loadAll();
+    await loadOperationalData();
+});
+</script>
+
+</body>
+</html>

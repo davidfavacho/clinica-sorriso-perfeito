@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const API_URL = window.location.port === "5500" ? `${window.location.protocol}//${window.location.hostname}:8000/api` : "/api";
+    const API_URL = window.API_URL;
 
     const form = document.getElementById("loginForm");
     const emailInput = document.getElementById("email");

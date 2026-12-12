@@ -116,13 +116,15 @@
         "pages/financeiro/financeiro.html": [
             "ADMIN", "RECEP"
         ],
+        "pages/financeiro/caixa.html": [
+            "ADMIN", "RECEP"
+        ],
         "pages/financeiro/pagamentos.html": [
             "ADMIN", "RECEP"
         ],
-        "pages/financeiro/despesas.html": [
+        "pages/financeiro/contas-receber.html": [
             "ADMIN", "RECEP"
         ],
-
         "pages/relatorios/relatorios.html": [
             "ADMIN"
         ],
@@ -269,7 +271,16 @@
                 "pages/prontuarios/prontuarios.html": "prontuarios.view_prontuario",
                 "pages/prontuarios/anamnese.html": "prontuarios.view_prontuario",
                 "pages/prontuarios/evolucao.html": "prontuarios.view_evolucaoclinica",
-                "pages/prontuarios/odontograma.html": "odontograma.view_odontograma"
+                "pages/prontuarios/odontograma.html": "odontograma.view_odontograma",
+
+                "pages/financeiro/fornecedores.html": "financeiro.view_fornecedor",
+                "pages/financeiro/cartoes.html": "financeiro.view_operadoracartao",
+                "pages/financeiro/categorias.html": "financeiro.view_categoriadespesa",
+                "pages/financeiro/unidades.html": "financeiro.view_unidade",
+                "pages/financeiro/despesas.html": "financeiro.view_despesa",
+                "pages/financeiro/contas-receber.html": "financeiro.view_contareceber",
+
+                "pages/financeiro/contas-pagar.html": "financeiro.view_contapagar"
             };
 
             const permissaoIndividual =

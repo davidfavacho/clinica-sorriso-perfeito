@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cadastro de fornecedores da Clínica Sorriso Perfeito.">
+    <title>Fornecedores | Clínica Sorriso Perfeito</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/responsive.css">
+
+    <style>
+        .page-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+        .page-heading h1{font-size:1.55rem;font-weight:800;color:#172b4d;margin-bottom:5px}
+        .page-heading p{color:#718096;font-size:.9rem;margin:0}
+        .btn-primary-custom{background:#2563eb;border:1px solid #2563eb;color:white;border-radius:9px;padding:10px 16px;font-size:.86rem;font-weight:600}
+        .btn-primary-custom:hover{background:#1d4ed8;color:white}
+        .btn-light-custom{background:white;border:1px solid #e2e8f0;color:#475569;border-radius:9px;padding:10px 15px;font-size:.86rem;font-weight:600}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
+        .stat-card,.content-card{background:white;border:1px solid #e8edf5;border-radius:12px;padding:18px}
+        .stat-label{font-size:.8rem;color:#64748b;margin-bottom:7px}
+        .stat-value{font-size:1.4rem;font-weight:800;color:#1e293b}
+        .content-card{padding:0;overflow:hidden;margin-bottom:22px}
+        .content-card-header{padding:18px 20px;border-bottom:1px solid #edf1f7;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .content-card-header h2{font-size:1rem;font-weight:700;color:#1e293b;margin:0}
+        .content-card-body{padding:20px}
+        .filter-grid{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+        .form-label{color:#475569;font-size:.82rem;font-weight:600;margin-bottom:7px}
+        .form-control,.form-select{min-height:43px;border:1px solid #dfe6ef;border-radius:8px;font-size:.85rem}
+        .table-wrapper{overflow-x:auto}
+        .suppliers-table{width:100%;border-collapse:collapse;min-width:760px}
+        .suppliers-table th{background:#f8fafc;color:#64748b;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:14px 16px;white-space:nowrap;border-bottom:1px solid #e8edf5}
+        .suppliers-table td{padding:14px 16px;border-bottom:1px solid #edf1f7;color:#475569;font-size:.82rem;vertical-align:middle}
+        .suppliers-table tbody tr:hover{background:#fafcff}
+        .status-pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:.72rem;font-weight:700}
+        .status-active{background:#dcfce7;color:#15803d}
+        .status-inactive{background:#f1f5f9;color:#64748b}
+        .action-btn{border:1px solid #e2e8f0;background:white;border-radius:7px;padding:6px 9px;color:#475569;margin-right:4px}
+        .action-btn:hover{background:#f8fafc}
+        .empty-state{text-align:center;padding:35px 15px;color:#64748b}
+        .empty-state i{font-size:2rem;display:block;margin-bottom:10px;color:#94a3b8}
+        .form-section-title{font-size:.9rem;font-weight:700;color:#334155;margin:18px 0 12px}
+        .form-section-title:first-child{margin-top:0}
+        .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        .form-grid .full{grid-column:1/-1}
+        .required{color:#dc2626}
+        @media(max-width:768px){.stats-grid{grid-template-columns:1fr}.filter-grid,.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+    </style>
+
+    <script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth-guard.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+    <div data-component="sidebar"></div>
+    <div class="admin-main">
+        <div data-component="header"></div>
+        <main class="admin-content">
+            <div class="page-heading">
+                <div>
+                    <h1>Fornecedores</h1>
+                    <p>Cadastre e mantenha os fornecedores da clínica.</p>
+                </div>
+                <button class="btn-primary-custom" type="button" id="newSupplierBtn">
+                    <i class="bi bi-plus-lg me-1"></i> Novo fornecedor
+                </button>
+            </div>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-label">Total de fornecedores</div>
+                    <div class="stat-value" id="totalSuppliers">—</div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-label">Ativos</div>
+                    <div class="stat-value" id="activeSuppliers">—</div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-label">Inativos</div>
+                    <div class="stat-value" id="inactiveSuppliers">—</div>
+                </article>
+            </section>
+
+            <section class="content-card">
+                <div class="content-card-header">
+                    <h2>Consultar fornecedores</h2>
+                </div>
+                <div class="content-card-body">
+                    <div class="filter-grid">
+                        <div>
+                            <label class="form-label" for="searchSupplier">Pesquisar</label>
+                            <input class="form-control" id="searchSupplier" placeholder="Nome, documento, e-mail ou cidade">
+                        </div>
+                        <div>
+                            <label class="form-label" for="filterStatus">Situação</label>
+                            <select class="form-select" id="filterStatus">
+                                <option value="">Todos</option>
+                                <option value="true">Ativos</option>
+                                <option value="false">Inativos</option>
+                            </select>
+                        </div>
+                        <button class="btn-light-custom" type="button" id="clearFilters">
+                            <i class="bi bi-x-circle me-1"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="content-card-header">
+                    <h2>Fornecedores cadastrados</h2>
+                    <span class="text-muted small" id="supplierCount"></span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="suppliers-table">
+                        <thead>
+                            <tr>
+                                <th>Fornecedor</th>
+                                <th>Tipo</th>
+                                <th>Documento</th>
+                                <th>Contato</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliersTableBody">
+                            <tr><td colspan="6" class="empty-state">Carregando fornecedores...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="supplierForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="supplierModalTitle">Novo fornecedor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="supplierId">
+
+                    <div class="form-section-title">Identificação</div>
+                    <div class="form-grid">
+                        <div>
+                            <label class="form-label" for="supplierType">Tipo de pessoa <span class="required">*</span></label>
+                            <select class="form-select" id="supplierType" required>
+                                <option value="JURIDICA">Pessoa jurídica</option>
+                                <option value="FISICA">Pessoa física</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierDocument">CPF/CNPJ <span class="required">*</span></label>
+                            <input class="form-control" id="supplierDocument" maxlength="18" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierName">Nome / Razão social <span class="required">*</span></label>
+                            <input class="form-control" id="supplierName" maxlength="180" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierTradeName">Nome fantasia</label>
+                            <input class="form-control" id="supplierTradeName" maxlength="180">
+                        </div>
+                    </div>
+
+                    <div class="form-section-title">Contato</div>
+                    <div class="form-grid">
+                        <div>
+                            <label class="form-label" for="supplierPhone">Telefone</label>
+                            <input class="form-control" id="supplierPhone" maxlength="20">
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierEmail">E-mail</label>
+                            <input class="form-control" id="supplierEmail" type="email">
+                        </div>
+                    </div>
+
+                    <div class="form-section-title">Endereço</div>
+                    <div class="form-grid">
+                        <div>
+                            <label class="form-label" for="supplierCep">CEP</label>
+                            <input class="form-control" id="supplierCep" maxlength="9">
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierState">Estado</label>
+                            <input class="form-control" id="supplierState" maxlength="30">
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierCity">Cidade</label>
+                            <input class="form-control" id="supplierCity" maxlength="100">
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierNeighborhood">Bairro</label>
+                            <input class="form-control" id="supplierNeighborhood" maxlength="100">
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierAddress">Endereço</label>
+                            <input class="form-control" id="supplierAddress" maxlength="150">
+                        </div>
+                        <div>
+                            <label class="form-label" for="supplierNumber">Número</label>
+                            <input class="form-control" id="supplierNumber" maxlength="20">
+                        </div>
+                        <div class="full">
+                            <label class="form-label" for="supplierComplement">Complemento</label>
+                            <input class="form-control" id="supplierComplement" maxlength="100">
+                        </div>
+                        <div class="full">
+                            <label class="form-label" for="supplierNotes">Observações</label>
+                            <textarea class="form-control" id="supplierNotes" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="supplierActive" checked>
+                        <label class="form-check-label" for="supplierActive">Fornecedor ativo</label>
+                    </div>
+                    <div class="alert alert-danger mt-3 d-none" id="supplierError" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-light-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-primary-custom" id="saveSupplierBtn">Salvar fornecedor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/admin.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+
+    const API = window.AdminAuth.requisicaoAPI;
+    const possuiPermissao = window.AdminAuth.possuiPermissao;
+    const podeCriarFornecedor = possuiPermissao("financeiro.add_fornecedor");
+    const podeEditarFornecedor = possuiPermissao("financeiro.change_fornecedor");
+    const el = id => document.getElementById(id);
+    const modal = new bootstrap.Modal(el("supplierModal"));
+    let suppliers = [];
+    el("newSupplierBtn").hidden = !podeCriarFornecedor;
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        })[c]);
+    }
+
+    function showError(message) {
+        el("supplierError").textContent = message;
+        el("supplierError").classList.remove("d-none");
+    }
+
+    function clearError() {
+        el("supplierError").textContent = "";
+        el("supplierError").classList.add("d-none");
+    }
+
+    function showApiError(error) {
+        if (error?.data && typeof error.data === "object") {
+            const messages = Object.entries(error.data).map(([field, value]) =>
+                `${field}: ${Array.isArray(value) ? value.join(", ") : value}`
+            );
+            return messages.join(" | ");
+        }
+        return error?.message || "Não foi possível concluir a operação.";
+    }
+
+    function listFromResponse(response) {
+        const list = Array.isArray(response) ? response : response?.results;
+        if (!Array.isArray(list)) throw new Error("A API retornou um formato de lista inesperado.");
+        return list;
+    }
+
+    function render() {
+        const term = el("searchSupplier").value.trim().toLocaleLowerCase("pt-BR");
+        const status = el("filterStatus").value;
+
+        const filtered = suppliers.filter(item => {
+            const text = [item.nome, item.nome_fantasia, item.documento, item.email, item.cidade]
+                .join(" ").toLocaleLowerCase("pt-BR");
+            return (!term || text.includes(term)) &&
+                (status === "" || String(item.ativo) === status);
+        });
+
+        el("totalSuppliers").textContent = suppliers.length;
+        el("activeSuppliers").textContent = suppliers.filter(item => item.ativo).length;
+        el("inactiveSuppliers").textContent = suppliers.filter(item => !item.ativo).length;
+        el("supplierCount").textContent = `${filtered.length} registro(s)`;
+
+        if (!filtered.length) {
+            el("suppliersTableBody").innerHTML =
+                '<tr><td colspan="6"><div class="empty-state"><i class="bi bi-truck"></i>Nenhum fornecedor encontrado.</div></td></tr>';
+            return;
+        }
+
+        el("suppliersTableBody").innerHTML = filtered.map(item => `
+            <tr>
+                <td><strong>${escapeHTML(item.nome)}</strong>
+                    ${item.nome_fantasia ? `<div class="text-muted small">${escapeHTML(item.nome_fantasia)}</div>` : ""}
+                </td>
+                <td>${item.tipo_pessoa === "FISICA" ? "Pessoa física" : "Pessoa jurídica"}</td>
+                <td>${escapeHTML(item.documento)}</td>
+                <td>${escapeHTML(item.telefone || item.email || "—")}</td>
+                <td><span class="status-pill ${item.ativo ? "status-active" : "status-inactive"}">${item.ativo ? "Ativo" : "Inativo"}</span></td>
+                <td>
+                    ${podeEditarFornecedor ? `
+                        <button class="action-btn" type="button" data-action="edit" data-id="${item.id}" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="action-btn" type="button" data-action="toggle" data-id="${item.id}" title="${item.ativo ? "Desativar" : "Ativar"}">
+                            <i class="bi ${item.ativo ? "bi-person-x" : "bi-person-check"}"></i>
+                        </button>
+                    ` : ""}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function loadSuppliers() {
+        el("suppliersTableBody").innerHTML =
+            '<tr><td colspan="6" class="empty-state">Carregando fornecedores...</td></tr>';
+        try {
+            suppliers = listFromResponse(await API("fornecedores/"));
+            render();
+        } catch (error) {
+            el("suppliersTableBody").innerHTML =
+                `<tr><td colspan="6" class="empty-state">${escapeHTML(showApiError(error))}</td></tr>`;
+        }
+    }
+
+    function openNew() {
+        if (!podeCriarFornecedor) return;
+        el("supplierForm").reset();
+        el("supplierId").value = "";
+        el("supplierType").value = "JURIDICA";
+        el("supplierDocument").readOnly = false;
+        el("supplierActive").checked = true;
+        el("supplierModalTitle").textContent = "Novo fornecedor";
+        clearError();
+        modal.show();
+    }
+
+    function openEdit(item) {
+        if (!podeEditarFornecedor) return;
+        el("supplierForm").reset();
+        el("supplierId").value = item.id;
+        el("supplierType").value = item.tipo_pessoa;
+        el("supplierDocument").value = item.documento || "";
+        el("supplierDocument").readOnly = true;
+        el("supplierName").value = item.nome || "";
+        el("supplierTradeName").value = item.nome_fantasia || "";
+        el("supplierPhone").value = item.telefone || "";
+        el("supplierEmail").value = item.email || "";
+        el("supplierCep").value = item.cep || "";
+        el("supplierState").value = item.estado || "";
+        el("supplierCity").value = item.cidade || "";
+        el("supplierNeighborhood").value = item.bairro || "";
+        el("supplierAddress").value = item.endereco || "";
+        el("supplierNumber").value = item.numero || "";
+        el("supplierComplement").value = item.complemento || "";
+        el("supplierNotes").value = item.observacoes || "";
+        el("supplierActive").checked = item.ativo;
+        el("supplierModalTitle").textContent = "Editar fornecedor";
+        clearError();
+        modal.show();
+    }
+
+    function formData() {
+        return {
+            tipo_pessoa: el("supplierType").value,
+            documento: el("supplierDocument").value.trim(),
+            nome: el("supplierName").value.trim(),
+            nome_fantasia: el("supplierTradeName").value.trim(),
+            telefone: el("supplierPhone").value.trim(),
+            email: el("supplierEmail").value.trim(),
+            cep: el("supplierCep").value.trim(),
+            estado: el("supplierState").value.trim(),
+            cidade: el("supplierCity").value.trim(),
+            bairro: el("supplierNeighborhood").value.trim(),
+            endereco: el("supplierAddress").value.trim(),
+            numero: el("supplierNumber").value.trim(),
+            complemento: el("supplierComplement").value.trim(),
+            observacoes: el("supplierNotes").value.trim(),
+            ativo: el("supplierActive").checked
+        };
+    }
+
+    el("supplierType").addEventListener("change", () => {
+        el("supplierDocument").readOnly = false;
+        el("supplierDocument").value = "";
+        el("supplierDocument").maxLength = 18;
+    });
+
+    el("supplierForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clearError();
+
+        const id = el("supplierId").value;
+        if (id ? !podeEditarFornecedor : !podeCriarFornecedor) return;
+        const payload = formData();
+        const button = el("saveSupplierBtn");
+        button.disabled = true;
+        button.textContent = "Salvando...";
+
+        try {
+            await API(id ? `fornecedores/${id}/` : "fornecedores/", {
+                method: id ? "PATCH" : "POST",
+                body: payload
+            });
+            modal.hide();
+            el("supplierDocument").readOnly = false;
+            await loadSuppliers();
+        } catch (error) {
+            showError(showApiError(error));
+        } finally {
+            button.disabled = false;
+            button.textContent = "Salvar fornecedor";
+        }
+    });
+
+    el("suppliersTableBody").addEventListener("click", async event => {
+        const button = event.target.closest("[data-action]");
+        if (!button || !podeEditarFornecedor) return;
+
+        const item = suppliers.find(supplier => String(supplier.id) === button.dataset.id);
+        if (!item) return;
+
+        if (button.dataset.action === "edit") {
+            openEdit(item);
+            return;
+        }
+
+        if (button.dataset.action === "toggle") {
+            const action = item.ativo ? "desativar" : "ativar";
+            if (!confirm(`Deseja realmente ${action} este fornecedor?`)) return;
+
+            button.disabled = true;
+            try {
+                await API(`fornecedores/${item.id}/`, {
+                    method: "PATCH",
+                    body: { ativo: !item.ativo }
+                });
+                await loadSuppliers();
+            } catch (error) {
+                alert(showApiError(error));
+                button.disabled = false;
+            }
+        }
+    });
+
+    el("newSupplierBtn").addEventListener("click", openNew);
+    el("searchSupplier").addEventListener("input", render);
+    el("filterStatus").addEventListener("change", render);
+    el("clearFilters").addEventListener("click", () => {
+        el("searchSupplier").value = "";
+        el("filterStatus").value = "";
+        render();
+    });
+
+    await loadSuppliers();
+});
+</script>
+</body>
+</html>

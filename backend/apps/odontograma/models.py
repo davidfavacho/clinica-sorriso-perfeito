@@ -591,6 +591,12 @@ class ProcedimentoOdontologico(models.Model):
         verbose_name = "Procedimento odontológico"
         verbose_name_plural = "Procedimentos odontológicos"
         ordering = ["-criado_em"]
+        permissions = [
+            (
+                "relatorio_procedimentoodontologico",
+                "Pode consultar o relatório agregado de produção clínica",
+            ),
+        ]
 
  
     def clean(self):
