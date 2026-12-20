@@ -2,6 +2,8 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 from apps.usuarios.access import usuario_tem_permissao_clinica
 from apps.profissionais.access import dentista_tem_profissional_ativo
+from apps.profissionais.models import Profissional
+from apps.prontuarios.access import dentista_tem_vinculo_assistencial
 
 from apps.odontograma.models import (
     Odontograma,
@@ -241,7 +243,12 @@ class PermissaoOdontograma(BasePermission):
         if not odontograma:
             return False
 
-        return odontograma.prontuario.paciente.consultas.filter(
-            profissional__usuario=user,
-            profissional__ativo=True,
-        ).exists()
+        profissional = Profissional.objects.filter(
+            usuario=user,
+            ativo=True,
+        ).first()
+
+        return dentista_tem_vinculo_assistencial(
+            prontuario_id=odontograma.prontuario_id,
+            profissional=profissional,
+        )

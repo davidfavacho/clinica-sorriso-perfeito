@@ -27,6 +27,56 @@ ALLOWED_HOSTS = env.list(
     default=["127.0.0.1", "localhost"]
 )
 
+# Armazenamento privado de arquivos clínicos.
+# O provedor local permanece como padrão.
+CLINICAL_FILE_STORAGE_BACKEND = env(
+    "CLINICAL_FILE_STORAGE_BACKEND",
+    default="local",
+).strip().lower()
+
+SUPABASE_URL = env("SUPABASE_URL", default="").strip()
+SUPABASE_SECRET_KEY = env(
+    "SUPABASE_SECRET_KEY",
+    default="",
+).strip()
+SUPABASE_STORAGE_BUCKET = env(
+    "SUPABASE_STORAGE_BUCKET",
+    default="arquivos-clinicos",
+).strip()
+
+
+# Armazenamento independente de imagens institucionais do site.
+# Não compartilha diretório nem bucket com arquivos clínicos.
+INSTITUTIONAL_IMAGE_STORAGE_BACKEND = env(
+    "INSTITUTIONAL_IMAGE_STORAGE_BACKEND",
+    default="local",
+).strip().lower()
+
+INSTITUTIONAL_IMAGE_STORAGE_ROOT = Path(
+    env(
+        "INSTITUTIONAL_IMAGE_STORAGE_ROOT",
+        default=str(
+            BASE_DIR.parent.parent
+            / "clinica-sorriso-perfeito-institutional-images"
+        ),
+    )
+).expanduser()
+
+INSTITUTIONAL_IMAGE_STORAGE_BUCKET = env(
+    "INSTITUTIONAL_IMAGE_STORAGE_BUCKET",
+    default="imagens-institucionais",
+).strip()
+
+INSTITUTIONAL_IMAGE_MAX_BYTES = env.int(
+    "INSTITUTIONAL_IMAGE_MAX_BYTES",
+    default=10 * 1024 * 1024,
+)
+
+INSTITUTIONAL_IMAGE_MAX_PIXELS = env.int(
+    "INSTITUTIONAL_IMAGE_MAX_PIXELS",
+    default=40_000_000,
+)
+
 # ============================================
 # SEGURANÇA HTTPS E COOKIES
 # Ativar as opções HTTPS somente em produção.
@@ -69,8 +119,10 @@ INSTALLED_APPS = [
 "apps.agenda.apps.AgendaConfig",
 "apps.solicitacoes.apps.SolicitacoesConfig",
 "apps.prontuarios.apps.ProntuariosConfig",
+"apps.documentacao_clinica.apps.DocumentacaoClinicaConfig",
 "apps.financeiro.apps.FinanceiroConfig",
 "apps.odontograma.apps.OdontogramaConfig",
+"apps.site_institucional.apps.SiteInstitucionalConfig",
 ]
 
 
@@ -165,6 +217,15 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Arquivos do site público e do painel administrativo.
 WHITENOISE_ROOT = BASE_DIR / "public_site"
 WHITENOISE_INDEX_FILE = True
+
+WHITENOISE_ALLOW_ALL_ORIGINS = False
+
+
+def whitenoise_add_security_headers(headers, path, url):
+    headers["X-Frame-Options"] = "DENY"
+
+
+WHITENOISE_ADD_HEADERS_FUNCTION = whitenoise_add_security_headers
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

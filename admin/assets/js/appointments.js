@@ -11,6 +11,8 @@
         if (!(await window.AdminAuth.aguardarAutenticacao())) return;
 
         const API = window.AdminAuth;
+        const usuario = API.obterUsuario();
+        const ehDentista = usuario?.tipo === "DENTISTA";
 
         const form = document.getElementById("appointmentForm");
         const patientSelect = document.getElementById("patient");
@@ -29,7 +31,7 @@
             ? "agenda.change_consulta"
             : "agenda.add_consulta";
 
-        if (!API.possuiPermissao(permissaoNecessaria)) {
+        if (ehDentista || !API.possuiPermissao(permissaoNecessaria)) {
             alert("Você não possui permissão para esta operação.");
             window.location.href = "consultas.html";
             return;
@@ -116,7 +118,7 @@
         }
 
         async function carregarProfissionais() {
-            const resposta = await API.requisicaoAPI("/profissionais/");
+            const resposta = await API.requisicaoAPI("/consultas/profissionais/");
             professionals = obterLista(resposta).filter(item => item.ativo === true);
 
             professionalSelect.innerHTML = "";

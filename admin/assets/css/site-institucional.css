@@ -1,0 +1,398 @@
+/* ==========================================
+   SITE INSTITUCIONAL — ÁREA ADMINISTRATIVA
+========================================== */
+
+#institutionalContentApp {
+    width: 100%;
+    min-width: 0;
+}
+
+#institutionalContentApp .site-message {
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+#institutionalContentApp .site-message:empty {
+    display: none;
+}
+
+#institutionalContentApp .site-message-success {
+    color: #17633d;
+    background: #eaf7ef;
+    border: 1px solid #b9e4c9;
+}
+
+#institutionalContentApp .site-message-error {
+    color: #922d35;
+    background: #fff0f0;
+    border: 1px solid #f0c5c8;
+}
+
+#institutionalContentApp .site-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+#institutionalContentApp .site-toolbar h2 {
+    margin: 0 0 5px;
+    font-size: 1.15rem;
+}
+
+#institutionalContentApp .site-toolbar p {
+    margin: 0;
+    color: #687386;
+    font-size: 0.9rem;
+}
+
+#institutionalContentApp .site-filters {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e4e8ef;
+    border-radius: 10px;
+}
+
+#institutionalContentApp label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #374151;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+#institutionalContentApp input,
+#institutionalContentApp select,
+#institutionalContentApp textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    color: #253044;
+    background: #fff;
+    border: 1px solid #cfd6e1;
+    border-radius: 7px;
+    font: inherit;
+}
+
+#institutionalContentApp input:focus,
+#institutionalContentApp select:focus,
+#institutionalContentApp textarea:focus {
+    outline: 2px solid rgba(48, 112, 190, 0.2);
+    border-color: #3979bd;
+}
+
+#institutionalContentApp .site-filters label {
+    min-width: 190px;
+}
+
+#institutionalContentApp .site-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #e4e8ef;
+    border-radius: 10px;
+}
+
+#institutionalContentApp .site-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+#institutionalContentApp .site-table th,
+#institutionalContentApp .site-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #edf0f4;
+    vertical-align: middle;
+    font-size: 0.88rem;
+}
+
+#institutionalContentApp .site-table th {
+    color: #566174;
+    background: #f7f9fc;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#institutionalContentApp .site-table td strong,
+#institutionalContentApp .site-table td small {
+    display: block;
+}
+
+#institutionalContentApp .site-table td small {
+    margin-top: 4px;
+    color: #788397;
+}
+
+#institutionalContentApp .site-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+#institutionalContentApp .site-empty {
+    padding: 28px;
+    color: #788397;
+    text-align: center;
+}
+
+#institutionalContentApp .site-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 180px;
+}
+
+#institutionalContentApp .site-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+#institutionalContentApp .site-btn:hover {
+    filter: brightness(0.96);
+}
+
+#institutionalContentApp .site-btn:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+#institutionalContentApp .site-btn-primary {
+    color: #fff;
+    background: #2469a8;
+}
+
+#institutionalContentApp .site-btn-secondary {
+    color: #344256;
+    background: #f1f4f8;
+    border-color: #dce2ea;
+}
+
+#institutionalContentApp .site-btn-warning {
+    color: #80540a;
+    background: #fff4d9;
+    border-color: #f0dfb1;
+}
+
+#institutionalContentApp .site-btn-danger {
+    color: #a22e38;
+    background: #fff0f0;
+    border-color: #efc8cb;
+}
+
+#institutionalContentApp .site-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#institutionalContentApp .site-status-publicado {
+    color: #17633d;
+    background: #e7f5ec;
+}
+
+#institutionalContentApp .site-status-rascunho {
+    color: #80540a;
+    background: #fff4d9;
+}
+
+#institutionalContentApp .site-status-despublicado {
+    color: #596579;
+    background: #edf0f4;
+}
+
+#institutionalContentApp .site-status-arquivado {
+    color: #922d35;
+    background: #fff0f0;
+}
+
+#institutionalContentApp .site-editor {
+    margin-top: 24px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e1e6ee;
+    border-radius: 10px;
+}
+
+#institutionalContentApp .site-editor > label {
+    margin-top: 18px;
+}
+
+#institutionalContentApp .site-editor textarea {
+    min-height: 300px;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+#institutionalContentApp .site-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+#institutionalContentApp #editorValidacao {
+    color: #a22e38;
+    font-size: 0.85rem;
+}
+
+#institutionalContentApp .site-loading {
+    padding: 28px;
+    color: #657187;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    #institutionalContentApp .site-toolbar {
+        align-items: stretch;
+    }
+
+    #institutionalContentApp .site-toolbar > button {
+        width: 100%;
+    }
+
+    #institutionalContentApp .site-filters {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #institutionalContentApp .site-filters label {
+        width: 100%;
+    }
+
+    #institutionalContentApp .site-editor {
+        padding: 15px;
+    }
+
+    #institutionalContentApp .site-editor-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #institutionalContentApp .site-editor-footer button {
+        width: 100%;
+    }
+}
+
+
+/* BIBLIOTECA DE IMAGENS — HOME */
+#institutionalContentApp .site-image-library {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e1e6ee;
+}
+
+#institutionalContentApp .site-image-library-heading h3,
+#institutionalContentApp .site-image-upload h4 {
+    margin: 0 0 7px;
+}
+
+#institutionalContentApp .site-image-library-heading p,
+#institutionalContentApp .site-image-upload p {
+    color: #657187;
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+}
+
+#institutionalContentApp .site-image-library-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+#institutionalContentApp .site-image-slot {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #e1e6ee;
+    border-radius: 9px;
+    background: #fff;
+}
+
+#institutionalContentApp .site-image-slot-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 7px;
+    background: #f3f5f8;
+    color: #657187;
+    font-size: 0.85rem;
+}
+
+#institutionalContentApp .site-image-slot-preview img {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+}
+
+#institutionalContentApp .site-image-slot-preview img[hidden] {
+    display: none;
+}
+
+#institutionalContentApp .site-image-slot-info {
+    display: grid;
+    gap: 9px;
+}
+
+#institutionalContentApp .site-image-slot-info strong {
+    font-size: 0.9rem;
+}
+
+#institutionalContentApp .site-image-slot select,
+#institutionalContentApp .site-image-upload input {
+    width: 100%;
+    min-width: 0;
+}
+
+#institutionalContentApp .site-image-upload {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px dashed #cbd3df;
+    border-radius: 9px;
+}
+
+#institutionalContentApp .site-image-upload label {
+    display: grid;
+    gap: 6px;
+}
+
+#institutionalContentApp #editorImagemMensagem {
+    color: #657187;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 700px) {
+    #institutionalContentApp .site-image-library-grid {
+        grid-template-columns: 1fr;
+    }
+}

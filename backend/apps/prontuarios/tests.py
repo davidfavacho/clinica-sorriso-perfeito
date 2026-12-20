@@ -291,7 +291,7 @@ class ProntuarioAPITests(APITestCase):
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Prontuario.objects.filter(paciente=paciente_novo).exists())
 
-    def test_dentista_nao_pode_criar_prontuario_sem_consulta_vinculada(self):
+    def test_dentista_pode_criar_prontuario_sem_consulta_mas_nao_ganha_acesso(self):
         paciente_novo = Paciente.objects.create(
             nome_completo="Paciente Sem Consulta",
             telefone="91966663333"
@@ -304,8 +304,22 @@ class ProntuarioAPITests(APITestCase):
             format="json"
         )
 
-        self.assertEqual(response.status_code, 403)
-        self.assertFalse(Prontuario.objects.filter(paciente=paciente_novo).exists())
+        self.assertEqual(response.status_code, 201)
+        prontuario_criado = Prontuario.objects.get(paciente=paciente_novo)
+        self.assertEqual(response.data["id"], prontuario_criado.id)
+
+        # A criação do prontuário, sem evolução clínica válida,
+        # não estabelece vínculo assistencial nem libera seu acesso.
+        detalhe = self.client.get(
+            reverse("prontuario-detail", args=[prontuario_criado.id])
+        )
+        self.assertEqual(detalhe.status_code, 404)
+
+        self.assertFalse(
+            EvolucaoClinica.objects.filter(
+                prontuario=prontuario_criado
+            ).exists()
+        )
 
     def test_dentista_nao_pode_criar_prontuario_duplicado(self):
         self.autenticar(self.dentista)
@@ -520,6 +534,111 @@ class EvolucaoClinicaAPITests(APITestCase):
 
         self.client.force_authenticate(user=usuario)
 
+
+    def test_dentista_lista_apenas_consultas_concluidas_proprias_para_evolucao(self):
+        self.autenticar(self.dentista)
+
+        response = self.client.get(
+            reverse("prontuario-disponiveis-para-evolucao")
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(
+            response.data[0]["prontuario"],
+            self.prontuario.id,
+        )
+        self.assertEqual(
+            response.data[0]["consulta"],
+            self.consulta.id,
+        )
+        self.assertNotIn("anamnese", response.data[0])
+        self.assertNotIn("alergias", response.data[0])
+        self.assertNotIn("historico_medico", response.data[0])
+
+    def test_dentista_nao_recebe_consulta_de_outro_profissional(self):
+        consulta_alheia = Consulta.objects.create(
+            paciente=self.paciente,
+            profissional=self.outro_profissional,
+            data=date(2026, 11, 25),
+            horario_inicio=time(10, 0),
+            horario_fim=time(11, 0),
+            procedimento="Atendimento de outro profissional",
+            status="CONCLUIDA",
+        )
+
+        self.autenticar(self.dentista)
+        response = self.client.get(
+            reverse("prontuario-disponiveis-para-evolucao")
+        )
+
+        self.assertEqual(response.status_code, 200)
+        ids_consultas = [item["consulta"] for item in response.data]
+        self.assertIn(self.consulta.id, ids_consultas)
+        self.assertNotIn(consulta_alheia.id, ids_consultas)
+
+    def test_consulta_cancelada_nao_aparece_para_iniciar_evolucao(self):
+        outro_paciente = Paciente.objects.create(
+            nome_completo="Paciente com consulta cancelada",
+            telefone="91977776666",
+        )
+        Prontuario.objects.create(paciente=outro_paciente)
+        consulta_cancelada = Consulta.objects.create(
+            paciente=outro_paciente,
+            profissional=self.profissional,
+            data=date(2026, 11, 26),
+            horario_inicio=time(11, 0),
+            horario_fim=time(12, 0),
+            procedimento="Consulta cancelada",
+            status="CANCELADA",
+        )
+
+        self.autenticar(self.dentista)
+        response = self.client.get(
+            reverse("prontuario-disponiveis-para-evolucao")
+        )
+
+        self.assertEqual(response.status_code, 200)
+        ids_consultas = [item["consulta"] for item in response.data]
+        self.assertNotIn(consulta_cancelada.id, ids_consultas)
+
+    def test_dentista_pode_criar_primeira_evolucao_pelo_atendimento_concluido(self):
+        novo_paciente = Paciente.objects.create(
+            nome_completo="Paciente da primeira evolução",
+            telefone="91977775555",
+        )
+        novo_prontuario = Prontuario.objects.create(
+            paciente=novo_paciente,
+        )
+        nova_consulta = Consulta.objects.create(
+            paciente=novo_paciente,
+            profissional=self.profissional,
+            data=date(2026, 11, 27),
+            horario_inicio=time(13, 0),
+            horario_fim=time(14, 0),
+            procedimento="Avaliação inicial",
+            status="CONCLUIDA",
+        )
+
+        self.autenticar(self.dentista)
+        response = self.client.post(
+            reverse("evolucao-clinica-list"),
+            {
+                "prontuario": novo_prontuario.id,
+                "consulta": nova_consulta.id,
+                "evolucao": "Primeira evolução clínica do atendimento.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(
+            EvolucaoClinica.objects.filter(
+                prontuario=novo_prontuario,
+                consulta=nova_consulta,
+                profissional=self.profissional,
+            ).exists()
+        )
 
     def test_superusuario_precisa_permissao_individual_para_consultar_evolucoes(self):
         usuario = Usuario.objects.create_user(

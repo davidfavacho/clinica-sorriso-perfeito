@@ -2,6 +2,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from .models import Profissional, DisponibilidadeProfissional
+from apps.usuarios.access import usuario_tem_permissao_individual
 
 
 class DisponibilidadeProfissionalSerializer(serializers.ModelSerializer):
@@ -97,6 +98,25 @@ class ProfissionalSerializer(serializers.ModelSerializer):
             "especialidade_display",
             "usuario_email",
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+
+        pode_visualizar = (
+            request is not None
+            and usuario_tem_permissao_individual(
+                request.user,
+                "profissionais",
+                "disponibilidadeprofissional",
+                "view",
+            )
+        )
+
+        if not pode_visualizar:
+            data.pop("disponibilidades", None)
+
+        return data
 
     def validate_disponibilidades(self, disponibilidades):
         dias = [item["dia_semana"] for item in disponibilidades]

@@ -16,6 +16,44 @@ class PermissaoNaoAutorizada(ErroServicoPermissoes):
 # Lista inicial de permissões que poderão ser administradas.
 # Permissões de exclusão e operações administrativas especiais
 # ficam deliberadamente fora desta lista.
+PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA = {
+    (
+        "documentacao_clinica",
+        "arquivoclinico",
+        "visualizar_historico_arquivoclinico",
+    ),
+    (
+        "documentacao_clinica",
+        "arquivoclinico",
+        "excluir_arquivoclinico",
+    ),
+    (
+        "documentacao_clinica",
+        "arquivoclinico",
+        "restaurar_arquivoclinico",
+    ),
+}
+
+
+PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL = {
+    (
+        "site_institucional",
+        "conteudoinstitucional",
+        "publicar_conteudo",
+    ),
+    (
+        "site_institucional",
+        "conteudoinstitucional",
+        "arquivar_conteudo",
+    ),
+    (
+        "site_institucional",
+        "imageminstitucional",
+        "arquivar_imageminstitucional",
+    ),
+}
+
+
 PERMISSOES_DISPONIVEIS = {
     "pacientes": {
         "paciente": {"view", "add", "change"},
@@ -30,6 +68,9 @@ PERMISSOES_DISPONIVEIS = {
     "prontuarios": {
         "prontuario": {"view", "add", "change"},
         "evolucaoclinica": {"view", "add"},
+    },
+    "documentacao_clinica": {
+        "arquivoclinico": {"view", "add", "change"},
     },
     "odontograma": {
         "odontograma": {"view", "add", "change"},
@@ -68,6 +109,12 @@ PERMISSOES_DISPONIVEIS = {
     },
     "usuarios": {
         "usuario": {"view"},
+    },
+    "site_institucional": {
+        "conteudoinstitucional": {"view", "add", "change"},
+        "historicoconteudoinstitucional": {"view"},
+        "imageminstitucional": {"view", "add", "change"},
+        "historicoimageminstitucional": {"view"},
     },
 }
 
@@ -151,6 +198,15 @@ def _obter_permissao_autorizada(permissao):
     modelo = permissao_atual.content_type.model
     codename = permissao_atual.codename
 
+    # Permissões especiais da documentação clínica possuem
+    # nomes próprios e não seguem o padrão operacao_modelo.
+    if (app, modelo, codename) in PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA:
+        return permissao_atual
+
+    # Permissões do site são delegáveis individualmente.
+    if (app, modelo, codename) in PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL:
+        return permissao_atual
+
     # A permissão de gerenciamento de usuários tem regra exclusiva.
     if (
         app == "usuarios"
@@ -206,15 +262,16 @@ def _alterar_permissao(
 
         permissao_atual = _obter_permissao_autorizada(permissao)
 
-        # Permissões clínicas só podem ser administradas pelo superusuário.
+        # Documentação clínica permanece exclusiva do superusuário.
+        # Prontuários e odontograma comuns podem ser gerenciados por
+        # administradores autorizados com gerenciar_usuarios.
         if (
-            permissao_atual.content_type.app_label
-            in {"prontuarios", "odontograma"}
+            permissao_atual.content_type.app_label == "documentacao_clinica"
             and not ator_atual.is_superuser
         ):
             raise PermissaoNaoAutorizada(
                 "Somente um superusuário pode conceder ou revogar "
-                "permissões clínicas."
+                "permissões de documentação clínica."
             )
 
         eh_permissao_gerenciamento = (
@@ -300,6 +357,7 @@ PERMISSOES_INICIAIS = {
         ("agenda", "cancelamentoconsulta", "add"),
         ("prontuarios", "prontuario", "view"),
         ("prontuarios", "evolucaoclinica", "view"),
+        ("documentacao_clinica", "arquivoclinico", "view"),
         ("odontograma", "odontograma", "view"),
         ("odontograma", "registroodontologico", "view"),
         ("odontograma", "procedimentoodontologico", "view"),
@@ -376,6 +434,9 @@ PERMISSOES_INICIAIS = {
         ("prontuarios", "prontuario", "view"),
         ("prontuarios", "evolucaoclinica", "view"),
         ("prontuarios", "evolucaoclinica", "add"),
+        ("documentacao_clinica", "arquivoclinico", "view"),
+        ("documentacao_clinica", "arquivoclinico", "add"),
+        ("documentacao_clinica", "arquivoclinico", "change"),
         ("odontograma", "odontograma", "view"),
         ("odontograma", "odontograma", "add"),
         ("odontograma", "odontograma", "change"),

@@ -470,6 +470,103 @@ class ProfissionalAPITests(APITestCase):
         self.assertEqual(disponibilidades.count(), 1)
         self.assertEqual(disponibilidades.first().dia_semana, "TERCA")
 
+    def test_disponibilidades_nao_sao_expostas_sem_view_especifica(self):
+        DisponibilidadeProfissional.objects.create(
+            profissional=self.profissional,
+            dia_semana="SEGUNDA",
+            horario_inicio="08:00",
+            horario_fim="12:00",
+        )
+
+        usuario = Usuario.objects.create_user(
+            email="sem.view.disponibilidade@clinica.com",
+            password="Teste123!",
+            tipo="AUXILIAR",
+        )
+        permissoes = Permission.objects.filter(
+            content_type__app_label="profissionais",
+            codename__in=["view_profissional"],
+        )
+        usuario.user_permissions.add(*permissoes)
+
+        self.autenticar(usuario)
+        response = self.client.get(self.detail_url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn("disponibilidades", response.data)
+        self.assertTrue(
+            self.profissional.disponibilidades.filter(
+                dia_semana="SEGUNDA"
+            ).exists()
+        )
+
+    def test_disponibilidades_sao_expostas_com_view_especifica(self):
+        DisponibilidadeProfissional.objects.create(
+            profissional=self.profissional,
+            dia_semana="SEGUNDA",
+            horario_inicio="08:00",
+            horario_fim="12:00",
+        )
+
+        usuario = Usuario.objects.create_user(
+            email="com.view.disponibilidade@clinica.com",
+            password="Teste123!",
+            tipo="AUXILIAR",
+        )
+        permissoes = Permission.objects.filter(
+            content_type__app_label="profissionais",
+            codename__in=[
+                "view_profissional",
+                "view_disponibilidadeprofissional",
+            ],
+        )
+        usuario.user_permissions.add(*permissoes)
+
+        self.autenticar(usuario)
+        response = self.client.get(self.detail_url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("disponibilidades", response.data)
+        self.assertEqual(len(response.data["disponibilidades"]), 1)
+
+    def test_edicao_cadastral_preserva_horarios_sem_change_especifica(self):
+        disponibilidade = DisponibilidadeProfissional.objects.create(
+            profissional=self.profissional,
+            dia_semana="SEGUNDA",
+            horario_inicio="08:00",
+            horario_fim="12:00",
+        )
+
+        usuario = Usuario.objects.create_user(
+            email="edicao.cadastral.sem.horario@clinica.com",
+            password="Teste123!",
+            tipo="AUXILIAR",
+        )
+        permissao = Permission.objects.get(
+            content_type__app_label="profissionais",
+            codename="change_profissional",
+        )
+        usuario.user_permissions.add(permissao)
+
+        self.autenticar(usuario)
+        response = self.client.patch(
+            self.detail_url,
+            {"telefone": "91977776666"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.profissional.refresh_from_db()
+        self.assertEqual(self.profissional.telefone, "91977776666")
+        self.assertTrue(
+            DisponibilidadeProfissional.objects.filter(
+                pk=disponibilidade.pk,
+                profissional=self.profissional,
+                dia_semana="SEGUNDA",
+            ).exists()
+        )
+
     # SEGURANÇA DAS PERMISSÕES INDIVIDUAIS
 
     def test_usuario_sem_permissao_individual_nao_pode_consultar(self):

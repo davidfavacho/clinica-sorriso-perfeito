@@ -1,6 +1,6 @@
 
 from decimal import Decimal
-from unittest.mock import patch
+from unittest.mock import patch, PropertyMock
 from datetime import date, time
 
 from django.test import TestCase
@@ -2818,6 +2818,7 @@ class DespesaServiceTests(TestCase):
             cancelar_despesa,
             gerar_conta_pagar,
             cancelar_conta_pagar,
+            regularizar_parcelas_conta_pagar_cancelada,
             registrar_pagamento_pagar,
             estornar_pagamento_pagar,
         )
@@ -2839,6 +2840,9 @@ class DespesaServiceTests(TestCase):
         self.cancelar_despesa = cancelar_despesa
         self.gerar_conta_pagar = gerar_conta_pagar
         self.cancelar_conta_pagar = cancelar_conta_pagar
+        self.regularizar_parcelas_conta_pagar_cancelada = (
+            regularizar_parcelas_conta_pagar_cancelada
+        )
         self.registrar_pagamento_pagar = registrar_pagamento_pagar
         self.estornar_pagamento_pagar = estornar_pagamento_pagar
 
@@ -3226,6 +3230,30 @@ class DespesaServiceTests(TestCase):
         parcelas = list(conta.parcelas.order_by("numero"))
         return conta, parcelas
 
+    def _simular_inconsistencia_historica_parcelas_pendentes(self, conta):
+        """Simula legado somente no banco isolado de testes."""
+        from django.db.models import QuerySet
+
+        evento = conta.historico.get(
+            tipo_evento=self.HistoricoContaPagar.TipoEvento.CONTA_CANCELADA
+        )
+        dados = dict(evento.dados)
+        depois = dict(dados["depois"])
+        depois["parcelas"] = [
+            {**item, "status": self.ParcelaPagar.Status.PENDENTE}
+            for item in depois["parcelas"]
+        ]
+        dados["depois"] = depois
+
+        QuerySet(model=self.ParcelaPagar).filter(conta=conta).update(
+            status=self.ParcelaPagar.Status.PENDENTE
+        )
+        QuerySet(model=self.HistoricoContaPagar).filter(pk=evento.pk).update(
+            dados=dados
+        )
+        evento.refresh_from_db()
+        return evento
+
     def _registrar_pagamento_externo(self, parcela, valor):
         return self.registrar_pagamento_pagar(
             parcela_id=parcela.id,
@@ -3379,6 +3407,144 @@ class DespesaServiceTests(TestCase):
             ],
             ["CANCELADA", "CANCELADA"],
         )
+
+    def test_regularizacao_historica_cancela_parcelas_e_preserva_evento_original(self):
+        conta, _ = self._criar_conta_com_parcelas()
+        self.cancelar_conta_pagar(
+            conta_id=conta.id,
+            motivo="Cancelamento histórico de teste.",
+            usuario=self.admin,
+        )
+        evento_original = self._simular_inconsistencia_historica_parcelas_pendentes(
+            conta
+        )
+        dados_originais = evento_original.dados.copy()
+
+        regularizada = self.regularizar_parcelas_conta_pagar_cancelada(
+            conta_id=conta.id,
+            motivo="Regularização de inconsistência histórica comprovada.",
+            usuario=self.admin,
+        )
+
+        self.assertEqual(regularizada.status, self.ContaPagar.Status.CANCELADA)
+        self.assertTrue(all(
+            p.status == self.ParcelaPagar.Status.CANCELADA
+            for p in regularizada.parcelas.all()
+        ))
+
+        evento_original.refresh_from_db()
+        self.assertEqual(evento_original.dados, dados_originais)
+
+        evento_regularizacao = regularizada.historico.get(
+            tipo_evento=self.HistoricoContaPagar.TipoEvento.PARCELAS_REGULARIZADAS
+        )
+        self.assertEqual(evento_regularizacao.usuario, self.admin)
+        self.assertEqual(
+            evento_regularizacao.dados["evento_cancelamento_original_id"],
+            evento_original.pk,
+        )
+        self.assertEqual(
+            [p["status"] for p in evento_regularizacao.dados["antes"]["parcelas"]],
+            ["PENDENTE", "PENDENTE"],
+        )
+        self.assertEqual(
+            [p["status"] for p in evento_regularizacao.dados["depois"]["parcelas"]],
+            ["CANCELADA", "CANCELADA"],
+        )
+
+    def test_bloqueia_segunda_regularizacao_historica(self):
+        conta, _ = self._criar_conta_com_parcelas()
+        self.cancelar_conta_pagar(
+            conta_id=conta.id,
+            motivo="Cancelamento histórico de teste.",
+            usuario=self.admin,
+        )
+        self._simular_inconsistencia_historica_parcelas_pendentes(conta)
+
+        self.regularizar_parcelas_conta_pagar_cancelada(
+            conta_id=conta.id,
+            motivo="Primeira regularização.",
+            usuario=self.admin,
+        )
+        with self.assertRaises(ValidationError):
+            self.regularizar_parcelas_conta_pagar_cancelada(
+                conta_id=conta.id,
+                motivo="Tentativa repetida.",
+                usuario=self.admin,
+            )
+
+        self.assertEqual(
+            conta.historico.filter(
+                tipo_evento=self.HistoricoContaPagar.TipoEvento.PARCELAS_REGULARIZADAS
+            ).count(),
+            1,
+        )
+
+    def test_bloqueia_regularizacao_com_pagamento_liquido_na_parcela(self):
+        conta, parcelas = self._criar_conta_com_parcelas()
+        self.cancelar_conta_pagar(
+            conta_id=conta.id,
+            motivo="Cancelamento histórico de teste.",
+            usuario=self.admin,
+        )
+        self._simular_inconsistencia_historica_parcelas_pendentes(conta)
+
+        with patch.object(
+            self.ParcelaPagar,
+            "valor_pago",
+            new_callable=PropertyMock,
+            return_value=Decimal("10.00"),
+        ):
+            with self.assertRaises(ValidationError):
+                self.regularizar_parcelas_conta_pagar_cancelada(
+                    conta_id=conta.id,
+                    motivo="Tentativa com pagamento líquido.",
+                    usuario=self.admin,
+                )
+
+        self.assertFalse(
+            conta.historico.filter(
+                tipo_evento=self.HistoricoContaPagar.TipoEvento.PARCELAS_REGULARIZADAS
+            ).exists()
+        )
+        for parcela in parcelas:
+            parcela.refresh_from_db()
+            self.assertEqual(
+                parcela.status,
+                self.ParcelaPagar.Status.PENDENTE,
+            )
+
+    def test_bloqueia_regularizacao_de_conta_ativa(self):
+        conta, parcelas = self._criar_conta_com_parcelas()
+
+        with self.assertRaises(ValidationError):
+            self.regularizar_parcelas_conta_pagar_cancelada(
+                conta_id=conta.id,
+                motivo="Tentativa indevida.",
+                usuario=self.admin,
+            )
+
+        parcelas[0].refresh_from_db()
+        self.assertEqual(
+            parcelas[0].status,
+            self.ParcelaPagar.Status.PENDENTE,
+        )
+
+    def test_bloqueia_edicao_direta_de_parcela_de_conta_cancelada(self):
+        conta, parcelas = self._criar_conta_com_parcelas()
+        self.cancelar_conta_pagar(
+            conta_id=conta.id,
+            motivo="Cancelamento de teste.",
+            usuario=self.admin,
+        )
+
+        parcela = parcelas[0]
+        parcela.refresh_from_db()
+        parcela.status = self.ParcelaPagar.Status.PENDENTE
+        parcela._alterada_por_servico = True
+
+        with self.assertRaises(ValidationError):
+            parcela.save()
 
     def test_bloqueia_cancelamento_direto_da_despesa_com_conta_ativa(self):
         despesa = self._criar_despesa_confirmada()
@@ -3853,6 +4019,67 @@ class DespesaAPITests(APITestCase):
                     status.HTTP_200_OK,
                     edicao.data,
                 )
+
+    def test_fornecedor_rejeita_documento_duplicado_no_cadastro_e_edicao(self):
+        self.autenticar("ADMIN")
+
+        primeiro = self.client.post(
+            "/api/fornecedores/",
+            {
+                "tipo_pessoa": "FISICA",
+                "documento": "55555555555",
+                "nome": "Fornecedor Teste Primeiro",
+            },
+            format="json",
+        )
+        self.assertEqual(
+            primeiro.status_code,
+            status.HTTP_201_CREATED,
+            primeiro.data,
+        )
+
+        duplicado = self.client.post(
+            "/api/fornecedores/",
+            {
+                "tipo_pessoa": "FISICA",
+                "documento": "555.555.555-55",
+                "nome": "Fornecedor Teste Duplicado",
+            },
+            format="json",
+        )
+        self.assertEqual(
+            duplicado.status_code,
+            status.HTTP_400_BAD_REQUEST,
+            duplicado.data,
+        )
+        self.assertIn("documento", duplicado.data)
+
+        segundo = self.client.post(
+            "/api/fornecedores/",
+            {
+                "tipo_pessoa": "FISICA",
+                "documento": "66666666666",
+                "nome": "Fornecedor Teste Segundo",
+            },
+            format="json",
+        )
+        self.assertEqual(
+            segundo.status_code,
+            status.HTTP_201_CREATED,
+            segundo.data,
+        )
+
+        edicao = self.client.patch(
+            f"/api/fornecedores/{segundo.data['id']}/",
+            {"documento": "555.555.555-55"},
+            format="json",
+        )
+        self.assertEqual(
+            edicao.status_code,
+            status.HTTP_400_BAD_REQUEST,
+            edicao.data,
+        )
+        self.assertIn("documento", edicao.data)
 
     def test_gerente_consulta_fornecedor_mas_nao_cadastra_ou_edita(self):
         self.autenticar("GERENTE")

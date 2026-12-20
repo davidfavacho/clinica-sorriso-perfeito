@@ -1025,7 +1025,13 @@
             saveButton.disabled = true;
 
             try {
-                await window.AdminAuth.aguardarAutenticacao();
+                const autenticado = await window.AdminAuth.aguardarAutenticacao();
+
+                if (!autenticado) {
+                    throw new Error(
+                        "Sua sessão expirou. Faça login novamente antes de salvar."
+                    );
+                }
 
                 const endpoint = collaboratorId
                     ? `${API_ENDPOINT}${encodeURIComponent(collaboratorId)}/`
@@ -1061,7 +1067,13 @@
 
         async function initializeCollaboratorForm() {
             try {
-                await window.AdminAuth.aguardarAutenticacao();
+                const autenticado = await window.AdminAuth.aguardarAutenticacao();
+
+                if (!autenticado) {
+                    throw new Error(
+                        "Sua sessão não está autenticada. Faça login novamente."
+                    );
+                }
 
                 const permissaoNecessaria = collaboratorId
                     ? "colaboradores.change_colaborador"

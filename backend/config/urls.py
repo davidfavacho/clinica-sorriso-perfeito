@@ -23,10 +23,12 @@ urlpatterns = [
 
     # API de Prontuários
     path("api/", include("apps.prontuarios.urls")),
+    path("api/", include("apps.documentacao_clinica.urls")),
 
     # API Financeira
     path("api/", include("apps.financeiro.urls")),
 
     # API de Odontograma
     path("api/", include("apps.odontograma.urls")),
+    path("api/", include("apps.site_institucional.urls")),
 ]

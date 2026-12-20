@@ -650,12 +650,12 @@
                         Imprimir
                     </button>
 
-                    <a href="despesas.html" class="btn-light-custom">
+                    <a href="despesas.html" class="btn-light-custom" data-permission-access="financeiro.view_despesa">
                         <i class="bi bi-dash-circle"></i>
                         Nova despesa
                     </a>
 
-                    <a href="pagamentos.html" class="btn-primary-custom">
+                    <a href="pagamentos.html" class="btn-primary-custom" data-permission-access="financeiro.view_pagamento">
                         <i class="bi bi-plus-lg"></i>
                         Novo pagamento
                     </a>
@@ -733,7 +733,7 @@
 
                 <article class="financial-card">
                     <div class="financial-card-top">
-                        <span class="financial-card-label">Pagamentos pendentes</span>
+                        <span class="financial-card-label">Saldo a receber</span>
                         <div class="financial-icon icon-pending">
                             <i class="bi bi-clock-history"></i>
                         </div>
@@ -741,7 +741,7 @@
 
                     <div class="financial-value" id="totalPending">R$ 0,00</div>
                     <div class="financial-description">
-                        Valores aguardando recebimento
+                        Valores ainda não recebidos de contas não canceladas
                     </div>
                 </article>
 
@@ -811,7 +811,7 @@
 
                         <div class="quick-links">
 
-                            <a href="pagamentos.html" class="quick-link">
+                            <a href="pagamentos.html" class="quick-link" data-permission-access="financeiro.view_pagamento">
                                 <div class="quick-link-icon">
                                     <i class="bi bi-cash-coin"></i>
                                 </div>
@@ -837,7 +837,7 @@
                                 <i class="bi bi-chevron-right"></i>
                             </a>
 
-                            <a href="despesas.html" class="quick-link">
+                            <a href="despesas.html" class="quick-link" data-permission-access="financeiro.view_despesa">
                                 <div class="quick-link-icon">
                                     <i class="bi bi-receipt"></i>
                                 </div>
@@ -925,7 +925,7 @@
                                 <i class="bi bi-chevron-right"></i>
                             </a>
 
-                            <a href="pagamentos.html" class="quick-link">
+                            <a href="contas-receber.html" class="quick-link" data-permission-access="financeiro.view_contareceber">
                                 <div class="quick-link-icon">
                                     <i class="bi bi-hourglass-split"></i>
                                 </div>
@@ -958,7 +958,7 @@
                             <p>Recebimentos registrados recentemente</p>
                         </div>
 
-                        <a href="pagamentos.html" class="view-all">
+                        <a href="pagamentos.html" class="view-all" data-permission-access="financeiro.view_pagamento">
                             Ver todos <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
@@ -994,7 +994,7 @@
                             <p>Gastos registrados recentemente</p>
                         </div>
 
-                        <a href="despesas.html" class="view-all">
+                        <a href="despesas.html" class="view-all" data-permission-access="financeiro.view_despesa">
                             Ver todas <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>

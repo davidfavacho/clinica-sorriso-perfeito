@@ -581,11 +581,12 @@
                                             <th>Visualizar</th>
                                             <th>Cadastrar</th>
                                             <th>Editar</th>
+                                            <th>Relatórios</th>
                                         </tr>
                                     </thead>
                                     <tbody id="permissionTableBody">
                                         <tr>
-                                            <td colspan="4" class="text-center text-muted py-4">
+                                            <td colspan="5" class="text-center text-muted py-4">
                                                 Selecione um usuário.
                                             </td>
                                         </tr>
@@ -715,19 +716,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const MODULOS = {
         pacientes: "Pacientes",
+        solicitacoes: "Solicitações",
         agenda: "Agenda",
         prontuarios: "Prontuários",
+        documentacao_clinica: "Documentação clínica",
         odontograma: "Odontograma",
         financeiro: "Financeiro",
         profissionais: "Profissionais",
         colaboradores: "Colaboradores",
-        usuarios: "Usuários"
+        usuarios: "Usuários",
+        site_institucional: "Site institucional"
     };
 
     const ACOES = {
         view: "Visualizar",
         add: "Cadastrar",
-        change: "Editar"
+        change: "Editar",
+        relatorio: "Relatórios"
     };
 
     let usuarios = [];
@@ -757,7 +762,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function mostrarMensagemTabela(mensagem) {
         elementos.table.innerHTML = `
             <tr>
-                <td colspan="4" class="text-center text-muted py-4">
+                <td colspan="5" class="text-center text-muted py-4">
                     ${escapar(mensagem)}
                 </td>
             </tr>`;
@@ -827,22 +832,23 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const acoes = {
                     view: null,
                     add: null,
-                    change: null
+                    change: null,
+                    relatorio: null
                 };
 
                 const especiais = [];
 
                 lista.forEach(permissao => {
-                    if (permissao.especial) {
-                        especiais.push(permissao);
-                        return;
-                    }
-
                     const prefixo = Object.keys(ACOES).find(
                         acao => permissao.codename.startsWith(`${acao}_`)
                     );
 
-                    if (prefixo) acoes[prefixo] = permissao;
+                    if (permissao.especial || !prefixo) {
+                        especiais.push(permissao);
+                        return;
+                    }
+
+                    acoes[prefixo] = permissao;
                 });
 
                 const temAcao = Object.values(acoes).some(Boolean);
@@ -891,7 +897,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                     </small>
                                 </div>
                             </td>
-                            <td colspan="3">
+                            <td colspan="4">
                                 <label class="d-inline-flex align-items-center gap-2">
                                     <input
                                         type="checkbox"
@@ -900,7 +906,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                         ${permissao.concedida ? "checked" : ""}
                                         ${permissao.concedivel === false ? "disabled" : ""}
                                     >
-                                    <span>Conceder gerenciamento de usuários</span>
+                                    <span>${escapar(permissao.nome)}</span>
                                 </label>
                             </td>
                         </tr>`);
@@ -909,7 +915,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         elementos.table.innerHTML = linhas.join("") ||
-            `<tr><td colspan="4" class="text-center text-muted py-4">
+            `<tr><td colspan="5" class="text-center text-muted py-4">
                 Nenhuma permissão disponível.
             </td></tr>`;
 

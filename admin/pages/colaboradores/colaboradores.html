@@ -655,6 +655,7 @@
         const emptyState = document.getElementById("collaboratorsEmpty");
         const table = document.querySelector(".collaborators-table");
         const newButton = document.getElementById("newCollaboratorButton");
+        let canViewInactiveCollaborators = false;
 
         /* =========================================
            INDICADORES
@@ -676,7 +677,9 @@
                 String(active).padStart(2, "0");
 
             document.getElementById("inactiveCollaborators").textContent =
-                String(inactive).padStart(2, "0");
+                canViewInactiveCollaborators
+                    ? String(inactive).padStart(2, "0")
+                    : "—";
 
             document.getElementById("totalDepartments").textContent =
                 String(departments).padStart(2, "0");
@@ -1071,20 +1074,63 @@
         ========================================= */
 
         async function initializeCollaboratorsPage() {
-            await window.AdminAuth.aguardarAutenticacao();
+            const autenticado = await window.AdminAuth.aguardarAutenticacao();
+
+            if (!autenticado) {
+                newButton.style.display = "none";
+                table.style.display = "none";
+                emptyState.style.display = "block";
+
+                const title = emptyState.querySelector("h4");
+                const description = emptyState.querySelector("p");
+
+                if (title) title.textContent = "Sessão não autenticada";
+                if (description) {
+                    description.textContent =
+                        "Faça login novamente para consultar os colaboradores.";
+                }
+
+                document.getElementById("collaboratorsResult").textContent =
+                    "Acesso interrompido: sessão não autenticada.";
+                return;
+            }
+
+            canViewInactiveCollaborators =
+                window.AdminAuth.possuiPermissao("colaboradores.change_colaborador");
 
             if (!window.AdminAuth.possuiPermissao("colaboradores.add_colaborador")) {
                 newButton.style.display = "none";
+            }
+
+            const inactiveOption = statusFilter.querySelector(
+                'option[value="inativo"]'
+            );
+
+            if (inactiveOption) {
+                inactiveOption.disabled = !canViewInactiveCollaborators;
             }
 
             searchInput.addEventListener("input", filterCollaborators);
             cargoFilter.addEventListener("change", filterCollaborators);
             statusFilter.addEventListener("change", filterCollaborators);
 
-            loadCollaborators();
+            await loadCollaborators();
         }
 
-        initializeCollaboratorsPage();
+        initializeCollaboratorsPage().catch(error => {
+            console.error("Erro ao inicializar colaboradores:", error);
+            table.style.display = "none";
+            emptyState.style.display = "block";
+
+            const title = emptyState.querySelector("h4");
+            const description = emptyState.querySelector("p");
+
+            if (title) title.textContent = "Erro ao carregar colaboradores";
+            if (description) {
+                description.textContent =
+                    error.message || "Não foi possível inicializar a página.";
+            }
+        });
     </script>
 
 </body>

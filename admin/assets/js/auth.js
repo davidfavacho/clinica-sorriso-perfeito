@@ -236,6 +236,18 @@
         return permissoes.includes(codename);
     }
 
+    function possuiPermissaoExplicita(codename) {
+        if (!usuarioAtual || typeof codename !== "string") {
+            return false;
+        }
+
+        const permissoes = Array.isArray(usuarioAtual.permissoes)
+            ? usuarioAtual.permissoes
+            : [];
+
+        return permissoes.includes(codename);
+    }
+
     function possuiAlgumaPermissao(codenames) {
         if (!Array.isArray(codenames) || !codenames.length) {
             return false;
@@ -297,6 +309,7 @@
         obterNomeCompleto,
         possuiPerfil,
         possuiPermissao,
+        possuiPermissaoExplicita,
         possuiAlgumaPermissao,
         ehAdministrador,
         sair

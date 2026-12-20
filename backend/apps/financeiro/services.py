@@ -2478,6 +2478,151 @@ def cancelar_conta_pagar(*, conta_id, motivo, usuario):
     return conta
 
 
+@transaction.atomic
+def regularizar_parcelas_conta_pagar_cancelada(
+    *,
+    conta_id,
+    motivo,
+    usuario,
+):
+    """
+    Regulariza parcelas pendentes de conta cancelada quando o histórico
+    original comprova que o cancelamento ocorreu antes da regra atual.
+    """
+
+    motivo = (motivo or "").strip()
+    if not motivo:
+        raise ValidationError({
+            "motivo": "A justificativa da regularização é obrigatória."
+        })
+
+    usuario_atual = _validar_usuario_despesa(
+        usuario, "contapagar", "change"
+    )
+
+    try:
+        conta = (
+            ContaPagar.objects.select_for_update()
+            .select_related("despesa")
+            .get(pk=conta_id)
+        )
+    except ContaPagar.DoesNotExist:
+        raise ValidationError("Conta a pagar não encontrada.")
+
+    if conta.status != ContaPagar.Status.CANCELADA:
+        raise ValidationError(
+            "A regularização só pode ser feita em uma conta cancelada."
+        )
+
+    if conta.historico.filter(
+        tipo_evento=HistoricoContaPagar.TipoEvento.PARCELAS_REGULARIZADAS
+    ).exists():
+        raise ValidationError(
+            "As parcelas desta conta já foram regularizadas."
+        )
+
+    parcelas = list(
+        conta.parcelas.select_for_update().order_by("numero")
+    )
+    if not parcelas:
+        raise ValidationError(
+            "A conta cancelada não possui parcelas para regularizar."
+        )
+
+    # A evidência precisa estar no evento original, não apenas no estado atual.
+    eventos_cancelamento = conta.historico.filter(
+        tipo_evento=HistoricoContaPagar.TipoEvento.CONTA_CANCELADA
+    ).order_by("criado_em", "id")
+
+    evento_original = None
+    parcelas_originais = None
+
+    for evento in eventos_cancelamento:
+        dados_depois = (evento.dados or {}).get("depois") or {}
+        registros = dados_depois.get("parcelas") or []
+
+        numeros = [
+            item.get("numero")
+            for item in registros
+            if isinstance(item, dict)
+        ]
+
+        if (
+            dados_depois.get("status") == ContaPagar.Status.CANCELADA
+            and dados_depois.get("despesa_id") == conta.despesa_id
+            and dados_depois.get("valor_total") == str(conta.valor_total)
+            and len(registros) == len(parcelas)
+            and len(numeros) == len(registros)
+            and len(set(numeros)) == len(numeros)
+            and all(
+                item.get("status") == ParcelaPagar.Status.PENDENTE
+                for item in registros
+            )
+        ):
+            evento_original = evento
+            parcelas_originais = {
+                item["numero"]: item for item in registros
+            }
+            break
+
+    if evento_original is None:
+        raise ValidationError(
+            "O histórico original não comprova a inconsistência "
+            "necessária para esta regularização."
+        )
+
+    for parcela in parcelas:
+        registro_original = parcelas_originais.get(parcela.numero)
+
+        if (
+            registro_original is None
+            or parcela.status != ParcelaPagar.Status.PENDENTE
+            or registro_original.get("valor") != str(parcela.valor)
+            or registro_original.get("data_vencimento")
+            != parcela.data_vencimento.isoformat()
+        ):
+            raise ValidationError(
+                "O estado atual das parcelas não corresponde "
+                "ao cancelamento histórico registrado."
+            )
+
+        if parcela.valor_pago > ZERO:
+            raise ValidationError(
+                "Não é possível regularizar uma conta com pagamentos "
+                "líquidos registrados nas parcelas."
+            )
+
+    dados_antes = _dados_conta_pagar(conta)
+
+    for parcela in parcelas:
+        parcela.status = ParcelaPagar.Status.CANCELADA
+        parcela._alterada_por_servico = True
+        parcela._regularizada_por_servico = True
+        parcela.save()
+
+    dados_depois = _dados_conta_pagar(conta)
+
+    _registrar_historico_conta_pagar(
+        conta=conta,
+        tipo_evento=HistoricoContaPagar.TipoEvento.PARCELAS_REGULARIZADAS,
+        descricao=(
+            "Parcelas pendentes regularizadas após revisão "
+            "de cancelamento histórico."
+        ),
+        usuario=usuario_atual,
+        motivo=motivo,
+        dados={
+            "referencia": "regularizacao_historica",
+            "conta_id": conta.pk,
+            "evento_cancelamento_original_id": evento_original.pk,
+            "antes": dados_antes,
+            "depois": dados_depois,
+        },
+    )
+
+    return conta
+
+
 def _atualizar_status_pagamento_pagar(*, conta, parcela):
     """Recalcula os status da parcela e da conta após pagamento ou estorno."""
 

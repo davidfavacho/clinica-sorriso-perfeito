@@ -621,9 +621,15 @@
 
                                 <option value="">Todos os perfis</option>
                                 <option value="ADMIN">Administrador</option>
-                                <option value="RECEP">Recepcionista</option>
                                 <option value="DENTISTA">Dentista</option>
-                                <option value="AUXILIAR">Auxiliar</option>
+                                <option value="RECEP">Recepcionista</option>
+                                <option value="ASB">Auxiliar de Saúde Bucal (ASB)</option>
+                                <option value="TSB">Técnico em Saúde Bucal (TSB)</option>
+                                <option value="AUXILIAR_ADMIN">Auxiliar administrativo</option>
+                                <option value="GERENTE">Gerente</option>
+                                <option value="FINANCEIRO">Financeiro</option>
+                                <option value="SERVICOS_GERAIS">Serviços gerais</option>
+                                <option value="AUXILIAR_LEGADO">Auxiliar sem vínculo específico</option>
 
                             </select>
                         </div>
@@ -812,9 +818,15 @@
 
                                 <option value="">Selecione um perfil</option>
                                 <option value="ADMIN">Administrador</option>
-                                <option value="RECEP">Recepcionista</option>
                                 <option value="DENTISTA">Dentista</option>
-                                <option value="AUXILIAR">Auxiliar</option>
+                                <option value="RECEP">Recepcionista</option>
+                                <option value="ASB">Auxiliar de Saúde Bucal (ASB)</option>
+                                <option value="TSB">Técnico em Saúde Bucal (TSB)</option>
+                                <option value="AUXILIAR_ADMIN">Auxiliar administrativo</option>
+                                <option value="GERENTE">Gerente</option>
+                                <option value="FINANCEIRO">Financeiro</option>
+                                <option value="SERVICOS_GERAIS">Serviços gerais</option>
+                                <option value="AUXILIAR_LEGADO" hidden>Auxiliar sem vínculo específico (conta antiga)</option>
 
                             </select>
 
@@ -993,7 +1005,61 @@ document.addEventListener("DOMContentLoaded", async () => {
         return error?.message || "Ocorreu um erro ao comunicar com o servidor.";
     }
 
+    const CARGOS_AUXILIARES = [
+        "ASB",
+        "TSB",
+        "AUXILIAR_ADMIN",
+        "GERENTE",
+        "FINANCEIRO",
+        "SERVICOS_GERAIS"
+    ];
+
+    function perfilVisualUsuario(usuario) {
+        if (usuario.tipo === "ADMIN") return "ADMIN";
+        if (usuario.tipo === "DENTISTA") return "DENTISTA";
+        if (usuario.tipo === "RECEP") return "RECEP";
+
+        const colaborador = (usuario.vinculo || []).find(
+            item => item.tipo === "COLABORADOR"
+        );
+
+        if (colaborador?.cargo === "RECEPCIONISTA") return "RECEP";
+
+        if (CARGOS_AUXILIARES.includes(colaborador?.cargo)) {
+            return colaborador.cargo;
+        }
+
+        return usuario.tipo === "AUXILIAR" ? "AUXILIAR_LEGADO" : usuario.tipo;
+    }
+
+    function rotuloPerfil(perfil, usuario) {
+        const colaborador = (usuario.vinculo || []).find(
+            item => item.tipo === "COLABORADOR"
+        );
+
+        if (perfil === "ADMIN") return "Administrador";
+        if (perfil === "DENTISTA") return "Dentista";
+        if (perfil === "RECEP") return "Recepcionista";
+        if (perfil === "AUXILIAR_LEGADO") return "Auxiliar (sem vínculo específico)";
+
+        return colaborador?.cargo_display || perfil;
+    }
+
+    function tipoInternoPerfil(perfil) {
+        if (perfil === "ADMIN") return "ADMIN";
+        if (perfil === "DENTISTA") return "DENTISTA";
+        if (perfil === "RECEP") return "RECEP";
+        return "AUXILIAR";
+    }
+
+    function cargoDoPerfil(perfil) {
+        if (perfil === "RECEP") return "RECEPCIONISTA";
+        return CARGOS_AUXILIARES.includes(perfil) ? perfil : null;
+    }
+
     function normalizarUsuario(usuario) {
+        const perfil = perfilVisualUsuario(usuario);
+
         return {
             id: usuario.id,
             name: usuario.nome_completo ||
@@ -1002,7 +1068,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             email: usuario.email,
             phone: usuario.telefone || "",
             role: usuario.tipo,
-            roleLabel: usuario.tipo_display || usuario.tipo,
+            profile: perfil,
+            roleLabel: rotuloPerfil(perfil, usuario),
             isActive: Boolean(usuario.is_active),
             status: usuario.is_active ? "Ativo" : "Inativo",
             createdAt: usuario.date_joined || usuario.criado_em,
@@ -1062,7 +1129,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 user.name.toLowerCase().includes(search) ||
                 user.email.toLowerCase().includes(search);
 
-            const matchesRole = !role || user.role === role;
+            const matchesRole = !role || user.profile === role;
             const matchesStatus = !status || user.status === status;
 
             return matchesSearch && matchesRole && matchesStatus;
@@ -1136,54 +1203,65 @@ document.addEventListener("DOMContentLoaded", async () => {
     const userLink = document.getElementById("userLink");
     const userLinkHelp = document.getElementById("userLinkHelp");
 
-    function tipoVinculo(tipo) {
-        if (tipo === "DENTISTA") return "DENTISTA";
-        if (tipo === "RECEP" || tipo === "AUXILIAR") return "COLABORADOR";
+    function tipoVinculo(perfil) {
+        if (perfil === "DENTISTA") return "DENTISTA";
+        if (perfil === "RECEP" || CARGOS_AUXILIARES.includes(perfil) ||
+            perfil === "AUXILIAR_LEGADO") {
+            return "COLABORADOR";
+        }
         return null;
     }
 
-    async function carregarVinculos(tipo, usuarioAtual = null, obrigatorio = true) {
-        const tipoCadastro = tipoVinculo(tipo);
+    async function carregarVinculos(perfil, usuarioAtual = null, obrigatorio = true) {
+        const tipoCadastro = tipoVinculo(perfil);
+        const cargo = cargoDoPerfil(perfil);
 
         userLink.innerHTML = '<option value="">Carregando cadastros...</option>';
         userLinkSection.classList.toggle("d-none", !tipoCadastro);
 
-        if (!tipoCadastro) {
+        if (!tipoCadastro || perfil === "AUXILIAR_LEGADO") {
             userLink.innerHTML = '<option value="">Não se aplica</option>';
             userLink.required = false;
             return;
         }
 
         userLink.required = obrigatorio;
-        userLinkHelp.textContent = tipo === "DENTISTA"
+        userLinkHelp.textContent = perfil === "DENTISTA"
             ? "Selecione um profissional cadastrado e ativo."
-            : tipo === "RECEP"
-                ? "Selecione um colaborador com cargo de Recepcionista."
-                : "Selecione um colaborador cadastrado e ativo.";
+            : `Selecione um colaborador ativo com cargo: ${perfil === "RECEP" ? "Recepcionista" : cargo}.`;
 
         try {
+            const tipoApi = perfil === "DENTISTA" ? "DENTISTA" :
+                perfil === "RECEP" ? "RECEP" : "AUXILIAR";
+
+            const parametros = new URLSearchParams({ tipo: tipoApi });
+            if (cargo) parametros.set("cargo", cargo);
+
             const resposta = await API(
-                `usuarios/cadastros-disponiveis/?tipo=${encodeURIComponent(tipo)}`
+                `usuarios/cadastros-disponiveis/?${parametros.toString()}`
             );
 
             if (!Array.isArray(resposta)) {
                 throw new Error("A API retornou uma lista de cadastros inválida.");
             }
 
-            const vinculoAtual = usuarioAtual?.vinculo?.find(
-                item => item.tipo === tipoCadastro
-            );
+            const vinculoAtual = usuarioAtual?.vinculo?.find(item => {
+                if (item.tipo !== tipoCadastro) return false;
+                if (tipoCadastro === "COLABORADOR" && cargo) {
+                    return item.cargo === cargo;
+                }
+                return true;
+            });
 
             const opcoes = [...resposta];
 
-            // A API exclui cadastros já vinculados. Recolocamos somente
-            // o vínculo desta conta para permitir sua edição e preservação.
             if (vinculoAtual && !opcoes.some(
                 item => String(item.id) === String(vinculoAtual.id)
             )) {
                 opcoes.unshift({
                     id: vinculoAtual.id,
-                    nome_completo: vinculoAtual.nome
+                    nome_completo: vinculoAtual.nome,
+                    cargo: vinculoAtual.cargo
                 });
             }
 
@@ -1201,7 +1279,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (!opcoes.length && !vinculoAtual) {
                 userLink.innerHTML =
-                    '<option value="">Nenhum cadastro disponível</option>';
+                    '<option value="">Nenhum cadastro disponível para este cargo</option>';
             }
         } catch (error) {
             console.error("Erro ao carregar cadastros vinculáveis:", error);
@@ -1226,6 +1304,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         userLinkSection.classList.add("d-none");
         userLink.innerHTML = '<option value="">Selecione o cadastro</option>';
         userLink.required = false;
+
+        const legado = userRole.querySelector('option[value="AUXILIAR_LEGADO"]');
+        if (legado) legado.hidden = true;
     }
 
     document.getElementById("newUserBtn").addEventListener("click", () => {
@@ -1238,18 +1319,32 @@ document.addEventListener("DOMContentLoaded", async () => {
             ? users.find(user => String(user.id) === String(id))
             : null;
 
-        const mesmoTipo = Boolean(
-            usuarioAtual && usuarioAtual.role === userRole.value
+        const mesmoPerfil = Boolean(
+            usuarioAtual && usuarioAtual.profile === userRole.value
         );
-        const vinculoAtual = mesmoTipo && Boolean(usuarioAtual.vinculo?.length);
+
+        const perfil = userRole.value;
+        const legadoSemVinculo = perfil === "AUXILIAR_LEGADO";
+
+        if (legadoSemVinculo) {
+            userLinkSection.classList.add("d-none");
+            userLink.required = false;
+            return;
+        }
+
+        const tipoCadastro = tipoVinculo(perfil);
+        const vinculoAtual = mesmoPerfil && usuarioAtual?.vinculo?.some(
+            item => item.tipo === tipoCadastro &&
+                (!cargoDoPerfil(perfil) || item.cargo === cargoDoPerfil(perfil))
+        );
+
         const exigeVinculo = Boolean(
-            userRole.value !== "ADMIN" &&
-            (!usuarioAtual || !mesmoTipo || vinculoAtual)
+            tipoCadastro && (!mesmoPerfil || vinculoAtual)
         );
 
         await carregarVinculos(
-            userRole.value,
-            mesmoTipo ? usuarioAtual : null,
+            perfil,
+            mesmoPerfil ? usuarioAtual : null,
             exigeVinculo
         );
     });
@@ -1261,11 +1356,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const name = document.getElementById("userName").value.trim();
         const email = document.getElementById("userEmail").value.trim();
         const phone = document.getElementById("userPhone").value.trim();
-        const role = document.getElementById("userRole").value;
+        const perfil = userRole.value;
         const status = document.getElementById("userStatus").value;
         const password = document.getElementById("userPassword").value;
 
-        if (!name || !email || !role || !status) {
+        if (!name || !email || !perfil || !status) {
             showMessage("Preencha todos os campos obrigatórios.");
             return;
         }
@@ -1279,15 +1374,32 @@ document.addEventListener("DOMContentLoaded", async () => {
             ? users.find(user => String(user.id) === String(id))
             : null;
 
-        const tipoCadastro = tipoVinculo(role);
-        const tipoMudou = usuarioExistente && usuarioExistente.role !== role;
+        if (perfil === "AUXILIAR_LEGADO" &&
+            (!usuarioExistente || usuarioExistente.profile !== perfil)) {
+            showMessage("O perfil legado só pode ser preservado em uma conta antiga sem vínculo.");
+            return;
+        }
+
+        const perfilMudou = Boolean(
+            usuarioExistente && usuarioExistente.profile !== perfil
+        );
+
+        const tipoInterno = tipoInternoPerfil(perfil);
+        const tipoMudou = !usuarioExistente ||
+            usuarioExistente.role !== tipoInterno;
+
+        const tipoCadastro = tipoVinculo(perfil);
+        const cargo = cargoDoPerfil(perfil);
+
         const vinculoAtual = usuarioExistente?.vinculo?.find(
-            item => item.tipo === tipoCadastro
+            item => item.tipo === tipoCadastro &&
+                (!cargo || item.cargo === cargo)
         );
 
         const exigeVinculo = Boolean(
             tipoCadastro &&
-            (!usuarioExistente || tipoMudou || vinculoAtual)
+            perfil !== "AUXILIAR_LEGADO" &&
+            (!usuarioExistente || perfilMudou || vinculoAtual)
         );
 
         userLink.required = exigeVinculo;
@@ -1295,6 +1407,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (exigeVinculo && !userLink.value) {
             showMessage("Selecione o cadastro que será vinculado a esta conta.");
             userLink.focus();
+            return;
+        }
+
+        if (perfilMudou && tipoCadastro && !userLink.value) {
+            showMessage("A alteração de perfil ou cargo exige um novo vínculo compatível.");
+            return;
+        }
+
+        if (vinculoAtual && !userLink.value) {
+            showMessage("O vínculo atual não foi carregado. Reabra a edição antes de salvar.");
             return;
         }
 
@@ -1310,8 +1432,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             is_active: status === "Ativo"
         };
 
-        if (!usuarioExistente || usuarioExistente.role !== role) {
-            payload.tipo = role;
+        if (tipoMudou) {
+            payload.tipo = tipoInterno;
+        }
+
+        // O cargo só é enviado quando há uma operação de vínculo.
+        // Isso preserva contas antigas sem vínculo ao editar dados comuns.
+        if (cargo && (!usuarioExistente || perfilMudou || vinculoAtual)) {
+            payload.cargo = cargo;
         }
 
         if (tipoCadastro && userLink.value) {
@@ -1320,12 +1448,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 payload.colaborador_id = Number(userLink.value);
             }
-        } else if (tipoMudou && tipoCadastro) {
-            showMessage("A alteração de perfil exige um novo vínculo compatível.");
-            return;
-        } else if (vinculoAtual) {
-            showMessage("O vínculo atual não foi carregado. Reabra a edição antes de salvar.");
-            return;
         }
 
         if (password) {
@@ -1372,20 +1494,36 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("userName").value = user.name;
         document.getElementById("userEmail").value = user.email;
         document.getElementById("userPhone").value = user.phone;
-        document.getElementById("userRole").value = user.role;
+
+        const seletorPerfil = document.getElementById("userRole");
+        const opcaoLegado = seletorPerfil.querySelector(
+            'option[value="AUXILIAR_LEGADO"]'
+        );
+
+        if (opcaoLegado) {
+            opcaoLegado.hidden = user.profile !== "AUXILIAR_LEGADO";
+        }
+
+        seletorPerfil.value = user.profile;
         document.getElementById("userStatus").value = user.status;
         document.getElementById("userPassword").required = false;
         document.getElementById("passwordHelp").textContent =
             "Deixe vazio para manter a senha atual. Preencha somente se desejar alterá-la.";
 
-        const tipoCadastro = tipoVinculo(user.role);
-        const vinculoAtual = user.vinculo?.find(
-            item => item.tipo === tipoCadastro
+        const tipoCadastro = tipoVinculo(user.profile);
+        const cargo = cargoDoPerfil(user.profile);
+
+        const vinculoAtual = user.vinculo?.find(item =>
+            item.tipo === tipoCadastro &&
+            (!cargo || item.cargo === cargo)
         );
 
-        if (tipoCadastro) {
+        if (user.profile === "AUXILIAR_LEGADO" && !vinculoAtual) {
+            userLinkSection.classList.add("d-none");
+            userLink.required = false;
+        } else if (tipoCadastro) {
             await carregarVinculos(
-                user.role,
+                user.profile,
                 user,
                 Boolean(vinculoAtual)
             );

@@ -19,6 +19,8 @@ from .permissions import (
 from .serializers import UsuarioSerializer
 from .services import (
     PERMISSOES_DISPONIVEIS,
+    PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA,
+    PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL,
     ErroServicoPermissoes,
     conceder_permissao,
     revogar_permissao,
@@ -46,20 +48,58 @@ def _obter_permissoes_catalogo():
                 ).order_by("codename")
             )
 
+    # Permissões especiais da documentação clínica são catalogadas
+    # separadamente, sem entrar na matriz automática dos perfis.
+    for app_label, modelo, codename in sorted(
+        PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA
+    ):
+        permissoes.extend(
+            Permission.objects.select_related(
+                "content_type"
+            ).filter(
+                content_type__app_label=app_label,
+                content_type__model=modelo,
+                codename=codename,
+            )
+        )
+
+    # Permissões especiais do site são catalogadas separadamente.
+    # Podem ser concedidas por administradores autorizados.
+    for app_label, modelo, codename in sorted(
+        PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL
+    ):
+        permissoes.extend(
+            Permission.objects.select_related(
+                "content_type"
+            ).filter(
+                content_type__app_label=app_label,
+                content_type__model=modelo,
+                codename=codename,
+            )
+        )
+
     return permissoes
 
 
 def _representar_permissao(permissao, *, concedida, ator):
+    permissao_especial_clinica = (
+        permissao.content_type.app_label,
+        permissao.content_type.model,
+        permissao.codename,
+    ) in PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA
+
     especial = (
-        permissao.content_type.app_label == "usuarios"
-        and permissao.content_type.model == "usuario"
-        and permissao.codename == "gerenciar_usuarios"
+        (
+            permissao.content_type.app_label == "usuarios"
+            and permissao.content_type.model == "usuario"
+            and permissao.codename == "gerenciar_usuarios"
+        )
+        or permissao_especial_clinica
     )
 
-    permissao_clinica = permissao.content_type.app_label in {
-        "prontuarios",
-        "odontograma",
-    }
+    permissao_documentacao_clinica = (
+        permissao.content_type.app_label == "documentacao_clinica"
+    )
 
     return {
         "id": permissao.pk,
@@ -71,7 +111,10 @@ def _representar_permissao(permissao, *, concedida, ator):
         "especial": especial,
         "concedivel": (
             (not especial or ator.is_superuser)
-            and (not permissao_clinica or ator.is_superuser)
+            and (
+                not permissao_documentacao_clinica
+                or ator.is_superuser
+            )
         ),
     }
 
@@ -144,6 +187,31 @@ class UsuarioViewSet(viewsets.ModelViewSet):
                 )
             })
 
+        cargo = request.query_params.get("cargo")
+        cargos_validos = dict(Colaborador.Cargo.choices)
+
+        if cargo and cargo not in cargos_validos:
+            raise ValidationError({
+                "cargo": "Informe um cargo válido."
+            })
+
+        if tipo == Usuario.TipoUsuario.DENTISTA and cargo:
+            raise ValidationError({
+                "cargo": "Dentistas não utilizam cargo de colaborador."
+            })
+
+        if tipo == Usuario.TipoUsuario.RECEPCIONISTA:
+            if cargo and cargo != Colaborador.Cargo.RECEPCIONISTA:
+                raise ValidationError({
+                    "cargo": "Recepcionistas exigem o cargo RECEPCIONISTA."
+                })
+
+        if tipo == Usuario.TipoUsuario.AUXILIAR:
+            if cargo == Colaborador.Cargo.RECEPCIONISTA:
+                raise ValidationError({
+                    "cargo": "RECEPCIONISTA não é um perfil auxiliar."
+                })
+
         if tipo == Usuario.TipoUsuario.DENTISTA:
             profissionais = Profissional.objects.filter(
                 ativo=True,
@@ -179,6 +247,9 @@ class UsuarioViewSet(viewsets.ModelViewSet):
             colaboradores = colaboradores.exclude(
                 cargo=Colaborador.Cargo.RECEPCIONISTA,
             )
+
+        if cargo:
+            colaboradores = colaboradores.filter(cargo=cargo)
 
         colaboradores = colaboradores.order_by("nome_completo")
 

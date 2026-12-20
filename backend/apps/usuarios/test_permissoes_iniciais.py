@@ -53,8 +53,8 @@ class PermissoesIniciaisTests(TestCase):
 
     def test_nove_perfis_recebem_quantidade_aprovada_de_permissoes(self):
         perfis = [
-            ("ADMIN", Usuario.TipoUsuario.ADMINISTRADOR, None, 79),
-            ("DENTISTA", Usuario.TipoUsuario.DENTISTA, None, 14),
+            ("ADMIN", Usuario.TipoUsuario.ADMINISTRADOR, None, 80),
+            ("DENTISTA", Usuario.TipoUsuario.DENTISTA, None, 17),
             ("RECEP", Usuario.TipoUsuario.RECEPCIONISTA,
              Colaborador.Cargo.RECEPCIONISTA, 16),
             ("ASB", Usuario.TipoUsuario.AUXILIAR,
@@ -131,6 +131,24 @@ class PermissoesIniciaisTests(TestCase):
 
                 if perfil == "SERVICOS_GERAIS":
                     self.assertEqual(permissoes.count(), 0)
+
+    def test_matriz_inicial_nao_concede_permissoes_do_site(self):
+        usuario = self.criar_usuario_perfil(
+            "RECEP",
+            Usuario.TipoUsuario.RECEPCIONISTA,
+            Colaborador.Cargo.RECEPCIONISTA,
+        )
+
+        conceder_permissoes_iniciais(
+            ator=self.ator,
+            usuario=usuario,
+        )
+
+        self.assertFalse(
+            usuario.user_permissions.filter(
+                content_type__app_label="site_institucional",
+            ).exists()
+        )
 
     def test_concessao_repetida_nao_duplica_permissoes_ou_historico(self):
         usuario = self.criar_usuario_perfil(
@@ -235,6 +253,7 @@ class PermissoesIniciaisTests(TestCase):
             "ADMIN": (
                 paciente | agenda_basica | cancelamento | solicitacoes
                 | prontuario_leitura | odontograma_leitura
+| {("documentacao_clinica", "arquivoclinico", "view_arquivoclinico")}
                 | financeiro | profissionais | colaboradores
                 | {
                     ("financeiro", "unidade", "view_unidade"),
@@ -289,6 +308,11 @@ class PermissoesIniciaisTests(TestCase):
                  ("agenda", "consulta", "change_consulta")}
                 | prontuario_leitura | evolucao_criacao
                 | odontograma_dentista
+| {
+    ("documentacao_clinica", "arquivoclinico", "view_arquivoclinico"),
+    ("documentacao_clinica", "arquivoclinico", "add_arquivoclinico"),
+    ("documentacao_clinica", "arquivoclinico", "change_arquivoclinico"),
+}
             ),
             "RECEP": (
                 paciente | agenda_basica | cancelamento | solicitacoes

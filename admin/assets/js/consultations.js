@@ -12,8 +12,11 @@
 
         if (!API || !(await API.aguardarAutenticacao())) return;
 
-        const ehDentista = API.possuiPerfil("DENTISTA");
-        const podeAlterarStatus = API.possuiPermissao("agenda.change_consulta");
+        const usuario = API.obterUsuario();
+        const ehDentista = usuario?.tipo === "DENTISTA";
+        const podeAlterarStatus = ehDentista
+            ? API.possuiPermissaoExplicita("agenda.change_consulta")
+            : API.possuiPermissao("agenda.change_consulta");
         const podeCancelar = API.possuiPermissao("agenda.add_cancelamentoconsulta") && !ehDentista;
 
         const tableBody = document.getElementById("consultationsTableBody");
@@ -145,7 +148,7 @@
 
         async function carregarProfissionais() {
             try {
-                const resposta = await API.requisicaoAPI("/profissionais/");
+                const resposta = await API.requisicaoAPI("/consultas/profissionais/");
                 professionals = obterLista(resposta);
             } catch (erro) {
                 if (erro?.status !== 403) {

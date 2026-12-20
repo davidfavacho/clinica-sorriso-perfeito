@@ -1,5 +1,6 @@
 from django.db import transaction
 from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import status
 
@@ -8,14 +9,41 @@ from apps.agenda.models import (
     CancelamentoConsulta,
     HistoricoConsulta,
 )
-from apps.agenda.serializers import ConsultaSerializer
-from apps.agenda.permissions import PermissaoAgenda
+from apps.agenda.serializers import (
+    ConsultaSerializer,
+    ProfissionalAgendaSerializer,
+)
+from apps.profissionais.models import Profissional
+from apps.agenda.permissions import (
+    PermissaoAgenda,
+    PermissaoProfissionaisAgenda,
+)
 
 
 class ConsultaViewSet(viewsets.ModelViewSet):
 
     serializer_class = ConsultaSerializer
     permission_classes = [PermissaoAgenda]
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="profissionais",
+        permission_classes=[PermissaoProfissionaisAgenda],
+    )
+    def profissionais(self, request):
+        queryset = Profissional.objects.filter(
+            ativo=True
+        ).order_by("nome_completo")
+
+        if request.user.tipo == "DENTISTA":
+            queryset = queryset.filter(usuario=request.user)
+
+        serializer = ProfissionalAgendaSerializer(
+            queryset,
+            many=True,
+        )
+        return Response(serializer.data)
 
     def get_queryset(self):
 

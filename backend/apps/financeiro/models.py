@@ -3970,7 +3970,10 @@ class ParcelaPagar(models.Model):
         if not self.conta_id or self.valor is None:
             return
 
-        if self.conta.status == ContaPagar.Status.CANCELADA:
+        if (
+            self.conta.status == ContaPagar.Status.CANCELADA
+            and not getattr(self, "_regularizada_por_servico", False)
+        ):
             raise ValidationError(
                 "Não é permitido criar ou alterar parcelas "
                 "de uma conta cancelada."
@@ -4525,6 +4528,10 @@ class HistoricoContaPagar(models.Model):
         CONTA_CANCELADA = "CONTA_CANCELADA", "Conta a pagar cancelada"
         PAGAMENTO_REGISTRADO = "PAGAMENTO_REGISTRADO", "Pagamento registrado"
         PAGAMENTO_ESTORNADO = "PAGAMENTO_ESTORNADO", "Pagamento estornado"
+        PARCELAS_REGULARIZADAS = (
+            "PARCELAS_REGULARIZADAS",
+            "Parcelas regularizadas historicamente",
+        )
 
     objects = GerenciadorEscritaControlada()
 
@@ -4577,11 +4584,14 @@ class HistoricoContaPagar(models.Model):
         super().clean()
 
         if (
-            self.tipo_evento == self.TipoEvento.CONTA_CANCELADA
+            self.tipo_evento in (
+                self.TipoEvento.CONTA_CANCELADA,
+                self.TipoEvento.PARCELAS_REGULARIZADAS,
+            )
             and not (self.motivo or "").strip()
         ):
             raise ValidationError({
-                "motivo": "O motivo do cancelamento é obrigatório."
+                "motivo": "A justificativa deste evento é obrigatória."
             })
 
     def save(self, *args, **kwargs):

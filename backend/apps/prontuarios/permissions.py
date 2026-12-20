@@ -1,6 +1,10 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
-from apps.profissionais.access import dentista_tem_profissional_ativo
+from apps.profissionais.access import (
+    dentista_tem_profissional_ativo,
+    obter_profissional_ativo,
+)
+from apps.prontuarios.access import dentista_tem_vinculo_assistencial
 from apps.usuarios.access import usuario_tem_permissao_clinica
 
 
@@ -56,10 +60,11 @@ class PermissaoProntuario(BasePermission):
             return True
 
         if user.tipo == "DENTISTA":
-            return obj.paciente.consultas.filter(
-                profissional__usuario=user,
-                profissional__ativo=True,
-            ).exists()
+            profissional = obter_profissional_ativo(user)
+            return dentista_tem_vinculo_assistencial(
+                prontuario_id=obj.pk,
+                profissional=profissional,
+            )
 
         return False
 

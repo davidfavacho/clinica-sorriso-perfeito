@@ -2,6 +2,7 @@
 from rest_framework import serializers
 
 from apps.profissionais.access import obter_profissional_ativo
+from apps.prontuarios.access import evolucoes_validas_do_profissional
 
 from apps.prontuarios.models import (
     Prontuario,
@@ -156,33 +157,68 @@ class EvolucaoClinicaSerializer(serializers.ModelSerializer):
                 "prontuario": "Informe o prontuário do paciente."
             })
 
-        possui_vinculo = prontuario.paciente.consultas.filter(
-            profissional=profissional,
-            profissional__ativo=True,
-        ).exists()
+        texto_evolucao = attrs.get(
+            "evolucao",
+            getattr(self.instance, "evolucao", ""),
+        )
 
-        if not possui_vinculo:
+        if not isinstance(texto_evolucao, str) or not texto_evolucao.strip():
             raise serializers.ValidationError({
-                "prontuario": (
-                    "Você não possui atendimento vinculado "
-                    "a este paciente."
+                "evolucao": (
+                    "Registre o conteúdo da evolução clínica. "
+                    "O campo não pode ficar vazio."
                 )
             })
 
-        if consulta and consulta.paciente_id != prontuario.paciente_id:
-            raise serializers.ValidationError({
-                "consulta": (
-                    "A consulta não pertence ao paciente "
-                    "deste prontuário."
-                )
-            })
+        if consulta:
+            if consulta.paciente_id != prontuario.paciente_id:
+                raise serializers.ValidationError({
+                    "consulta": (
+                        "A consulta não pertence ao paciente "
+                        "deste prontuário."
+                    )
+                })
 
-        if consulta and consulta.profissional_id != profissional.id:
-            raise serializers.ValidationError({
-                "consulta": (
-                    "A consulta não pertence ao dentista autenticado."
+            if consulta.profissional_id != profissional.id:
+                raise serializers.ValidationError({
+                    "consulta": (
+                        "A consulta não pertence ao dentista autenticado."
+                    )
+                })
+
+            if consulta.status not in {"EM_ANDAMENTO", "CONCLUIDA"}:
+                raise serializers.ValidationError({
+                    "consulta": (
+                        "Só é possível registrar evolução em consulta "
+                        "em andamento ou concluída."
+                    )
+                })
+
+        else:
+            consulta_de_outro_profissional = (
+                prontuario.paciente.consultas.filter(
+                    profissional__ativo=True,
                 )
-            })
+                .exclude(profissional=profissional)
+                .exists()
+            )
+
+            ja_possui_evolucao_valida = (
+                evolucoes_validas_do_profissional(profissional)
+                .filter(prontuario=prontuario)
+                .exists()
+            )
+
+            if (
+                consulta_de_outro_profissional
+                and not ja_possui_evolucao_valida
+            ):
+                raise serializers.ValidationError({
+                    "prontuario": (
+                        "Não é possível registrar evolução sem consulta "
+                        "para paciente vinculado a outro profissional."
+                    )
+                })
 
         attrs["profissional"] = profissional
 

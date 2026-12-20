@@ -5,7 +5,11 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
 from django.views.decorators.http import require_GET, require_POST
 
-from .services import PERMISSOES_DISPONIVEIS
+from .services import (
+    PERMISSOES_DISPONIVEIS,
+    PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA,
+    PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL,
+)
 
 
 @require_GET
@@ -98,6 +102,22 @@ def _obter_permissoes_individuais(usuario):
             and modelo == "usuario"
             and codename == "gerenciar_usuarios"
         ):
+            resultado.append(f"{app}.{codename}")
+            continue
+
+        if (
+            app,
+            modelo,
+            codename,
+        ) in PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA:
+            resultado.append(f"{app}.{codename}")
+            continue
+
+        if (
+            app,
+            modelo,
+            codename,
+        ) in PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL:
             resultado.append(f"{app}.{codename}")
             continue
 

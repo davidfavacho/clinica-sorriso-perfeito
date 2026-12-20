@@ -799,10 +799,10 @@
                                 Prontuário do paciente <span class="required-mark">*</span>
                             </label>
                             <select class="form-select" id="formPatient" required>
-                                <option value="">Carregando prontuários disponíveis...</option>
+                                <option value="">Carregando atendimentos disponíveis...</option>
                             </select>
                             <small class="text-muted">
-                                Somente prontuários disponibilizados pela API para sua conta.
+                                Selecione um atendimento concluído realizado por você.
                             </small>
                         </div>
                     </div>
@@ -903,6 +903,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let evolucoes = [];
     let prontuarios = [];
+    let opcoesEvolucao = [];
     let prontuarioSelecionado = "";
 
     function escapar(valor) {
@@ -1080,23 +1081,32 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function preencherSeletorProntuarios() {
         seletorProntuario.innerHTML =
-            '<option value="">Selecione um prontuário</option>';
+            '<option value="">Selecione um atendimento concluído</option>';
 
-        prontuarios.forEach(prontuario => {
+        opcoesEvolucao.forEach(item => {
             const opcao = document.createElement("option");
-            opcao.value = prontuario.id;
+            opcao.value = `${item.prontuario}:${item.consulta}`;
+
+            const data = item.data
+                ? new Date(`${item.data}T${item.horario_inicio || "00:00:00"}`)
+                : null;
+
+            const dataTexto = data && !Number.isNaN(data.getTime())
+                ? new Intl.DateTimeFormat("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short"
+                }).format(data)
+                : "Data não informada";
+
             opcao.textContent =
-                `${prontuario.paciente_nome || "Paciente"} — Prontuário ${prontuario.id}`;
+                `${item.paciente_nome || "Paciente"} — ${dataTexto} — ${item.procedimento || "Atendimento"} — Prontuário ${item.prontuario}`;
+
             seletorProntuario.appendChild(opcao);
         });
 
-        if (prontuarioSelecionado) {
-            seletorProntuario.value = prontuarioSelecionado;
-        }
-
-        if (!prontuarios.length) {
+        if (!opcoesEvolucao.length) {
             seletorProntuario.innerHTML =
-                '<option value="">Nenhum prontuário disponível para sua conta</option>';
+                '<option value="">Nenhum atendimento concluído disponível</option>';
         }
     }
 
@@ -1122,7 +1132,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const resultados = await Promise.allSettled([
             API.requisicaoAPI("evolucoes-clinicas/"),
-            API.requisicaoAPI("prontuarios/")
+            API.requisicaoAPI("prontuarios/"),
+            podeCadastrar
+                ? API.requisicaoAPI("prontuarios/disponiveis-para-evolucao/")
+                : Promise.resolve([])
         ]);
 
         if (resultados[0].status === "fulfilled") {
@@ -1144,6 +1157,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         } else {
             prontuarios = [];
             console.error("Falha ao carregar prontuários:", resultados[1].reason);
+        }
+
+        if (resultados[2].status === "fulfilled") {
+            opcoesEvolucao = colecao(resultados[2].value);
+        } else {
+            opcoesEvolucao = [];
+            console.error(
+                "Falha ao carregar atendimentos para evolução:",
+                resultados[2].reason
+            );
         }
 
         if (!prontuarioSelecionado && (identificadorInicial || pacienteInicial)) {
@@ -1170,13 +1193,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         erroFormulario.textContent = "";
         preencherSeletorProntuarios();
 
-        if (!prontuarios.length) {
+        if (!opcoesEvolucao.length) {
             erroFormulario.textContent =
-                "Não há prontuários disponíveis para sua conta. Nenhum registro foi criado.";
+                "Não há consultas concluídas vinculadas à sua conta para iniciar uma evolução.";
             erroFormulario.hidden = false;
         }
 
-        botaoSalvar.disabled = !prontuarios.length;
+        botaoSalvar.disabled = !opcoesEvolucao.length;
         modal.show();
     }
 
@@ -1184,11 +1207,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         evento.preventDefault();
         if (!podeCadastrar) return;
 
-        const prontuarioId = seletorProntuario.value;
+        const opcaoSelecionada = opcoesEvolucao.find(item =>
+            `${item.prontuario}:${item.consulta}` === seletorProntuario.value
+        );
+        const prontuarioId = opcaoSelecionada?.prontuario;
+        const consultaId = opcaoSelecionada?.consulta;
         const evolucao = document.getElementById("formEvolution").value.trim();
 
-        if (!prontuarioId || !prontuarioDoPaciente(prontuarioId)) {
-            erroFormulario.textContent = "Selecione um prontuário real disponível para sua conta.";
+        if (!opcaoSelecionada || !prontuarioId || !consultaId) {
+            erroFormulario.textContent =
+                "Selecione um atendimento concluído válido da sua conta.";
             erroFormulario.hidden = false;
             return;
         }
@@ -1201,6 +1229,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const dados = {
             prontuario: Number(prontuarioId),
+            consulta: Number(consultaId),
             queixa_principal: document.getElementById("formComplaint").value.trim(),
             diagnostico: document.getElementById("formDiagnosis").value.trim(),
             procedimento_realizado: document.getElementById("formProcedure").value.trim(),

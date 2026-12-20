@@ -98,3 +98,50 @@ class PermissaoAgenda(BasePermission):
             return True
 
         return True
+
+
+
+class PermissaoProfissionaisAgenda(BasePermission):
+    """
+    Autoriza a consulta da lista reduzida de profissionais pela Agenda.
+    Não concede acesso ao cadastro administrativo de profissionais.
+    """
+
+    message = "Você não possui permissão para consultar profissionais da Agenda."
+
+    def has_permission(self, request, view):
+        from apps.profissionais.access import obter_profissional_ativo
+
+        user = request.user
+
+        if not user or not user.is_authenticated or not user.is_active:
+            return False
+
+        # Dentistas, inclusive superusuários, só consultam o próprio cadastro.
+        if user.tipo == "DENTISTA":
+            return (
+                obter_profissional_ativo(user) is not None
+                and user.user_permissions.filter(
+                    content_type__app_label="agenda",
+                    content_type__model="consulta",
+                    codename="view_consulta",
+                ).exists()
+            )
+
+        if user.is_superuser:
+            return True
+
+        return (
+            usuario_tem_permissao_individual(
+                usuario=user,
+                app_label="agenda",
+                modelo="consulta",
+                operacao="view",
+            )
+            or usuario_tem_permissao_individual(
+                usuario=user,
+                app_label="agenda",
+                modelo="consulta",
+                operacao="add",
+            )
+        )

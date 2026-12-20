@@ -438,6 +438,119 @@ class FinanceiroAPITests(TestCase):
             "PIX",
         )
 
+    def test_registro_pagamento_aloca_automaticamente_por_vencimento(self):
+
+        self.autenticar(self.recepcionista)
+
+        parcela_1 = Parcela.objects.create(
+            conta=self.conta,
+            numero=1,
+            valor=Decimal("150.00"),
+            data_vencimento=date.today() + timedelta(days=10),
+        )
+
+        parcela_2 = Parcela.objects.create(
+            conta=self.conta,
+            numero=2,
+            valor=Decimal("150.00"),
+            data_vencimento=date.today() + timedelta(days=20),
+        )
+
+        resposta = self.client.post(
+            "/api/pagamentos/",
+            {
+                "conta": self.conta.id,
+                "valor": "200.00",
+                "forma_pagamento": "PIX",
+                "data_pagamento": str(date.today()),
+                "caixa_id": self.caixa.id,
+            },
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            201,
+            getattr(resposta, "data", None),
+        )
+
+        pagamento = Pagamento.objects.get(conta=self.conta)
+
+        self.assertEqual(pagamento.valor, Decimal("200.00"))
+        self.assertEqual(pagamento.registrado_por, self.recepcionista)
+
+        alocacoes = list(
+            AlocacaoPagamento.objects.filter(
+                pagamento=pagamento,
+            )
+            .select_related("parcela")
+            .order_by(
+                "parcela__data_vencimento",
+                "parcela__numero",
+                "id",
+            )
+        )
+
+        self.assertEqual(len(alocacoes), 2)
+
+        self.assertEqual(
+            [
+                (alocacao.parcela_id, alocacao.valor)
+                for alocacao in alocacoes
+            ],
+            [
+                (parcela_1.id, Decimal("150.00")),
+                (parcela_2.id, Decimal("50.00")),
+            ],
+        )
+
+        parcela_1.refresh_from_db()
+        parcela_2.refresh_from_db()
+
+        self.assertEqual(parcela_1.valor_pago, Decimal("150.00"))
+        self.assertEqual(parcela_1.saldo_devedor, Decimal("0.00"))
+        self.assertEqual(parcela_1.status, "PAGA")
+
+        self.assertEqual(parcela_2.valor_pago, Decimal("50.00"))
+        self.assertEqual(parcela_2.saldo_devedor, Decimal("100.00"))
+        self.assertEqual(parcela_2.status, "PARCIAL")
+
+        self.conta.refresh_from_db()
+        self.assertEqual(self.conta.status, "PARCIAL")
+
+        historicos = HistoricoFinanceiro.objects.filter(
+            conta=self.conta,
+            tipo_evento=HistoricoFinanceiro.TipoEvento.ALOCACAO_REALIZADA,
+        ).order_by("id")
+
+        self.assertEqual(historicos.count(), 2)
+
+        dados_historicos = [
+            historico.dados
+            for historico in historicos
+        ]
+
+        self.assertEqual(
+            {
+                (
+                    dados["pagamento_id"],
+                    dados["parcela_id"],
+                    dados["valor"],
+                )
+                for dados in dados_historicos
+            },
+            {
+                (pagamento.id, parcela_1.id, "150.00"),
+                (pagamento.id, parcela_2.id, "50.00"),
+            },
+        )
+
+        self.assertTrue(
+            all(
+                historico.usuario == self.recepcionista
+                for historico in historicos
+            )
+        )
+
     def test_pagamento_acima_do_saldo_retorna_erro_400_sem_criar_registros(self):
 
         self.autenticar(self.recepcionista)
@@ -2681,7 +2794,12 @@ class RelatorioResultadoFinanceiroAPITests(TestCase):
             CategoriaDespesa,
         )
 
-        self.hoje = timezone.localdate()
+        from zoneinfo import ZoneInfo
+
+        self.hoje = timezone.localdate(
+            timezone.now(),
+            timezone=ZoneInfo("America/Sao_Paulo"),
+        )
         self.usuario = Usuario.objects.create_user(
             email="relatorio_resultado@teste.com",
             password="teste123",
@@ -3542,7 +3660,12 @@ class RelatorioCartoesAPITests(TestCase):
     def setUp(self):
         from django.utils import timezone
 
-        self.hoje = timezone.localdate()
+        from zoneinfo import ZoneInfo
+
+        self.hoje = timezone.localdate(
+            timezone.now(),
+            timezone=ZoneInfo("America/Sao_Paulo"),
+        )
 
         self.usuario = Usuario.objects.create_user(
             email="relatorio_cartoes@teste.com",
@@ -4362,3 +4485,172 @@ class RelatorioInadimplenciaAPITests(TestCase):
             )
 
         self.assertEqual(resposta.status_code, 403)
+
+
+class UnidadeAPITests(TestCase):
+
+    def setUp(self):
+        self.client = APIClient()
+
+        self.admin = Usuario.objects.create_user(
+            email="admin_unidade_api@teste.com",
+            password="teste123",
+            tipo="ADMIN",
+        )
+
+        self.admin_sem_permissao = Usuario.objects.create_user(
+            email="admin_sem_permissao_unidade@teste.com",
+            password="teste123",
+            tipo="ADMIN",
+        )
+
+        self.recepcionista = Usuario.objects.create_user(
+            email="recepcao_unidade_api@teste.com",
+            password="teste123",
+            tipo="RECEP",
+        )
+
+        permissoes = [
+            Permission.objects.get(
+                content_type__app_label="financeiro",
+                content_type__model="unidade",
+                codename=f"{operacao}_unidade",
+            )
+            for operacao in ("view", "add", "change")
+        ]
+
+        self.admin.user_permissions.add(*permissoes)
+
+        self.unidade = Unidade.objects.create(
+            nome="Unidade API Original",
+            codigo="UN-API-001",
+            endereco="Rua de Teste, 100",
+            telefone="91999990000",
+        )
+
+    def autenticar(self, usuario):
+        self.client.force_authenticate(user=usuario)
+
+    def test_admin_com_permissao_consulta_unidades(self):
+        self.autenticar(self.admin)
+
+        resposta = self.client.get("/api/unidades/")
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTrue(
+            any(
+                item["id"] == self.unidade.id
+                for item in resposta.data
+            )
+        )
+
+    def test_admin_com_permissao_cria_unidade(self):
+        self.autenticar(self.admin)
+
+        resposta = self.client.post(
+            "/api/unidades/",
+            {
+                "nome": "Unidade Criada pela API",
+                "codigo": "UN-API-002",
+                "endereco": "Avenida de Teste, 200",
+                "telefone": "91988887777",
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            201,
+            resposta.data,
+        )
+
+        unidade = Unidade.objects.get(
+            nome="Unidade Criada pela API",
+        )
+
+        self.assertEqual(unidade.codigo, "UN-API-002")
+        self.assertEqual(unidade.criado_por, self.admin)
+
+    def test_admin_com_permissao_edita_unidade(self):
+        self.autenticar(self.admin)
+
+        resposta = self.client.patch(
+            f"/api/unidades/{self.unidade.id}/",
+            {
+                "nome": "Unidade API Editada",
+                "endereco": "Rua Nova, 300",
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+            resposta.data,
+        )
+
+        self.unidade.refresh_from_db()
+
+        self.assertEqual(
+            self.unidade.nome,
+            "Unidade API Editada",
+        )
+        self.assertEqual(
+            self.unidade.endereco,
+            "Rua Nova, 300",
+        )
+
+    def test_admin_com_permissao_desativa_unidade(self):
+        self.autenticar(self.admin)
+
+        resposta = self.client.post(
+            f"/api/unidades/{self.unidade.id}/desativar/",
+            {},
+            format="json",
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            200,
+            resposta.data,
+        )
+
+        self.unidade.refresh_from_db()
+
+        self.assertFalse(self.unidade.ativo)
+
+    def test_admin_sem_permissao_nao_consulta_unidades(self):
+        self.autenticar(self.admin_sem_permissao)
+
+        resposta = self.client.get("/api/unidades/")
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_admin_sem_permissao_nao_cria_unidade(self):
+        self.autenticar(self.admin_sem_permissao)
+
+        resposta = self.client.post(
+            "/api/unidades/",
+            {"nome": "Unidade Não Autorizada"},
+            format="json",
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+
+        self.assertFalse(
+            Unidade.objects.filter(
+                nome="Unidade Não Autorizada",
+            ).exists()
+        )
+
+    def test_recepcionista_nao_administra_unidades(self):
+        self.autenticar(self.recepcionista)
+
+        resposta = self.client.get("/api/unidades/")
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_usuario_nao_autenticado_nao_acessa_unidades(self):
+        resposta = self.client.get("/api/unidades/")
+
+        self.assertIn(resposta.status_code, (401, 403))

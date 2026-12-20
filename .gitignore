@@ -48,3 +48,5 @@ admin/cd *
 
 # Arquivos estáticos gerados pelo Django durante o build
 /backend/staticfiles/
+
+/backend/public_site_backup_*/

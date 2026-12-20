@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Subquery
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 
@@ -32,6 +33,10 @@ from apps.odontograma.serializers import (
 
 from apps.odontograma.permissions import PermissaoOdontograma
 from apps.profissionais.models import Profissional
+from apps.prontuarios.access import (
+    dentista_tem_vinculo_assistencial,
+    evolucoes_validas_do_profissional,
+)
 
 
 class OdontogramaBaseViewSet:
@@ -66,18 +71,43 @@ class OdontogramaBaseViewSet:
                 "Somente um dentista pode executar esta operação clínica."
             )
 
-        self.get_profissional_autenticado()
+        profissional = self.get_profissional_autenticado()
 
-        autorizado = odontograma.prontuario.paciente.consultas.filter(
-            profissional__usuario=self.request.user,
-            profissional__ativo=True
-        ).exists()
+        autorizado = dentista_tem_vinculo_assistencial(
+            prontuario_id=odontograma.prontuario_id,
+            profissional=profissional,
+        )
 
         if not autorizado:
             raise PermissionDenied(
-                "Você não possui autorização para acessar "
+                "É necessária uma evolução clínica válida para acessar "
                 "o odontograma deste paciente."
             )
+
+    def filtrar_queryset_por_vinculo(
+        self,
+        queryset,
+        campo_prontuario,
+    ):
+        if not self.usuario_eh_dentista():
+            return queryset.none()
+
+        profissional = Profissional.objects.filter(
+            usuario=self.request.user,
+            ativo=True,
+        ).first()
+
+        if not profissional:
+            return queryset.none()
+
+        prontuarios_validos = (
+            evolucoes_validas_do_profissional(profissional)
+            .values("prontuario_id")
+        )
+
+        return queryset.filter(**{
+            f"{campo_prontuario}__in": Subquery(prontuarios_validos)
+        })
 
     def get_serializer(self, *args, **kwargs):
 
@@ -123,12 +153,10 @@ class OdontogramaViewSet(
         if self.usuario_eh_admin():
             return queryset
 
-        return queryset.filter(
-            prontuario__paciente__consultas__profissional__usuario=(
-                self.request.user
-            ),
-            prontuario__paciente__consultas__profissional__ativo=True
-        ).distinct()
+        return self.filtrar_queryset_por_vinculo(
+            queryset,
+            "prontuario_id",
+        )
 
     def perform_create(self, serializer):
 
@@ -138,15 +166,17 @@ class OdontogramaViewSet(
 
         if self.usuario_eh_dentista():
 
-            autorizado = paciente.consultas.filter(
-                profissional__usuario=self.request.user,
-                profissional__ativo=True
-            ).exists()
+            profissional = self.get_profissional_autenticado()
+
+            autorizado = dentista_tem_vinculo_assistencial(
+                prontuario_id=prontuario.pk,
+                profissional=profissional,
+            )
 
             if not autorizado:
                 raise PermissionDenied(
-                    "Você não pode criar um odontograma "
-                    "para este paciente."
+                    "É necessária uma evolução clínica válida para "
+                    "criar um odontograma para este paciente."
                 )
 
         with transaction.atomic():
@@ -242,12 +272,10 @@ class RegistroOdontologicoViewSet(
         if self.usuario_eh_admin():
             return queryset
 
-        return queryset.filter(
-            odontograma__prontuario__paciente__consultas__profissional__usuario=(
-                self.request.user
-            ),
-            odontograma__prontuario__paciente__consultas__profissional__ativo=True
-        ).distinct()
+        return self.filtrar_queryset_por_vinculo(
+            queryset,
+            "odontograma__prontuario_id",
+        )
 
     def perform_create(self, serializer):
 
@@ -287,12 +315,10 @@ class ProcedimentoOdontologicoViewSet(
         if self.usuario_eh_admin():
             return queryset
 
-        return queryset.filter(
-            odontograma__prontuario__paciente__consultas__profissional__usuario=(
-                self.request.user
-            ),
-            odontograma__prontuario__paciente__consultas__profissional__ativo=True
-        ).distinct()
+        return self.filtrar_queryset_por_vinculo(
+            queryset,
+            "odontograma__prontuario_id",
+        )
 
     def perform_create(self, serializer):
 
@@ -372,12 +398,10 @@ class HistoricoProcedimentoViewSet(
         if self.usuario_eh_admin():
             return queryset
 
-        return queryset.filter(
-            procedimento__odontograma__prontuario__paciente__consultas__profissional__usuario=(
-                self.request.user
-            ),
-            procedimento__odontograma__prontuario__paciente__consultas__profissional__ativo=True
-        ).distinct()
+        return self.filtrar_queryset_por_vinculo(
+            queryset,
+            "procedimento__odontograma__prontuario_id",
+        )
 
 
 class HistoricoOdontogramaViewSet(
@@ -401,9 +425,7 @@ class HistoricoOdontogramaViewSet(
         if self.usuario_eh_admin():
             return queryset
 
-        return queryset.filter(
-            odontograma__prontuario__paciente__consultas__profissional__usuario=(
-                self.request.user
-            ),
-            odontograma__prontuario__paciente__consultas__profissional__ativo=True
-        ).distinct()
+        return self.filtrar_queryset_por_vinculo(
+            queryset,
+            "odontograma__prontuario_id",
+        )

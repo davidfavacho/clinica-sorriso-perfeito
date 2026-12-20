@@ -25,9 +25,11 @@
         const detailsElement = document.getElementById("appointmentDetails");
 
         const usuario = API.obterUsuario();
-        const ehDentista = API.possuiPerfil("DENTISTA");
-        const podeCadastrar = API.possuiPermissao("agenda.add_consulta");
-        const podeAlterarStatus = API.possuiPermissao("agenda.change_consulta");
+        const ehDentista = usuario?.tipo === "DENTISTA";
+        const podeCadastrar = !ehDentista && API.possuiPermissao("agenda.add_consulta");
+        const podeAlterarStatus = ehDentista
+            ? API.possuiPermissaoExplicita("agenda.change_consulta")
+            : API.possuiPermissao("agenda.change_consulta");
         const podeEditar = API.possuiPermissao("agenda.change_consulta") && !ehDentista;
         const podeCancelar = API.possuiPermissao("agenda.add_cancelamentoconsulta") && !ehDentista;
 
@@ -200,7 +202,7 @@
             if (ehDentista) return;
 
             try {
-                const resposta = await API.requisicaoAPI("/profissionais/");
+                const resposta = await API.requisicaoAPI("/consultas/profissionais/");
                 const lista = Array.isArray(resposta)
                     ? resposta
                     : (resposta.results || []);

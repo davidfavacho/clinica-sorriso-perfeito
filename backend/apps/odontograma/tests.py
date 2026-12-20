@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 
 from apps.pacientes.models import Paciente
 from apps.profissionais.models import Profissional
-from apps.prontuarios.models import Prontuario
+from apps.prontuarios.models import Prontuario, EvolucaoClinica
 
 from apps.odontograma.models import (
     Odontograma,
@@ -470,7 +470,18 @@ class OdontogramaAPITests(APITestCase):
             data=date(2026, 11, 24),
             horario_inicio=time(9, 0),
             horario_fim=time(10, 0),
-            procedimento="Avaliação odontológica"
+            procedimento="Avaliação odontológica",
+            status="CONCLUIDA",
+        )
+
+        self.evolucao = EvolucaoClinica.objects.create(
+            prontuario=self.prontuario,
+            consulta=self.consulta,
+            profissional=self.profissional,
+            queixa_principal="Avaliação odontológica.",
+            diagnostico="Avaliação clínica.",
+            procedimento_realizado="Exame odontológico.",
+            evolucao="Paciente atendido e avaliado clinicamente.",
         )
 
         self.odontograma = Odontograma.objects.create(
@@ -494,7 +505,18 @@ class OdontogramaAPITests(APITestCase):
             data=date(2026, 11, 25),
             horario_inicio=time(10, 0),
             horario_fim=time(11, 0),
-            procedimento="Consulta odontológica"
+            procedimento="Consulta odontológica",
+            status="CONCLUIDA",
+        )
+
+        self.evolucao_outro = EvolucaoClinica.objects.create(
+            prontuario=self.outro_prontuario,
+            consulta=self.outra_consulta,
+            profissional=self.outro_profissional,
+            queixa_principal="Avaliação odontológica.",
+            diagnostico="Avaliação clínica.",
+            procedimento_realizado="Exame odontológico.",
+            evolucao="Paciente atendido pelo outro dentista.",
         )
 
         self.outro_odontograma = Odontograma.objects.create(
@@ -1232,13 +1254,24 @@ class OdontogramaAPITests(APITestCase):
             paciente=paciente
         )
 
-        Consulta.objects.create(
+        consulta = Consulta.objects.create(
             paciente=paciente,
             profissional=self.profissional,
             data=date(2026, 11, 26),
             horario_inicio=time(14, 0),
             horario_fim=time(15, 0),
-            procedimento="Avaliação odontológica"
+            procedimento="Avaliação odontológica",
+            status="CONCLUIDA",
+        )
+
+        EvolucaoClinica.objects.create(
+            prontuario=prontuario,
+            consulta=consulta,
+            profissional=self.profissional,
+            queixa_principal="Avaliação inicial.",
+            diagnostico="Avaliação clínica.",
+            procedimento_realizado="Exame odontológico.",
+            evolucao="Paciente atendido e avaliado clinicamente.",
         )
 
         response = self.client.post(
@@ -1605,3 +1638,72 @@ class OdontogramaAPITests(APITestCase):
             ).count(),
             0
         )
+
+    def test_consulta_concluida_sem_evolucao_nao_libera_odontograma(self):
+
+        paciente = Paciente.objects.create(
+            nome_completo="Paciente sem evolução",
+            telefone="91980000111",
+        )
+        prontuario = Prontuario.objects.create(
+            paciente=paciente,
+        )
+        Consulta.objects.create(
+            paciente=paciente,
+            profissional=self.profissional,
+            data=date(2026, 11, 27),
+            horario_inicio=time(9, 0),
+            horario_fim=time(10, 0),
+            procedimento="Consulta sem evolução",
+            status="CONCLUIDA",
+        )
+        odontograma = Odontograma.objects.create(
+            prontuario=prontuario,
+        )
+
+        self.autenticar(self.dentista)
+
+        response = self.client.get(
+            reverse("odontograma-detail", args=[odontograma.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_evolucao_de_consulta_cancelada_nao_libera_odontograma(self):
+
+        paciente = Paciente.objects.create(
+            nome_completo="Paciente consulta cancelada",
+            telefone="91980000112",
+        )
+        prontuario = Prontuario.objects.create(
+            paciente=paciente,
+        )
+        consulta = Consulta.objects.create(
+            paciente=paciente,
+            profissional=self.profissional,
+            data=date(2026, 11, 28),
+            horario_inicio=time(9, 0),
+            horario_fim=time(10, 0),
+            procedimento="Consulta cancelada",
+            status="CANCELADA",
+        )
+        EvolucaoClinica.objects.create(
+            prontuario=prontuario,
+            consulta=consulta,
+            profissional=self.profissional,
+            queixa_principal="Avaliação.",
+            diagnostico="Avaliação clínica.",
+            procedimento_realizado="Exame.",
+            evolucao="Registro que não deve conceder acesso.",
+        )
+        odontograma = Odontograma.objects.create(
+            prontuario=prontuario,
+        )
+
+        self.autenticar(self.dentista)
+
+        response = self.client.get(
+            reverse("odontograma-detail", args=[odontograma.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)

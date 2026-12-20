@@ -53,10 +53,6 @@
             (
                 temPermissao("pacientes.view_paciente") ||
                 temPermissao("pacientes.add_paciente")
-            ) &&
-            (
-                temPermissao("profissionais.view_profissional") ||
-                temPermissao("profissionais.change_profissional")
             );
 
         const podeVerPacientes = temPermissao("pacientes.view_paciente");
@@ -571,9 +567,11 @@
             confirmButton.disabled = true;
             confirmButton.textContent = "Carregando cadastros...";
 
+            let cadastrosCarregados = false;
+
             try {
                 const tarefas = [
-                    carregarColecao("/profissionais/")
+                    carregarColecao("/consultas/profissionais/")
                 ];
 
                 if (podeVerPacientes) {
@@ -599,6 +597,10 @@
                         pacientes.length ? "Selecione o paciente" : "Nenhum paciente ativo disponível",
                         item => `${item.nome_completo} — ${item.telefone || "Sem telefone"}`
                     );
+
+                    if (!pacientes.length) {
+                        throw new Error("Não há pacientes ativos disponíveis para selecionar.");
+                    }
                 } else {
                     preencherSelect(patientSelect, [], "Consulta de pacientes não permitida", item => item.nome_completo);
                 }
@@ -607,15 +609,16 @@
                     throw new Error("Não há profissionais ativos disponíveis para selecionar.");
                 }
 
-                confirmButton.disabled = false;
-                confirmButton.textContent = "Confirmar e criar consulta";
+                cadastrosCarregados = true;
                 bootstrap.Modal.getOrCreateInstance(confirmModalElement).show();
 
             } catch (erro) {
                 mostrarErro(formatarErro(erro));
             } finally {
-                confirmButton.disabled = false;
-                confirmButton.textContent = "Confirmar e criar consulta";
+                confirmButton.disabled = !cadastrosCarregados;
+                confirmButton.textContent = cadastrosCarregados
+                    ? "Confirmar e criar consulta"
+                    : "Não foi possível carregar os cadastros";
             }
         }
 

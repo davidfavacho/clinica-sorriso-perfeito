@@ -9,9 +9,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         completedCount: document.getElementById("completedCount"),
         pendingCount: document.getElementById("pendingCount"),
         cancelledCount: document.getElementById("cancelledCount"),
+        absenceCount: document.getElementById("absenceCount"),
         completedProgress: document.getElementById("completedProgress"),
         pendingProgress: document.getElementById("pendingProgress"),
         cancelledProgress: document.getElementById("cancelledProgress"),
+        absenceProgress: document.getElementById("absenceProgress"),
         summaryTotal: document.getElementById("appointmentsSummaryTotal"),
         activityPatients: document.getElementById("activityPatients"),
         activityAppointments: document.getElementById("activityAppointments"),
@@ -90,6 +92,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             elements.completedCount,
             elements.pendingCount,
             elements.cancelledCount,
+            elements.absenceCount,
             elements.summaryTotal
         ];
 
@@ -99,6 +102,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             elements.completedProgress.style.width = "0%";
             elements.pendingProgress.style.width = "0%";
             elements.cancelledProgress.style.width = "0%";
+            elements.absenceProgress.style.width = "0%";
             return;
         }
 
@@ -108,6 +112,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         elements.completedCount.textContent = resumo.realizadas;
         elements.pendingCount.textContent = resumo.pendentes;
         elements.cancelledCount.textContent = resumo.canceladas;
+        elements.absenceCount.textContent = resumo.faltas;
         elements.summaryTotal.textContent = total;
 
         const percentual = valor => total ? (valor / total) * 100 : 0;
@@ -118,6 +123,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             `${percentual(resumo.pendentes)}%`;
         elements.cancelledProgress.style.width =
             `${percentual(resumo.canceladas)}%`;
+        elements.absenceProgress.style.width =
+            `${percentual(resumo.faltas)}%`;
     }
 
     function obterStatus(status) {

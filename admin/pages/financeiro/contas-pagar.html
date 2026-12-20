@@ -1021,9 +1021,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function proximoVencimento(conta) {
+        if (conta.status === "CANCELADA") return null;
+
         const parcelas = (conta.parcelas || [])
-            .filter(p => p.status !== "PAGA")
+            .filter(p => ["PENDENTE", "PARCIAL"].includes(p.status))
             .sort((a, b) => String(a.data_vencimento).localeCompare(String(b.data_vencimento)));
+
         return parcelas.length ? parcelas[0].data_vencimento : null;
     }
 
@@ -1292,9 +1295,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ${parcelas.length ? parcelas.map(parcela => {
                     const pagamentos = parcela.pagamentos || [];
                     const saldo = saldoParcela(parcela);
+                    const obrigacaoCancelada =
+                        conta.status === "CANCELADA"
+                        || parcela.status === "CANCELADA";
+
                     const podePagar = podeRegistrarPagamento
-                        && conta.status !== "CANCELADA"
-                        && parcela.status !== "CANCELADA"
+                        && !obrigacaoCancelada
                         && saldo > 0.001;
 
                     return `
@@ -1306,8 +1312,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                                     <div class="small">Valor: ${moeda(parcela.valor)} · ${statusLabel(parcela.status)}</div>
                                 </div>
                                 <div class="text-end">
-                                    <div class="small text-muted">Saldo em aberto</div>
-                                    <strong>${moeda(saldo)}</strong>
+                                    ${obrigacaoCancelada ? `
+                                        <div class="small text-muted">Obrigação cancelada</div>
+                                    ` : `
+                                        <div class="small text-muted">Saldo em aberto</div>
+                                        <strong>${moeda(saldo)}</strong>
+                                    `}
                                     ${podePagar ? `
                                         <div class="mt-2">
                                             <button type="button" class="btn btn-sm btn-primary"

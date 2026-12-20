@@ -239,6 +239,7 @@
             const permissoesIndividuaisPaginas = {
                 "pages/configuracoes/usuarios.html": "usuarios.gerenciar_usuarios",
                 "pages/configuracoes/permissoes.html": "usuarios.gerenciar_usuarios",
+                "pages/site-institucional/conteudos.html": "site_institucional.view_conteudoinstitucional",
 
                 "pages/pacientes/pacientes.html": "pacientes.view_paciente",
                 "pages/pacientes/visualizar.html": "pacientes.view_paciente",
@@ -272,6 +273,19 @@
                 "pages/prontuarios/anamnese.html": "prontuarios.view_prontuario",
                 "pages/prontuarios/evolucao.html": "prontuarios.view_evolucaoclinica",
                 "pages/prontuarios/odontograma.html": "odontograma.view_odontograma",
+
+                "pages/financeiro/financeiro.html": [
+                    "financeiro.view_contareceber",
+                    "financeiro.view_pagamento",
+                    "financeiro.view_parcela",
+                    "financeiro.view_despesa",
+                    "financeiro.view_rateiodespesa",
+                    "financeiro.view_contapagar",
+                    "financeiro.view_parcelapagar",
+                    "financeiro.view_pagamentopagar",
+                    "financeiro.view_estornopagamentopagar"
+                ],
+                "pages/financeiro/pagamentos.html": "financeiro.view_pagamento",
 
                 "pages/financeiro/fornecedores.html": "financeiro.view_fornecedor",
                 "pages/financeiro/cartoes.html": "financeiro.view_operadoracartao",
@@ -316,9 +330,15 @@
                 const paginaSolicitacoes = contexto.pagina ===
                     "pages/agenda/solicitacoes.html";
 
-                const autorizado = paginaClinica || paginaSolicitacoes
-                    ? permissoesUsuario.includes(permissaoIndividual)
-                    : window.AdminAuth.possuiPermissao(permissaoIndividual);
+                const autorizado = Array.isArray(permissaoIndividual)
+                    ? permissaoIndividual.every(permissao =>
+                        permissoesUsuario.includes(permissao)
+                    )
+                    : (
+                        paginaClinica || paginaSolicitacoes
+                            ? permissoesUsuario.includes(permissaoIndividual)
+                            : window.AdminAuth.possuiPermissao(permissaoIndividual)
+                    );
 
                 if (!autorizado) {
                     mostrarAcessoNegado(contexto.basePath);

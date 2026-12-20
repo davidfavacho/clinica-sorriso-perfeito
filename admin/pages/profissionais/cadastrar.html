@@ -862,7 +862,10 @@
                                  4. HORÁRIOS
                             ====================================== -->
 
-                            <section class="professional-form-section">
+                            <section
+                                class="professional-form-section"
+                                id="professionalAvailabilitySection"
+                            >
 
                                 <div class="professional-section-heading">
 
@@ -1084,6 +1087,37 @@
         const API_ENDPOINT = "/profissionais/";
 
         const saveButton = document.getElementById("saveProfessionalButton");
+        const availabilitySection = document.getElementById(
+            "professionalAvailabilitySection"
+        );
+
+        let canManageAvailability = false;
+
+        function configureAvailabilityPermissions() {
+            const canView = window.AdminAuth.possuiPermissao(
+                "disponibilidadeprofissional.view_disponibilidadeprofissional"
+            );
+
+            const canAdd = window.AdminAuth.possuiPermissao(
+                "disponibilidadeprofissional.add_disponibilidadeprofissional"
+            );
+
+            const canChange = window.AdminAuth.possuiPermissao(
+                "disponibilidadeprofissional.change_disponibilidadeprofissional"
+            );
+
+            const allowed = professionalId ? canView : canAdd;
+
+            canManageAvailability = professionalId
+                ? canView && canChange
+                : canAdd;
+
+            availabilitySection.hidden = !allowed;
+
+            availabilitySection.querySelectorAll("input").forEach(input => {
+                input.disabled = !canManageAvailability;
+            });
+        }
 
 
         /* =========================================
@@ -1272,10 +1306,19 @@
         ========================================= */
 
         async function loadProfessionalForEditing() {
-            if (!professionalId) return;
-
             try {
-                await window.AdminAuth.aguardarAutenticacao();
+                const autenticado =
+                    await window.AdminAuth.aguardarAutenticacao();
+
+                if (!autenticado) {
+                    throw new Error(
+                        "Sua sessão não está autenticada. Faça login novamente."
+                    );
+                }
+
+                configureAvailabilityPermissions();
+
+                if (!professionalId) return;
 
                 const professional = await window.AdminAuth.requisicaoAPI(
                     `${API_ENDPOINT}${professionalId}/`,
@@ -1323,7 +1366,7 @@
             const startTime = document.getElementById("professionalStartTime").value;
             const endTime = document.getElementById("professionalEndTime").value;
 
-            return {
+            const payload = {
                 nome_completo: document.getElementById("professionalName").value.trim(),
                 cpf: document.getElementById("professionalCPF").value.replace(/\D/g, "") || null,
                 data_nascimento: document.getElementById("professionalBirth").value || null,
@@ -1341,14 +1384,19 @@
                 numero: document.getElementById("professionalNumber").value.trim(),
                 complemento: document.getElementById("professionalComplement").value.trim(),
                 observacoes: document.getElementById("professionalDescription").value.trim(),
-                ativo: statusInput ? statusInput.value === "ativo" : true,
-                disponibilidades: selectedDays.map(dia => ({
+                ativo: statusInput ? statusInput.value === "ativo" : true
+            };
+
+            if (canManageAvailability) {
+                payload.disponibilidades = selectedDays.map(dia => ({
                     dia_semana: dia,
                     horario_inicio: startTime,
                     horario_fim: endTime,
                     ativo: true
-                }))
-            };
+                }));
+            }
+
+            return payload;
         }
 
 
@@ -1385,7 +1433,11 @@
             const startTime = document.getElementById("professionalStartTime").value;
             const endTime = document.getElementById("professionalEndTime").value;
 
-            if (payload.disponibilidades.length && (!startTime || !endTime)) {
+            if (
+                canManageAvailability &&
+                payload.disponibilidades?.length &&
+                (!startTime || !endTime)
+            ) {
                 showFeedback(
                     "Informe os horários de início e término para os dias selecionados.",
                     "error"
@@ -1393,7 +1445,12 @@
                 return;
             }
 
-            if (startTime && endTime && startTime >= endTime) {
+            if (
+                canManageAvailability &&
+                startTime &&
+                endTime &&
+                startTime >= endTime
+            ) {
                 showFeedback(
                     "O horário de término deve ser posterior ao horário de início.",
                     "error"

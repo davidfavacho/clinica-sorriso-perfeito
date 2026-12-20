@@ -752,7 +752,7 @@
 
                             <div
                                 class="col-12 col-sm-6 col-xl-3"
-                                data-role-access="ADMIN,RECEP"
+                                data-permission-access="financeiro.view_pagamento"
                                 hidden
                             >
 
@@ -960,6 +960,29 @@
 
                                     </div>
 
+                                    <!-- FALTAS -->
+
+                                    <div class="dashboard-progress-item">
+
+                                        <div class="dashboard-progress-heading">
+
+                                            <span>Faltas</span>
+
+                                            <strong id="absenceCount">0</strong>
+
+                                        </div>
+
+                                        <div class="dashboard-progress-track">
+
+                                            <div
+                                                class="dashboard-progress-bar progress-red"
+                                                id="absenceProgress"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
                                     <hr class="my-4">
 
                                     <div class="d-flex justify-content-between align-items-center">
@@ -1071,7 +1094,7 @@
 
                                     <div
                                         class="dashboard-activity"
-                                        data-role-access="ADMIN,RECEP"
+                                        data-permission-access="financeiro.view_pagamento"
                                         hidden
                                     >
 

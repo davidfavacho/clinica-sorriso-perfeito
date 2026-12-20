@@ -609,7 +609,7 @@
                             </div>
 
                             <div class="professional-stat-info">
-                                <span>Especialidades</span>
+                                <span>Especialidades presentes</span>
                                 <strong id="totalSpecialties">00</strong>
                             </div>
 
@@ -757,6 +757,7 @@
         ========================================= */
 
         let professionals = [];
+        let canViewInactiveProfessionals = false;
 
         const API_ENDPOINT = "/profissionais/";
 
@@ -814,7 +815,9 @@
                 String(active).padStart(2, "0");
 
             document.getElementById("inactiveProfessionals").textContent =
-                String(inactive).padStart(2, "0");
+                canViewInactiveProfessionals
+                    ? String(inactive).padStart(2, "0")
+                    : "—";
 
             document.getElementById("totalSpecialties").textContent =
                 String(specialties).padStart(2, "0");
@@ -1124,6 +1127,24 @@
 
                 if (!autenticado) {
                     throw new Error("Sua sessão não está autenticada. Faça login novamente.");
+                }
+
+                canViewInactiveProfessionals =
+                    window.AdminAuth.possuiPermissao(
+                        "profissionais.change_profissional"
+                    );
+
+                const opcaoInativos = statusFilter.querySelector(
+                    'option[value="inativo"]'
+                );
+
+                if (opcaoInativos) {
+                    opcaoInativos.disabled = !canViewInactiveProfessionals;
+                }
+
+                if (!canViewInactiveProfessionals &&
+                    statusFilter.value === "inativo") {
+                    statusFilter.value = "";
                 }
 
                 const botaoNovoProfissional = document.querySelector(".btn-new-professional");

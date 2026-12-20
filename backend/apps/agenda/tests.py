@@ -325,6 +325,99 @@ class AgendaPermissionTests(APITestCase):
             kwargs={"pk": self.consulta.pk}
         )
 
+    def test_recepcionista_consulta_lista_reduzida_de_profissionais(self):
+        self.client.force_authenticate(user=self.recepcionista)
+
+        response = self.client.get(reverse("consulta-profissionais"))
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(len(response.data), 2)
+
+        campos_esperados = {
+            "id",
+            "nome_completo",
+            "cro",
+            "especialidade",
+            "especialidade_display",
+            "ativo",
+        }
+        self.assertEqual(set(response.data[0].keys()), campos_esperados)
+
+        permissao_cadastro = self.recepcionista.user_permissions.filter(
+            content_type__app_label="profissionais",
+            content_type__model="profissional",
+            codename="view_profissional",
+        ).exists()
+        self.assertFalse(permissao_cadastro)
+
+    def test_usuario_com_apenas_add_consulta_consulta_profissionais(self):
+        usuario = Usuario.objects.create_user(
+            email="agenda.add@example.com",
+            password="TesteSeguro123!",
+            tipo="AUXILIAR",
+        )
+        permissao = Permission.objects.get(
+            content_type__app_label="agenda",
+            content_type__model="consulta",
+            codename="add_consulta",
+        )
+        usuario.user_permissions.add(permissao)
+        self.client.force_authenticate(user=usuario)
+
+        response = self.client.get(reverse("consulta-profissionais"))
+
+        self.assertEqual(response.status_code, 200, response.data)
+
+    def test_dentista_consulta_somente_proprio_profissional(self):
+        self.client.force_authenticate(user=self.dentista)
+
+        response = self.client.get(reverse("consulta-profissionais"))
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(
+            [item["id"] for item in response.data],
+            [self.profissional.id],
+        )
+
+    def test_superusuario_dentista_consulta_somente_proprio_profissional(self):
+        self.autenticar_superusuario_dentista()
+
+        response = self.client.get(reverse("consulta-profissionais"))
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(
+            [item["id"] for item in response.data],
+            [self.profissional.id],
+        )
+
+    def test_usuario_sem_permissao_nao_consulta_profissionais(self):
+        usuario = Usuario.objects.create_user(
+            email="sem.agenda@example.com",
+            password="TesteSeguro123!",
+            tipo="ADMIN",
+        )
+        self.client.force_authenticate(user=usuario)
+
+        response = self.client.get(reverse("consulta-profissionais"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_usuario_inativo_nao_consulta_profissionais(self):
+        self.recepcionista.is_active = False
+        self.recepcionista.save(update_fields=["is_active"])
+        self.client.force_authenticate(user=self.recepcionista)
+
+        response = self.client.get(reverse("consulta-profissionais"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_rejeita_usuario_anonimo_na_lista_de_profissionais(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(reverse("consulta-profissionais"))
+
+        self.assertEqual(response.status_code, 403)
+
     def test_criacao_registra_historico_e_responsavel(self):
 
         self.client.force_authenticate(user=self.recepcionista)

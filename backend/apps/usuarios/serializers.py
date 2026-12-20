@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
+from apps.colaboradores.models import Colaborador
+
 from .models import Usuario
 from .services import ErroServicoPermissoes, conceder_permissoes_iniciais
 from .vinculos import (
@@ -33,6 +35,12 @@ class UsuarioSerializer(serializers.ModelSerializer):
         min_value=1,
     )
 
+    cargo = serializers.ChoiceField(
+        choices=Colaborador.Cargo.choices,
+        write_only=True,
+        required=False,
+    )
+
     tipo_display = serializers.CharField(
         source="get_tipo_display",
         read_only=True
@@ -56,6 +64,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
             "senha",
             "profissional_id",
             "colaborador_id",
+            "cargo",
             "is_active",
             "vinculo",
             "last_login",
@@ -94,6 +103,8 @@ class UsuarioSerializer(serializers.ModelSerializer):
                 "tipo": "COLABORADOR",
                 "id": colaborador.id,
                 "nome": colaborador.nome_completo,
+                "cargo": colaborador.cargo,
+                "cargo_display": colaborador.get_cargo_display(),
             })
 
         return vinculos
@@ -193,6 +204,88 @@ class UsuarioSerializer(serializers.ModelSerializer):
                         )
                     })
 
+        cargo_informado = "cargo" in attrs
+        cargo = attrs.get("cargo")
+        colaborador_id = attrs.get("colaborador_id")
+
+        if tipo in (
+            Usuario.TipoUsuario.ADMINISTRADOR,
+            Usuario.TipoUsuario.DENTISTA,
+        ) and cargo_informado:
+            raise serializers.ValidationError({
+                "cargo": "Este tipo de usuário não utiliza cargo de colaborador."
+            })
+
+        if tipo == Usuario.TipoUsuario.RECEPCIONISTA:
+            if cargo and cargo != Colaborador.Cargo.RECEPCIONISTA:
+                raise serializers.ValidationError({
+                    "cargo": "O perfil Recepcionista exige o cargo RECEPCIONISTA."
+                })
+
+        elif tipo == Usuario.TipoUsuario.AUXILIAR:
+            cargos_auxiliares = {
+                valor for valor, _ in Colaborador.Cargo.choices
+                if valor != Colaborador.Cargo.RECEPCIONISTA
+            }
+
+            if cargo_informado and cargo not in cargos_auxiliares:
+                raise serializers.ValidationError({
+                    "cargo": "Selecione um cargo auxiliar válido."
+                })
+
+            exige_vinculo_novo = (
+                not self.instance
+                or tipo != self.instance.tipo
+                or colaborador_id is not None
+            )
+
+            if exige_vinculo_novo and not cargo:
+                raise serializers.ValidationError({
+                    "cargo": "Selecione o cargo do perfil auxiliar."
+                })
+
+            if exige_vinculo_novo and not colaborador_id:
+                raise serializers.ValidationError({
+                    "colaborador_id": (
+                        "Selecione um colaborador com o cargo informado."
+                    )
+                })
+
+            if colaborador_id:
+                if not cargo:
+                    raise serializers.ValidationError({
+                        "cargo": (
+                            "Informe o cargo correspondente ao colaborador."
+                        )
+                    })
+
+                if not Colaborador.objects.filter(
+                    pk=colaborador_id,
+                    cargo=cargo,
+                ).exists():
+                    raise serializers.ValidationError({
+                        "cargo": (
+                            "O cargo informado não corresponde "
+                            "ao colaborador selecionado."
+                        )
+                    })
+
+            elif cargo_informado and self.instance:
+                try:
+                    cargo_atual = self.instance.perfil_colaborador.cargo
+                except Colaborador.DoesNotExist:
+                    cargo_atual = None
+                except AttributeError:
+                    cargo_atual = None
+
+                if cargo_atual != cargo:
+                    raise serializers.ValidationError({
+                        "colaborador_id": (
+                            "Para trocar o cargo, selecione um novo "
+                            "cadastro de colaborador compatível."
+                        )
+                    })
+
         if senha:
             dados_usuario = {
                 "email": attrs.get(
@@ -225,6 +318,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
         senha = validated_data.pop("senha")
         profissional_id = validated_data.pop("profissional_id", None)
         colaborador_id = validated_data.pop("colaborador_id", None)
+        validated_data.pop("cargo", None)
 
         usuario = Usuario.objects.create_user(
             password=senha,
@@ -273,6 +367,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
         senha = validated_data.pop("senha", None)
         profissional_id = validated_data.pop("profissional_id", None)
         colaborador_id = validated_data.pop("colaborador_id", None)
+        validated_data.pop("cargo", None)
 
         for campo, valor in validated_data.items():
             setattr(instance, campo, valor)

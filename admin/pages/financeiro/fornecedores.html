@@ -49,7 +49,57 @@
         .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
         .form-grid .full{grid-column:1/-1}
         .required{color:#dc2626}
-        @media(max-width:768px){.stats-grid{grid-template-columns:1fr}.filter-grid,.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+
+        /* Modal de fornecedores: rolagem independente e rodapé acessível */
+        #supplierModal .modal-dialog {
+            max-height: calc(100vh - 2rem);
+            margin: 1rem auto;
+        }
+        #supplierModal .modal-content {
+            max-height: calc(100vh - 2rem);
+            display: flex;
+            overflow: hidden;
+        }
+        #supplierModal #supplierForm {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+        #supplierModal .modal-header,
+        #supplierModal .modal-footer {
+            flex: 0 0 auto;
+            background: #fff;
+            position: relative;
+            z-index: 2;
+        }
+        #supplierModal .modal-body {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        #supplierModal .modal-footer {
+            border-top: 1px solid #e8edf5;
+        }
+        #supplierCepStatus {
+            display: block;
+            min-height: 18px;
+            margin-top: 5px;
+            font-size: .75rem;
+        }
+
+        @media(max-width:768px){
+            .stats-grid{grid-template-columns:1fr}
+            .filter-grid,.form-grid{grid-template-columns:1fr}
+            .form-grid .full{grid-column:auto}
+            #supplierModal .modal-dialog {
+                max-height: calc(100vh - 1rem);
+                margin: .5rem;
+            }
+            #supplierModal .modal-content {
+                max-height: calc(100vh - 1rem);
+            }
+        }
     </style>
 
     <script src="../../assets/js/config.js"></script>
@@ -189,15 +239,26 @@
                     <div class="form-grid">
                         <div>
                             <label class="form-label" for="supplierCep">CEP</label>
-                            <input class="form-control" id="supplierCep" maxlength="9">
+                            <input class="form-control" id="supplierCep"
+                                   maxlength="8" inputmode="numeric"
+                                   autocomplete="postal-code"
+                                   placeholder="00000000">
+                            <small id="supplierCepStatus" class="text-muted"
+                                   aria-live="polite">Digite o CEP para buscar o endereço automaticamente.</small>
                         </div>
                         <div>
                             <label class="form-label" for="supplierState">Estado</label>
-                            <input class="form-control" id="supplierState" maxlength="30">
+                            <select class="form-select" id="supplierState"
+                                    autocomplete="address-level1">
+                                <option value="">Selecione o estado</option>
+                            </select>
                         </div>
                         <div>
                             <label class="form-label" for="supplierCity">Cidade</label>
-                            <input class="form-control" id="supplierCity" maxlength="100">
+                            <select class="form-select" id="supplierCity"
+                                    autocomplete="address-level2" disabled>
+                                <option value="">Selecione primeiro o estado</option>
+                            </select>
                         </div>
                         <div>
                             <label class="form-label" for="supplierNeighborhood">Bairro</label>
@@ -248,7 +309,144 @@ document.addEventListener("DOMContentLoaded", async () => {
     const el = id => document.getElementById(id);
     const modal = new bootstrap.Modal(el("supplierModal"));
     let suppliers = [];
+    let estadosBrasil = [];
+    let cepRequest = 0;
+    let cidadeRequest = 0;
     el("newSupplierBtn").hidden = !podeCriarFornecedor;
+
+    const estadosFallback = [
+        ["AC","Acre"],["AL","Alagoas"],["AP","Amapá"],["AM","Amazonas"],
+        ["BA","Bahia"],["CE","Ceará"],["DF","Distrito Federal"],
+        ["ES","Espírito Santo"],["GO","Goiás"],["MA","Maranhão"],
+        ["MT","Mato Grosso"],["MS","Mato Grosso do Sul"],["MG","Minas Gerais"],
+        ["PA","Pará"],["PB","Paraíba"],["PR","Paraná"],["PE","Pernambuco"],
+        ["PI","Piauí"],["RJ","Rio de Janeiro"],["RN","Rio Grande do Norte"],
+        ["RS","Rio Grande do Sul"],["RO","Rondônia"],["RR","Roraima"],
+        ["SC","Santa Catarina"],["SP","São Paulo"],["SE","Sergipe"],
+        ["TO","Tocantins"]
+    ];
+
+    function normalizarTexto(value) {
+        return String(value || "").trim().normalize("NFD")
+            .replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
+    }
+
+    async function carregarEstados() {
+        estadosBrasil = estadosFallback.map(([sigla, nome]) => ({ sigla, nome }));
+
+        el("supplierState").innerHTML =
+            '<option value="">Selecione o estado</option>' +
+            estadosBrasil.map(estado =>
+                `<option value="${escapeHTML(estado.nome)}">${escapeHTML(estado.nome)} (${escapeHTML(estado.sigla)})</option>`
+            ).join("");
+    }
+
+    function encontrarEstado(value) {
+        const termo = normalizarTexto(value);
+        return estadosBrasil.find(estado =>
+            normalizarTexto(estado.nome) === termo ||
+            normalizarTexto(estado.sigla) === termo
+        );
+    }
+
+    async function carregarCidades(estado, cidadeSelecionada = "") {
+        const atual = ++cidadeRequest;
+        const lista = el("supplierCity");
+        lista.disabled = true;
+        lista.innerHTML = '<option value="">Carregando municípios...</option>';
+
+        if (!estado) {
+            lista.innerHTML = '<option value="">Selecione primeiro o estado</option>';
+            return;
+        }
+
+        try {
+            const resposta = await fetch(
+                `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${estado.sigla}/municipios?orderBy=nome`
+            );
+            if (!resposta.ok) throw new Error("Não foi possível carregar os municípios.");
+
+            const cidades = await resposta.json();
+            if (atual !== cidadeRequest) return;
+
+            lista.innerHTML = '<option value="">Selecione a cidade</option>';
+
+            cidades.forEach(cidade => {
+                const option = document.createElement("option");
+                option.value = cidade.nome;
+                option.textContent = cidade.nome;
+                lista.appendChild(option);
+            });
+
+            if (cidadeSelecionada) {
+                const existe = [...lista.options].some(
+                    option => normalizarTexto(option.value) === normalizarTexto(cidadeSelecionada)
+                );
+
+                if (!existe) {
+                    const option = document.createElement("option");
+                    option.value = cidadeSelecionada;
+                    option.textContent = `${cidadeSelecionada} (cadastro existente)`;
+                    lista.appendChild(option);
+                }
+
+                lista.value = cidadeSelecionada;
+            }
+
+            lista.disabled = false;
+        } catch (error) {
+            console.warn("Consulta de municípios indisponível:", error);
+            lista.innerHTML = '<option value="">Não foi possível carregar municípios</option>';
+            lista.disabled = true;
+        }
+    }
+
+    async function buscarCep() {
+        const cep = el("supplierCep").value.replace(/\\D/g, "");
+        const status = el("supplierCepStatus");
+        const requisicao = ++cepRequest;
+
+        if (cep.length !== 8) {
+            status.textContent = "Digite os 8 números do CEP.";
+            status.className = "text-muted";
+            return;
+        }
+
+        status.textContent = "Consultando CEP...";
+        status.className = "text-primary";
+
+        try {
+            const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+            if (!resposta.ok) throw new Error("Falha na consulta do CEP.");
+
+            const dados = await resposta.json();
+            if (requisicao !== cepRequest) return;
+            if (dados.erro) {
+                status.textContent = "CEP não encontrado. Você pode preencher o endereço manualmente.";
+                status.className = "text-warning";
+                return;
+            }
+
+            el("supplierCep").value = cep;
+            el("supplierNeighborhood").value = dados.bairro || "";
+            el("supplierAddress").value = dados.logradouro || "";
+
+            const estado = estadosBrasil.find(item => item.sigla === dados.uf);
+            if (estado) {
+                el("supplierState").value = estado.nome;
+                await carregarCidades(estado, dados.localidade || "");
+            } else if (dados.localidade) {
+                el("supplierCity").value = dados.localidade;
+            }
+
+            status.textContent = "Endereço localizado. Confira os dados e complete o número.";
+            status.className = "text-success";
+        } catch (error) {
+            if (requisicao !== cepRequest) return;
+            status.textContent = "Não foi possível consultar o CEP. Preencha o endereço manualmente.";
+            status.className = "text-warning";
+        }
+    }
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -346,12 +544,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         el("supplierType").value = "JURIDICA";
         el("supplierDocument").readOnly = false;
         el("supplierActive").checked = true;
+        el("supplierCity").innerHTML =
+            '<option value="">Selecione primeiro o estado</option>';
+        el("supplierCity").disabled = true;
+        el("supplierCepStatus").textContent =
+            "Digite o CEP para buscar o endereço automaticamente.";
+        el("supplierCepStatus").className = "text-muted";
         el("supplierModalTitle").textContent = "Novo fornecedor";
         clearError();
         modal.show();
     }
 
-    function openEdit(item) {
+    async function openEdit(item) {
         if (!podeEditarFornecedor) return;
         el("supplierForm").reset();
         el("supplierId").value = item.id;
@@ -364,7 +568,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         el("supplierEmail").value = item.email || "";
         el("supplierCep").value = item.cep || "";
         el("supplierState").value = item.estado || "";
-        el("supplierCity").value = item.cidade || "";
+        const estadoEditado = encontrarEstado(item.estado || "");
+        if (estadoEditado) {
+            await carregarCidades(estadoEditado, item.cidade || "");
+        } else {
+            el("supplierCity").value = item.cidade || "";
+        }
         el("supplierNeighborhood").value = item.bairro || "";
         el("supplierAddress").value = item.endereco || "";
         el("supplierNumber").value = item.numero || "";
@@ -400,6 +609,34 @@ document.addEventListener("DOMContentLoaded", async () => {
         el("supplierDocument").readOnly = false;
         el("supplierDocument").value = "";
         el("supplierDocument").maxLength = 18;
+    });
+
+    el("supplierCep").addEventListener("input", () => {
+        const numeros = el("supplierCep").value.replace(/\\D/g, "").slice(0, 8);
+
+        if (el("supplierCep").value !== numeros) {
+            el("supplierCep").value = numeros;
+        }
+
+        if (numeros.length === 8) {
+            buscarCep();
+        } else {
+            cepRequest++;
+            el("supplierCepStatus").textContent = "Digite os 8 números do CEP.";
+            el("supplierCepStatus").className = "text-muted";
+        }
+    });
+
+    el("supplierState").addEventListener("change", async () => {
+        const estado = encontrarEstado(el("supplierState").value);
+        if (estado) {
+            el("supplierCity").value = "";
+            await carregarCidades(estado);
+        } else {
+            el("supplierCity").innerHTML =
+                '<option value="">Selecione primeiro um estado válido</option>';
+            el("supplierCity").disabled = true;
+        }
     });
 
     el("supplierForm").addEventListener("submit", async event => {
@@ -468,6 +705,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         render();
     });
 
+    await carregarEstados();
     await loadSuppliers();
 });
 </script>

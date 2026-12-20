@@ -1139,6 +1139,46 @@ class FornecedorSerializer(serializers.ModelSerializer):
             "id", "criado_por", "criado_em", "atualizado_em",
         ]
 
+    def validate_documento(self, value):
+        documento = "".join(
+            caractere
+            for caractere in (value or "").upper()
+            if caractere.isalnum()
+        )
+
+        consulta = Fornecedor.objects.filter(documento=documento)
+
+        if self.instance:
+            consulta = consulta.exclude(pk=self.instance.pk)
+
+        if consulta.exists():
+            raise serializers.ValidationError(
+                "Já existe um fornecedor cadastrado com este CPF/CNPJ."
+            )
+
+        return documento
+
+    @staticmethod
+    def _converter_erro_modelo(exc):
+        erros = (
+            exc.message_dict
+            if hasattr(exc, "message_dict")
+            else exc.messages
+        )
+        raise serializers.ValidationError(erros) from exc
+
+    def create(self, validated_data):
+        try:
+            return super().create(validated_data)
+        except DjangoValidationError as exc:
+            self._converter_erro_modelo(exc)
+
+    def update(self, instance, validated_data):
+        try:
+            return super().update(instance, validated_data)
+        except DjangoValidationError as exc:
+            self._converter_erro_modelo(exc)
+
 
 class CategoriaDespesaSerializer(serializers.ModelSerializer):
 

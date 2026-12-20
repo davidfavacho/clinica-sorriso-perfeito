@@ -75,6 +75,8 @@ const ADMIN_ROUTES = {
 
     prontuarios: "pages/prontuarios/prontuarios.html",
 
+    evolucao: "pages/prontuarios/evolucao.html",
+
     odontograma: "pages/prontuarios/odontograma.html",
 
     financeiro: "pages/financeiro/financeiro.html",
@@ -84,6 +86,7 @@ const ADMIN_ROUTES = {
     relatorios: "pages/relatorios/relatorios.html",
 
     configuracoes: "pages/configuracoes/configuracoes.html",
+    "site-institucional": "pages/site-institucional/conteudos.html",
 
     logout: "login.html"
 
@@ -318,11 +321,23 @@ function initializeRoleNavigation() {
         consultas: ["agenda.view_consulta"],
         solicitacoes: ["solicitacoes.view_solicitacaoagendamento"],
         prontuarios: ["prontuarios.view_prontuario"],
+        evolucao: ["prontuarios.view_evolucaoclinica"],
         odontograma: ["odontograma.view_odontograma"],
-        financeiro: null,
+        financeiro: [
+            "financeiro.view_contareceber",
+            "financeiro.view_pagamento",
+            "financeiro.view_parcela",
+            "financeiro.view_despesa",
+            "financeiro.view_rateiodespesa",
+            "financeiro.view_contapagar",
+            "financeiro.view_parcelapagar",
+            "financeiro.view_pagamentopagar",
+            "financeiro.view_estornopagamentopagar"
+        ],
         caixa: null,
         relatorios: null,
         configuracoes: null,
+        "site-institucional": ["site_institucional.view_conteudoinstitucional"],
         usuarios: ["usuarios.gerenciar_usuarios"],
         permissoes: ["usuarios.gerenciar_usuarios"],
         logout: []
@@ -366,10 +381,21 @@ function initializeRoleNavigation() {
                         ? ["ADMIN", "DENTISTA"]
                         : ["ADMIN", "RECEP"])
                 );
+            } else if (rota === "financeiro") {
+                // O dashboard financeiro exige todas as permissões
+                // de consulta verificadas também pelo backend.
+                const permissoesUsuario = Array.isArray(usuario?.permissoes)
+                    ? usuario.permissoes
+                    : [];
+
+                autorizado = permissoes.every(
+                    permissao => permissoesUsuario.includes(permissao)
+                );
             } else if (permissoes.length === 0) {
                 autorizado = ehSuperusuario;
             } else if (
                 rota === "prontuarios" ||
+                rota === "evolucao" ||
                 rota === "odontograma" ||
                 rota === "solicitacoes"
             ) {

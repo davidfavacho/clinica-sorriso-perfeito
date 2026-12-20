@@ -348,6 +348,255 @@
             flex-wrap: wrap;
         }
 
+
+        /* GALERIA CLÍNICA */
+        .clinical-gallery-filters {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 18px;
+        }
+
+        .clinical-gallery-filters label {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .clinical-gallery-filters .form-control,
+        .clinical-gallery-filters .form-select {
+            min-height: 39px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+
+        .clinical-gallery-upload {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            background: #f8fbff;
+        }
+
+        .clinical-gallery-upload[hidden] {
+            display: none !important;
+        }
+
+        .clinical-gallery-upload-heading,
+        .clinical-gallery-upload-help,
+        .clinical-gallery-upload-actions {
+            grid-column: 1 / -1;
+        }
+
+        .clinical-gallery-upload-heading {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .clinical-gallery-upload label {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .clinical-gallery-upload .form-control,
+        .clinical-gallery-upload .form-select {
+            min-height: 39px;
+            border-color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .clinical-gallery-upload-help,
+        .clinical-gallery-upload-status {
+            margin: 0;
+            color: #64748b;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .clinical-gallery-upload-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .clinical-gallery-upload-actions button:disabled {
+            cursor: wait;
+            opacity: .6;
+        }
+
+        @media (max-width: 576px) {
+            .clinical-gallery-upload {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .clinical-gallery-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        #galleryDeletedSection[hidden] {
+            display: none !important;
+        }
+
+        .clinical-gallery-deleted {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #e9eef5;
+        }
+
+        .clinical-gallery-section-title {
+            margin: 0 0 12px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .clinical-gallery-item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .clinical-gallery-action {
+            padding: 5px 9px;
+            border: 1px solid #dbe3ed;
+            border-radius: 6px;
+            background: #fff;
+            color: #475569;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .clinical-gallery-action:hover {
+            background: #f8fafc;
+        }
+
+        .clinical-gallery-action:disabled {
+            cursor: wait;
+            opacity: .6;
+        }
+
+        .clinical-gallery-history {
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .clinical-gallery-history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .clinical-gallery-history-item:last-child {
+            border-bottom: 0;
+        }
+
+        .clinical-gallery-history-item p {
+            margin: 4px 0 0;
+            white-space: pre-wrap;
+        }
+
+        .clinical-gallery-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 14px;
+            border: 1px solid #e9eef5;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        .clinical-gallery-item-icon {
+            display: flex;
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 18px;
+        }
+
+        .clinical-gallery-item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .clinical-gallery-item-title {
+            margin: 0 0 5px;
+            color: #1e293b;
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .clinical-gallery-item-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px 12px;
+            margin: 0;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .clinical-gallery-item-description {
+            margin: 8px 0 0;
+            color: #475569;
+            font-size: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .clinical-gallery-message {
+            padding: 18px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 9px;
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .clinical-gallery-notice {
+            margin-top: 14px;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .clinical-gallery-filters {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 576px) {
+            .clinical-gallery-filters {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* RESPONSIVIDADE */
 
         @media (max-width: 768px) {
@@ -573,11 +822,208 @@
                             <section class="anamnesis-section">
                                 <div class="anamnesis-section-header">
                                     <div class="anamnesis-section-icon"><i class="bi bi-clock-history"></i></div>
-                                    <div><h3>Datas do prontuário</h3><p>Datas fornecidas pelo sistema.</p></div>
+                                    <div><h3>06. Datas do prontuário</h3><p>Datas fornecidas pelo sistema.</p></div>
                                 </div>
                                 <div class="anamnesis-section-body">
                                     <p><strong>Cadastro:</strong> <span id="recordCreated">Não informado</span></p>
                                     <p><strong>Última atualização:</strong> <span id="recordUpdated">Não informado</span></p>
+                                </div>
+                            </section>
+
+                            <section class="anamnesis-section" id="clinicalGallerySection">
+                                <div class="anamnesis-section-header">
+                                    <div class="anamnesis-section-icon">
+                                        <i class="bi bi-images"></i>
+                                    </div>
+                                    <div>
+                                        <h3>07. Galeria clínica</h3>
+                                        <p>Registros fotográficos, exames e documentos vinculados a este prontuário.</p>
+                                    </div>
+                                </div>
+
+                                <div class="anamnesis-section-body">
+
+                                    <form id="clinicalGalleryUpload"
+                                          class="clinical-gallery-upload"
+                                          enctype="multipart/form-data"
+                                          hidden>
+
+                                        <h4 class="clinical-gallery-upload-heading">
+                                            <i class="bi bi-cloud-arrow-up me-1"></i>
+                                            Enviar arquivo clínico
+                                        </h4>
+
+                                        <input type="hidden"
+                                               name="prontuario"
+                                               id="galleryUploadProntuario">
+
+                                        <div>
+                                            <label for="galleryUploadFile">Arquivo *</label>
+                                            <input class="form-control"
+                                                   type="file"
+                                                   id="galleryUploadFile"
+                                                   name="arquivo"
+                                                   accept=".jpg,.jpeg,.png,.webp,.tif,.tiff,.pdf"
+                                                   required>
+                                        </div>
+
+                                        <div>
+                                            <label for="galleryUploadCategory">Categoria *</label>
+                                            <select class="form-select"
+                                                    id="galleryUploadCategory"
+                                                    name="categoria"
+                                                    required>
+                                                <option value="">Selecione...</option>
+                                                <option value="FOTO_ANTES">Foto - Antes</option>
+                                                <option value="FOTO_DURANTE">Foto - Durante</option>
+                                                <option value="FOTO_DEPOIS">Foto - Depois</option>
+                                                <option value="RADIOGRAFIA">Radiografia</option>
+                                                <option value="PANORAMICA">Radiografia panorâmica</option>
+                                                <option value="TOMOGRAFIA">Tomografia</option>
+                                                <option value="DOCUMENTO">Documento / Laudo</option>
+                                                <option value="OUTRO">Outro</option>
+                                            </select>
+                                        </div>
+
+                                        <div id="galleryUploadEvolutionGroup" hidden>
+                                            <label for="galleryUploadEvolution">
+                                                Evolução clínica vinculada *
+                                            </label>
+                                            <select class="form-select"
+                                                    id="galleryUploadEvolution"
+                                                    name="evolucao">
+                                                <option value="">Selecione uma evolução...</option>
+                                            </select>
+                                            <small class="text-muted">
+                                                A validade do vínculo será confirmada pelo servidor.
+                                            </small>
+                                        </div>
+
+                                        <div id="galleryUploadProfessionalGroup" hidden>
+                                            <label for="galleryUploadProfessional">
+                                                Profissional responsável *
+                                            </label>
+                                            <select class="form-select"
+                                                    id="galleryUploadProfessional"
+                                                    name="profissional">
+                                                <option value="">Selecione...</option>
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label for="galleryUploadDate">Data do documento</label>
+                                            <input class="form-control"
+                                                   type="date"
+                                                   id="galleryUploadDate"
+                                                   name="data_documento">
+                                        </div>
+
+                                        <div>
+                                            <label for="galleryUploadRegion">Dente / região</label>
+                                            <input class="form-control"
+                                                   type="text"
+                                                   id="galleryUploadRegion"
+                                                   name="dente_regiao"
+                                                   maxlength="30"
+                                                   placeholder="Ex.: 11, região posterior">
+                                        </div>
+
+                                        <div>
+                                            <label for="galleryUploadDescription">Descrição</label>
+                                            <textarea class="form-control"
+                                                      id="galleryUploadDescription"
+                                                      name="descricao"
+                                                      rows="2"
+                                                      maxlength="2000"></textarea>
+                                        </div>
+
+                                        <p class="clinical-gallery-upload-help">
+                                            Formatos aceitos: JPEG, PNG, WEBP, TIFF e PDF.
+                                            Tamanho máximo: 50 MB. O servidor fará a validação final.
+                                        </p>
+
+                                        <div class="clinical-gallery-upload-actions">
+                                            <button type="submit"
+                                                    id="galleryUploadSubmit"
+                                                    class="btn btn-primary btn-sm">
+                                                <i class="bi bi-upload me-1"></i>Enviar arquivo
+                                            </button>
+                                            <p id="galleryUploadStatus"
+                                               class="clinical-gallery-upload-status"
+                                               role="status"
+                                               aria-live="polite"></p>
+                                        </div>
+                                    </form>
+
+                                    <form id="clinicalGalleryFilters" class="clinical-gallery-filters">
+                                        <div>
+                                            <label for="galleryCategory">Categoria</label>
+                                            <select id="galleryCategory" class="form-select">
+                                                <option value="">Todas as categorias</option>
+                                                <option value="FOTO_ANTES">Foto - Antes</option>
+                                                <option value="FOTO_DURANTE">Foto - Durante</option>
+                                                <option value="FOTO_DEPOIS">Foto - Depois</option>
+                                                <option value="RADIOGRAFIA">Radiografia</option>
+                                                <option value="PANORAMICA">Radiografia panorâmica</option>
+                                                <option value="TOMOGRAFIA">Tomografia</option>
+                                                <option value="DOCUMENTO">Documento / Laudo</option>
+                                                <option value="OUTRO">Outro</option>
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label for="galleryDateStart">Data inicial</label>
+                                            <input id="galleryDateStart" class="form-control" type="date">
+                                        </div>
+
+                                        <div>
+                                            <label for="galleryDateEnd">Data final</label>
+                                            <input id="galleryDateEnd" class="form-control" type="date">
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                                        <button type="reset" id="galleryClearFilters" class="btn btn-outline-secondary btn-sm">Limpar</button>
+                                    </form>
+
+                                    <div id="galleryLoading" class="clinical-gallery-message" hidden>
+                                        Carregando arquivos clínicos...
+                                    </div>
+
+                                    <div id="galleryError" class="anamnesis-alert" role="alert" hidden>
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                        <p id="galleryErrorMessage">Não foi possível carregar a galeria clínica.</p>
+                                        <button
+                                            type="button"
+                                            id="galleryRetry"
+                                            class="btn btn-outline-primary btn-sm"
+                                        >
+                                            Tentar novamente
+                                        </button>
+                                    </div>
+
+                                    <div id="galleryEmpty" class="clinical-gallery-message" hidden>
+                                        Nenhum arquivo clínico encontrado para os filtros selecionados.
+                                    </div>
+
+                                    <div id="galleryList" class="clinical-gallery-list" aria-live="polite"></div>
+
+                                    <section id="galleryDeletedSection" class="clinical-gallery-deleted" hidden>
+                                        <h4 class="clinical-gallery-section-title">
+                                            <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                                            Arquivos excluídos
+                                        </h4>
+                                        <div id="galleryDeletedEmpty" class="clinical-gallery-message" hidden>
+                                            Nenhum arquivo excluído encontrado para este prontuário.
+                                        </div>
+                                        <div id="galleryDeletedList" class="clinical-gallery-list" aria-live="polite"></div>
+                                    </section>
+
+
+                                    <p class="clinical-gallery-notice">
+                                        Esta área exibe somente registros e metadados autorizados.
+                                        A visualização e o download são realizados por endpoints
+                                        autenticados, com verificação de permissões e registro de auditoria.
+                                    </p>
                                 </div>
                             </section>
                         </div>
@@ -679,6 +1125,743 @@
 
             let prontuarioAtual = null;
             let modoEdicao = false;
+            let usuarioGaleria = null;
+
+
+            // GALERIA CLÍNICA — consulta de metadados
+            const formularioGaleria = document.getElementById("clinicalGalleryFilters");
+            const categoriaGaleria = document.getElementById("galleryCategory");
+            const dataInicialGaleria = document.getElementById("galleryDateStart");
+            const dataFinalGaleria = document.getElementById("galleryDateEnd");
+            const carregamentoGaleria = document.getElementById("galleryLoading");
+            const erroGaleria = document.getElementById("galleryError");
+            const mensagemErroGaleria = document.getElementById("galleryErrorMessage");
+            const botaoTentarNovamenteGaleria = document.getElementById("galleryRetry");
+            const vazioGaleria = document.getElementById("galleryEmpty");
+            const listaGaleria = document.getElementById("galleryList");
+            const formularioUploadGaleria =
+                document.getElementById("clinicalGalleryUpload");
+            const arquivoUploadGaleria =
+                document.getElementById("galleryUploadFile");
+            const profissionalUploadGaleria =
+                document.getElementById("galleryUploadProfessional");
+            const grupoProfissionalUploadGaleria =
+                document.getElementById("galleryUploadProfessionalGroup");
+            const evolucaoUploadGaleria =
+                document.getElementById("galleryUploadEvolution");
+            const grupoEvolucaoUploadGaleria =
+                document.getElementById("galleryUploadEvolutionGroup");
+            const botaoUploadGaleria =
+                document.getElementById("galleryUploadSubmit");
+            const statusUploadGaleria =
+                document.getElementById("galleryUploadStatus");
+
+            async function configurarFormularioUploadGaleria(usuario) {
+                const autorizado = possuiPermissaoGaleria(
+                    "documentacao_clinica.add_arquivoclinico"
+                );
+                const perfil = String(usuario?.tipo || "").toUpperCase();
+
+                grupoEvolucaoUploadGaleria.hidden = true;
+                evolucaoUploadGaleria.required = false;
+                evolucaoUploadGaleria.disabled = true;
+                evolucaoUploadGaleria.replaceChildren();
+
+                const opcaoInicialEvolucao = document.createElement("option");
+                opcaoInicialEvolucao.value = "";
+                opcaoInicialEvolucao.textContent = "Selecione uma evolução...";
+                evolucaoUploadGaleria.appendChild(opcaoInicialEvolucao);
+
+                if (!autorizado || !["ADMIN", "DENTISTA"].includes(perfil)) {
+                    formularioUploadGaleria.hidden = true;
+                    return;
+                }
+
+                formularioUploadGaleria.hidden = false;
+                document.getElementById("galleryUploadProntuario").value =
+                    String(prontuarioAtual.id);
+
+                if (perfil === "DENTISTA") {
+                    grupoEvolucaoUploadGaleria.hidden = false;
+                    evolucaoUploadGaleria.required = true;
+
+                    if (!possuiPermissaoGaleria(
+                        "prontuarios.view_evolucaoclinica"
+                    )) {
+                        statusUploadGaleria.textContent =
+                            "Sua conta não possui permissão para consultar evoluções clínicas.";
+                        return;
+                    }
+
+                    statusUploadGaleria.textContent =
+                        "Carregando evoluções clínicas deste prontuário...";
+
+                    try {
+                        const resposta = await window.AdminAuth.requisicaoAPI(
+                            "evolucoes-clinicas/"
+                        );
+
+                        const evolucoes = obterListaGaleria(resposta).filter(item => {
+                            const prontuarioId =
+                                item.prontuario?.id ?? item.prontuario;
+
+                            return (
+                                String(prontuarioId) === String(prontuarioAtual.id) &&
+                                typeof item.evolucao === "string" &&
+                                item.evolucao.trim().length > 0
+                            );
+                        });
+
+                        evolucoes.forEach(item => {
+                            const opcao = document.createElement("option");
+                            opcao.value = String(item.id);
+
+                            const data = item.data_registro
+                                ? String(item.data_registro).slice(0, 10)
+                                : "Data não informada";
+
+                            const trecho = item.evolucao
+                                .trim()
+                                .replace(/\s+/g, " ")
+                                .slice(0, 110);
+
+                            opcao.textContent = `${data} — ${trecho}`;
+                            evolucaoUploadGaleria.appendChild(opcao);
+                        });
+
+                        evolucaoUploadGaleria.disabled = evolucoes.length === 0;
+
+                        statusUploadGaleria.textContent = evolucoes.length
+                            ? "Selecione a evolução relacionada ao arquivo. O servidor verificará se ela está apta para anexação."
+                            : "Não há evoluções com conteúdo registradas neste prontuário.";
+                    } catch (erro) {
+                        statusUploadGaleria.textContent =
+                            erro?.data?.detail || erro?.dados?.detail ||
+                            erro?.message ||
+                            "Não foi possível carregar as evoluções clínicas.";
+                    }
+
+                    return;
+                }
+
+                grupoProfissionalUploadGaleria.hidden = false;
+                profissionalUploadGaleria.required = true;
+                profissionalUploadGaleria.disabled = true;
+
+                try {
+                    const resposta = await window.AdminAuth.requisicaoAPI(
+                        "profissionais/"
+                    );
+                    const profissionais = obterListaGaleria(resposta)
+                        .filter(item => item.ativo === true);
+
+                    profissionalUploadGaleria.replaceChildren();
+
+                    const inicial = document.createElement("option");
+                    inicial.value = "";
+                    inicial.textContent = "Selecione o profissional...";
+                    profissionalUploadGaleria.appendChild(inicial);
+
+                    profissionais.forEach(profissional => {
+                        const opcao = document.createElement("option");
+                        opcao.value = String(profissional.id);
+                        opcao.textContent = profissional.nome_completo ||
+                            `Profissional #${profissional.id}`;
+                        profissionalUploadGaleria.appendChild(opcao);
+                    });
+
+                    profissionalUploadGaleria.disabled =
+                        profissionais.length === 0;
+
+                    statusUploadGaleria.textContent = profissionais.length
+                        ? "Selecione o profissional responsável."
+                        : "Nenhum profissional ativo disponível.";
+
+                    profissionalUploadGaleria.addEventListener("change", () => {
+                        statusUploadGaleria.textContent =
+                            profissionalUploadGaleria.value
+                                ? "Profissional responsável selecionado."
+                                : "Selecione o profissional responsável.";
+                    });
+                } catch (erro) {
+                    statusUploadGaleria.textContent =
+                        erro?.data?.detail || erro?.dados?.detail ||
+                        erro?.message || "Falha ao carregar profissionais.";
+                }
+            }
+
+
+            function formatarDataGaleria(valor) {
+                if (!valor) return "Data não informada";
+
+                const partes = String(valor).split("-");
+                if (partes.length !== 3) return "Data não informada";
+
+                const [ano, mes, dia] = partes.map(Number);
+                const data = new Date(ano, mes - 1, dia);
+
+                if (Number.isNaN(data.getTime())) return "Data não informada";
+
+                return data.toLocaleDateString("pt-BR");
+            }
+
+            function formatarTamanhoGaleria(bytes) {
+                const tamanho = Number(bytes);
+
+                if (!Number.isFinite(tamanho) || tamanho < 0) {
+                    return "Tamanho não informado";
+                }
+
+                if (tamanho < 1024) return `${tamanho} B`;
+                if (tamanho < 1024 * 1024) {
+                    return `${(tamanho / 1024).toFixed(1)} KB`;
+                }
+
+                return `${(tamanho / (1024 * 1024)).toFixed(2)} MB`;
+            }
+
+            function adicionarInformacaoGaleria(elemento, valor) {
+                if (valor === null || valor === undefined || String(valor).trim() === "") {
+                    return;
+                }
+
+                const item = document.createElement("span");
+                item.textContent = String(valor);
+                elemento.appendChild(item);
+            }
+
+            function possuiPermissaoGaleria(codename) {
+                return Boolean(
+                    window.AdminAuth &&
+                    typeof window.AdminAuth.possuiPermissaoExplicita === "function" &&
+                    window.AdminAuth.possuiPermissaoExplicita(codename)
+                );
+            }
+
+            function criarBotaoGaleria(texto, classe, acao) {
+                const botao = document.createElement("button");
+                botao.type = "button";
+                botao.className = "clinical-gallery-action";
+                botao.textContent = texto;
+                botao.addEventListener("click", acao);
+                return botao;
+            }
+
+            function obterListaGaleria(resposta) {
+                if (Array.isArray(resposta)) return resposta;
+                if (Array.isArray(resposta?.results)) return resposta.results;
+                throw new Error("A API retornou um formato de resposta inesperado.");
+            }
+
+            function criarItemGaleria(arquivo, modo = "ativo") {
+                const item = document.createElement("article");
+                item.className = "clinical-gallery-item";
+
+                const icone = document.createElement("div");
+                icone.className = "clinical-gallery-item-icon";
+                icone.setAttribute("aria-hidden", "true");
+
+                const imagem = document.createElement("i");
+                imagem.className = String(arquivo.mime_type || "").startsWith("image/")
+                    ? "bi bi-file-earmark-image"
+                    : arquivo.mime_type === "application/pdf"
+                        ? "bi bi-file-earmark-pdf"
+                        : "bi bi-file-earmark-medical";
+
+                icone.appendChild(imagem);
+
+                const conteudo = document.createElement("div");
+                conteudo.className = "clinical-gallery-item-content";
+
+                const titulo = document.createElement("h4");
+                titulo.className = "clinical-gallery-item-title";
+                titulo.textContent = arquivo.nome_original || "Arquivo sem nome";
+
+                const metadados = document.createElement("p");
+                metadados.className = "clinical-gallery-item-meta";
+
+                adicionarInformacaoGaleria(
+                    metadados,
+                    arquivo.categoria_display || arquivo.categoria
+                );
+                adicionarInformacaoGaleria(
+                    metadados,
+                    formatarDataGaleria(arquivo.data_documento)
+                );
+                adicionarInformacaoGaleria(
+                    metadados,
+                    formatarTamanhoGaleria(arquivo.tamanho_bytes)
+                );
+                adicionarInformacaoGaleria(
+                    metadados,
+                    arquivo.profissional_nome
+                        ? `Profissional: ${arquivo.profissional_nome}`
+                        : null
+                );
+                adicionarInformacaoGaleria(
+                    metadados,
+                    arquivo.dente_regiao
+                        ? `Dente/região: ${arquivo.dente_regiao}`
+                        : null
+                );
+
+                conteudo.appendChild(titulo);
+                conteudo.appendChild(metadados);
+
+                if (arquivo.descricao) {
+                    const descricao = document.createElement("p");
+                    descricao.className = "clinical-gallery-item-description";
+                    descricao.textContent = arquivo.descricao;
+                    conteudo.appendChild(descricao);
+                }
+
+                const acoes = document.createElement("div");
+                acoes.className = "clinical-gallery-item-actions";
+
+                if (
+                    modo === "ativo" &&
+                    possuiPermissaoGaleria(
+                        "documentacao_clinica.view_arquivoclinico"
+                    )
+                ) {
+                    const baseAPI = String(window.API_URL || "").replace(/\/+$/, "");
+                    const urlConteudo = baseAPI
+                        ? `${baseAPI}/arquivos-clinicos/${encodeURIComponent(arquivo.id)}/conteudo/`
+                        : "";
+
+                    acoes.appendChild(criarBotaoGaleria(
+                        "Visualizar",
+                        "",
+                        () => {
+                            if (!urlConteudo) {
+                                window.alert("Endereço da API não configurado.");
+                                return;
+                            }
+
+                            window.open(
+                                urlConteudo,
+                                "_blank",
+                                "noopener,noreferrer"
+                            );
+                        }
+                    ));
+
+                    acoes.appendChild(criarBotaoGaleria(
+                        "Baixar",
+                        "",
+                        () => {
+                            if (!urlConteudo) {
+                                window.alert("Endereço da API não configurado.");
+                                return;
+                            }
+
+                            window.open(
+                                `${urlConteudo}?download=1`,
+                                "_blank",
+                                "noopener,noreferrer"
+                            );
+                        }
+                    ));
+                }
+
+                if (possuiPermissaoGaleria(
+                    "documentacao_clinica.visualizar_historico_arquivoclinico"
+                )) {
+                    const areaHistorico = document.createElement("div");
+                    areaHistorico.className = "clinical-gallery-history";
+                    areaHistorico.hidden = true;
+                    conteudo.appendChild(areaHistorico);
+
+                    const botaoHistorico = criarBotaoGaleria(
+                        "Consultar histórico",
+                        "",
+                        async () => {
+                            const abrir = areaHistorico.hidden;
+                            areaHistorico.hidden = !abrir;
+
+                            if (abrir) {
+                                await carregarHistoricoGaleria(
+                                    arquivo.id,
+                                    areaHistorico
+                                );
+                            }
+                        }
+                    );
+
+                    acoes.appendChild(botaoHistorico);
+                }
+
+                if (
+                    modo === "ativo" &&
+                    possuiPermissaoGaleria(
+                        "documentacao_clinica.excluir_arquivoclinico"
+                    )
+                ) {
+                    acoes.appendChild(criarBotaoGaleria(
+                        "Excluir",
+                        "",
+                        async (evento) => {
+                            const confirmar = window.confirm(
+                                `Deseja excluir logicamente o arquivo "${arquivo.nome_original || "sem nome"}"?`
+                            );
+
+                            if (!confirmar) return;
+
+                            const botao = evento.currentTarget;
+                            botao.disabled = true;
+
+                            try {
+                                await window.AdminAuth.requisicaoAPI(
+                                    `arquivos-clinicos/${arquivo.id}/excluir/`,
+                                    { method: "POST", body: {} }
+                                );
+
+                                await carregarGaleriaClinica(prontuarioAtual?.id);
+                            } catch (erro) {
+                                window.alert(
+                                    erro?.dados?.detail ||
+                                    erro?.message ||
+                                    "Não foi possível excluir o arquivo."
+                                );
+                                botao.disabled = false;
+                            }
+                        }
+                    ));
+                }
+
+                if (
+                    modo === "excluido" &&
+                    possuiPermissaoGaleria(
+                        "documentacao_clinica.restaurar_arquivoclinico"
+                    )
+                ) {
+                    acoes.appendChild(criarBotaoGaleria(
+                        "Restaurar",
+                        "",
+                        async (evento) => {
+                            const confirmar = window.confirm(
+                                `Deseja restaurar o arquivo "${arquivo.nome_original || "sem nome"}"?`
+                            );
+
+                            if (!confirmar) return;
+
+                            const botao = evento.currentTarget;
+                            botao.disabled = true;
+
+                            try {
+                                await window.AdminAuth.requisicaoAPI(
+                                    `arquivos-clinicos/${arquivo.id}/restaurar/`,
+                                    { method: "POST", body: {} }
+                                );
+
+                                await carregarGaleriaClinica(prontuarioAtual?.id);
+                            } catch (erro) {
+                                window.alert(
+                                    erro?.dados?.detail ||
+                                    erro?.message ||
+                                    "Não foi possível restaurar o arquivo."
+                                );
+                                botao.disabled = false;
+                            }
+                        }
+                    ));
+                }
+
+                if (acoes.childElementCount > 0) {
+                    conteudo.appendChild(acoes);
+                }
+
+                item.appendChild(icone);
+                item.appendChild(conteudo);
+
+                return item;
+            }
+
+            async function carregarHistoricoGaleria(arquivoId, area) {
+                area.replaceChildren();
+
+                const carregando = document.createElement("p");
+                carregando.textContent = "Carregando histórico...";
+                area.appendChild(carregando);
+                area.hidden = false;
+
+                try {
+                    const resposta = await window.AdminAuth.requisicaoAPI(
+                        `arquivos-clinicos/${arquivoId}/historico/`
+                    );
+
+                    const eventos = obterListaGaleria(resposta);
+                    area.replaceChildren();
+
+                    if (eventos.length === 0) {
+                        const vazio = document.createElement("p");
+                        vazio.textContent = "Nenhum evento registrado.";
+                        area.appendChild(vazio);
+                        return;
+                    }
+
+                    eventos.forEach((evento) => {
+                        const linha = document.createElement("div");
+                        linha.className = "clinical-gallery-history-item";
+
+                        const cabecalho = document.createElement("strong");
+                        cabecalho.textContent =
+                            `${evento.tipo_evento || "Evento"} — ${formatarDataGaleria(
+                                evento.criado_em ? String(evento.criado_em).slice(0, 10) : null
+                            )}`;
+
+                        linha.appendChild(cabecalho);
+
+                        const usuario = document.createElement("p");
+                        usuario.textContent = `Usuário: ${evento.usuario ?? "Não informado"}`;
+                        linha.appendChild(usuario);
+
+                        if (evento.descricao) {
+                            const descricao = document.createElement("p");
+                            descricao.textContent = evento.descricao;
+                            linha.appendChild(descricao);
+                        }
+
+                        if (
+                            evento.dados !== null &&
+                            evento.dados !== undefined &&
+                            Object.keys(
+                                typeof evento.dados === "object"
+                                    ? evento.dados
+                                    : { valor: evento.dados }
+                            ).length > 0
+                        ) {
+                            const dados = document.createElement("p");
+                            dados.textContent = `Detalhes: ${
+                                typeof evento.dados === "string"
+                                    ? evento.dados
+                                    : JSON.stringify(evento.dados)
+                            }`;
+                            linha.appendChild(dados);
+                        }
+
+                        area.appendChild(linha);
+                    });
+                } catch (erro) {
+                    area.replaceChildren();
+
+                    const mensagem = document.createElement("p");
+                    mensagem.textContent =
+                        erro?.dados?.detail ||
+                        erro?.message ||
+                        "Não foi possível consultar o histórico.";
+                    area.appendChild(mensagem);
+                }
+            }
+
+            async function carregarGaleriaClinica(prontuarioId) {
+                if (!prontuarioId) return;
+
+                carregamentoGaleria.hidden = false;
+                erroGaleria.hidden = true;
+                vazioGaleria.hidden = true;
+                listaGaleria.replaceChildren();
+
+                const secaoExcluidos = document.getElementById("galleryDeletedSection");
+                const vazioExcluidos = document.getElementById("galleryDeletedEmpty");
+                const listaExcluidos = document.getElementById("galleryDeletedList");
+
+                const podeConsultarExcluidos = possuiPermissaoGaleria(
+                    "documentacao_clinica.restaurar_arquivoclinico"
+                );
+
+                secaoExcluidos.hidden = true;
+                vazioExcluidos.hidden = true;
+                listaExcluidos.replaceChildren();
+
+                const filtros = new URLSearchParams();
+                filtros.set("prontuario", String(prontuarioId));
+
+                if (categoriaGaleria.value) {
+                    filtros.set("categoria", categoriaGaleria.value);
+                }
+
+                if (dataInicialGaleria.value) {
+                    filtros.set("data_inicio", dataInicialGaleria.value);
+                }
+
+                if (dataFinalGaleria.value) {
+                    filtros.set("data_fim", dataFinalGaleria.value);
+                }
+
+                try {
+                    const resposta = await window.AdminAuth.requisicaoAPI(
+                        `arquivos-clinicos/?${filtros.toString()}`
+                    );
+
+                    const arquivos = obterListaGaleria(resposta);
+
+                    if (arquivos.length === 0) {
+                        vazioGaleria.hidden = false;
+                    } else {
+                        const fragmento = document.createDocumentFragment();
+
+                        arquivos.forEach((arquivo) => {
+                            fragmento.appendChild(criarItemGaleria(arquivo, "ativo"));
+                        });
+
+                        listaGaleria.appendChild(fragmento);
+                    }
+                } catch (erro) {
+                    console.error("Erro ao carregar galeria clínica:", erro);
+
+                    const mensagemTecnica = String(erro?.message || "");
+                    const falhaDeConexao =
+                        erro instanceof TypeError ||
+                        /failed to fetch|networkerror|load failed/i.test(mensagemTecnica);
+
+                    mensagemErroGaleria.textContent = falhaDeConexao
+                        ? "Não foi possível carregar os arquivos clínicos. Verifique sua conexão e tente novamente."
+                        : (
+                            erro?.dados?.detail ||
+                            "Não foi possível carregar os registros da galeria clínica."
+                        );
+
+                    erroGaleria.hidden = false;
+                    carregamentoGaleria.hidden = true;
+                    return;
+                }
+
+                if (!podeConsultarExcluidos) {
+                    carregamentoGaleria.hidden = true;
+                    return;
+                }
+
+                secaoExcluidos.hidden = false;
+
+                try {
+                    const respostaExcluidos = await window.AdminAuth.requisicaoAPI(
+                        `arquivos-clinicos/excluidos/?${filtros.toString()}`
+                    );
+
+                    const excluidos = obterListaGaleria(respostaExcluidos);
+
+                    if (excluidos.length === 0) {
+                        vazioExcluidos.hidden = false;
+                    } else {
+                        const fragmentoExcluidos = document.createDocumentFragment();
+
+                        excluidos.forEach((arquivo) => {
+                            fragmentoExcluidos.appendChild(
+                                criarItemGaleria(arquivo, "excluido")
+                            );
+                        });
+
+                        listaExcluidos.appendChild(fragmentoExcluidos);
+                    }
+                } catch (erro) {
+                    console.error("Erro ao carregar arquivos excluídos:", erro);
+                    vazioExcluidos.textContent =
+                        erro?.dados?.detail ||
+                        erro?.message ||
+                        "Não foi possível carregar os arquivos excluídos.";
+                    vazioExcluidos.hidden = false;
+                } finally {
+                    carregamentoGaleria.hidden = true;
+                }
+            }
+
+            botaoTentarNovamenteGaleria.addEventListener("click", async () => {
+                if (!prontuarioAtual) return;
+
+                botaoTentarNovamenteGaleria.disabled = true;
+
+                try {
+                    await carregarGaleriaClinica(prontuarioAtual.id);
+                } finally {
+                    botaoTentarNovamenteGaleria.disabled = false;
+                }
+            });
+
+            formularioGaleria.addEventListener("submit", async (evento) => {
+                evento.preventDefault();
+
+                if (!prontuarioAtual) return;
+
+                await carregarGaleriaClinica(prontuarioAtual.id);
+            });
+
+            formularioGaleria.addEventListener("reset", () => {
+                window.setTimeout(() => {
+                    if (prontuarioAtual) {
+                        carregarGaleriaClinica(prontuarioAtual.id);
+                    }
+                }, 0);
+            });
+
+            formularioUploadGaleria.addEventListener("submit", async evento => {
+                evento.preventDefault();
+
+                if (!prontuarioAtual || !possuiPermissaoGaleria(
+                    "documentacao_clinica.add_arquivoclinico"
+                )) {
+                    statusUploadGaleria.textContent =
+                        "Sua conta não possui autorização para enviar arquivos.";
+                    return;
+                }
+
+                const arquivo = arquivoUploadGaleria.files?.[0];
+
+                if (!arquivo) {
+                    statusUploadGaleria.textContent =
+                        "Selecione um arquivo para enviar.";
+                    arquivoUploadGaleria.focus();
+                    return;
+                }
+
+                if (arquivo.size <= 0 || arquivo.size > 50 * 1024 * 1024) {
+                    statusUploadGaleria.textContent =
+                        "O arquivo deve ter tamanho maior que zero e não pode exceder 50 MB.";
+                    return;
+                }
+
+                if (!formularioUploadGaleria.reportValidity()) return;
+
+                document.getElementById("galleryUploadProntuario").value =
+                    String(prontuarioAtual.id);
+
+                botaoUploadGaleria.disabled = true;
+                statusUploadGaleria.textContent = "Enviando e validando arquivo...";
+
+                try {
+                    const dados = new FormData(formularioUploadGaleria);
+
+                    await window.AdminAuth.requisicaoAPI(
+                        "arquivos-clinicos/upload/",
+                        { method: "POST", body: dados }
+                    );
+
+                    formularioUploadGaleria.reset();
+                    document.getElementById("galleryUploadProntuario").value =
+                        String(prontuarioAtual.id);
+
+                    statusUploadGaleria.textContent =
+                        "Arquivo enviado e registrado com sucesso.";
+
+                    await carregarGaleriaClinica(prontuarioAtual.id);
+                } catch (erro) {
+                    console.error("Erro ao enviar arquivo clínico:", erro);
+
+                    const detalhe = erro?.data?.detail ||
+                        erro?.dados?.detail ||
+                        erro?.message ||
+                        "Não foi possível enviar o arquivo.";
+
+                    statusUploadGaleria.textContent =
+                        typeof detalhe === "string"
+                            ? detalhe
+                            : JSON.stringify(detalhe);
+                } finally {
+                    botaoUploadGaleria.disabled = false;
+                }
+            });
+
+
 
             const botaoEditar = document.getElementById("editAnamnesis");
             const botaoSalvar = document.getElementById("saveAnamnesis");
@@ -812,6 +1995,8 @@
                 prontuarioAtual = prontuario;
 
                 const usuario = await window.AdminAuth.obterUsuario();
+                usuarioGaleria = usuario;
+                await configurarFormularioUploadGaleria(usuario);
                 const podeEditar =
                     usuario?.tipo === "DENTISTA" &&
                     Array.isArray(usuario?.permissoes) && usuario.permissoes.includes("prontuarios.change_prontuario");
@@ -841,6 +2026,7 @@
 
                 content.hidden = false;
                 status.textContent = "Consulta";
+                carregarGaleriaClinica(prontuario.id);
                 document.getElementById("saveInfo").textContent =
                     "Informações carregadas do prontuário oficial. Modo de consulta.";
 

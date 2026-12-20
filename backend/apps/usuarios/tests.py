@@ -197,6 +197,63 @@ class AutenticacaoUsuarioTests(TestCase):
             resposta.json()["usuario"]["permissoes"]
         )
 
+    def test_me_retorna_permissoes_especiais_individuais(self):
+        codenames = [
+            "visualizar_historico_arquivoclinico",
+            "excluir_arquivoclinico",
+            "restaurar_arquivoclinico",
+        ]
+
+        for codename in codenames:
+            permissao = Permission.objects.get(
+                content_type__app_label="documentacao_clinica",
+                content_type__model="arquivoclinico",
+                codename=codename,
+            )
+            self.usuario.user_permissions.add(permissao)
+
+        self.fazer_login()
+        resposta = self.client.get("/api/auth/me/")
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.json()["usuario"]["permissoes"],
+            [
+                "documentacao_clinica.excluir_arquivoclinico",
+                "documentacao_clinica.restaurar_arquivoclinico",
+                "documentacao_clinica.visualizar_historico_arquivoclinico",
+            ],
+        )
+
+    def test_me_retorna_permissoes_individuais_do_site_institucional(self):
+        codenames = (
+            "view_conteudoinstitucional",
+            "add_conteudoinstitucional",
+            "change_conteudoinstitucional",
+            "view_historicoconteudoinstitucional",
+            "publicar_conteudo",
+            "arquivar_conteudo",
+        )
+
+        esperadas = set()
+
+        for codename in codenames:
+            permissao = Permission.objects.get(
+                content_type__app_label="site_institucional",
+                codename=codename,
+            )
+            self.usuario.user_permissions.add(permissao)
+            esperadas.add(f"site_institucional.{codename}")
+
+        self.fazer_login()
+        resposta = self.client.get("/api/auth/me/")
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertSetEqual(
+            set(resposta.json()["usuario"]["permissoes"]),
+            esperadas,
+        )
+
     def test_me_identifica_superusuario(self):
         superusuario = Usuario.objects.create_superuser(
             email="superusuario@clinica.com",

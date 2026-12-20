@@ -233,3 +233,26 @@ class ConsultaSerializer(serializers.ModelSerializer):
                 })
 
         return attrs
+
+
+
+from apps.profissionais.models import Profissional
+
+
+class ProfissionalAgendaSerializer(serializers.ModelSerializer):
+    especialidade_display = serializers.CharField(
+        source="get_especialidade_display",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Profissional
+        fields = [
+            "id",
+            "nome_completo",
+            "cro",
+            "especialidade",
+            "especialidade_display",
+            "ativo",
+        ]
+        read_only_fields = fields

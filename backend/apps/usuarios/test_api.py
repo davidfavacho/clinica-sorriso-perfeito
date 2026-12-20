@@ -434,6 +434,8 @@ class GerenciamentoUsuariosAPITests(APITestCase):
                 "tipo": "COLABORADOR",
                 "id": novo_colaborador.pk,
                 "nome": "Nova Recepcionista",
+                "cargo": "RECEPCIONISTA",
+                "cargo_display": "Recepcionista",
             }],
         )
 
@@ -728,16 +730,77 @@ class PermissoesIndividuaisAPITests(APITestCase):
             "view_paciente",
         )
 
-    def test_admin_nao_pode_conceder_permissao_clinica_pela_api(self):
+    def test_admin_pode_conceder_permissoes_comuns_clinicas_pela_api(self):
+        from django.contrib.auth.models import Permission
+
+        permissoes = [
+            ("prontuarios", "prontuario", "view_prontuario"),
+            ("odontograma", "odontograma", "view_odontograma"),
+        ]
+
+        for app, modelo, codename in permissoes:
+            with self.subTest(permissao=codename):
+                permissao = Permission.objects.get(
+                    content_type__app_label=app,
+                    content_type__model=modelo,
+                    codename=codename,
+                )
+
+                resposta = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "conceder",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(resposta.status_code, 200, resposta.data)
+                self.assertTrue(
+                    self.alvo.user_permissions.filter(pk=permissao.pk).exists()
+                )
+
+    def test_admin_pode_revogar_permissoes_comuns_clinicas_pela_api(self):
+        from django.contrib.auth.models import Permission
+
+        permissoes = [
+            ("prontuarios", "prontuario", "view_prontuario"),
+            ("odontograma", "odontograma", "view_odontograma"),
+        ]
+
+        for app, modelo, codename in permissoes:
+            with self.subTest(permissao=codename):
+                permissao = Permission.objects.get(
+                    content_type__app_label=app,
+                    content_type__model=modelo,
+                    codename=codename,
+                )
+                self.alvo.user_permissions.add(permissao)
+
+                resposta = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "revogar",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(resposta.status_code, 200, resposta.data)
+                self.assertFalse(
+                    self.alvo.user_permissions.filter(pk=permissao.pk).exists()
+                )
+
+    def test_admin_nao_pode_conceder_ou_revogar_documentacao_clinica_pela_api(self):
         from django.contrib.auth.models import Permission
 
         permissao = Permission.objects.get(
-            content_type__app_label="prontuarios",
-            content_type__model="prontuario",
-            codename="view_prontuario",
+            content_type__app_label="documentacao_clinica",
+            content_type__model="arquivoclinico",
+            codename="view_arquivoclinico",
         )
 
-        resposta = self.client.post(
+        resposta_conceder = self.client.post(
             f"/api/usuarios/{self.alvo.pk}/permissoes/",
             {
                 "permission_id": permissao.pk,
@@ -746,22 +809,14 @@ class PermissoesIndividuaisAPITests(APITestCase):
             format="json",
         )
 
-        self.assertEqual(resposta.status_code, 403)
+        self.assertEqual(resposta_conceder.status_code, 403)
         self.assertFalse(
             self.alvo.user_permissions.filter(pk=permissao.pk).exists()
         )
 
-    def test_admin_nao_pode_revogar_permissao_clinica_pela_api(self):
-        from django.contrib.auth.models import Permission
-
-        permissao = Permission.objects.get(
-            content_type__app_label="prontuarios",
-            content_type__model="prontuario",
-            codename="view_prontuario",
-        )
         self.alvo.user_permissions.add(permissao)
 
-        resposta = self.client.post(
+        resposta_revogar = self.client.post(
             f"/api/usuarios/{self.alvo.pk}/permissoes/",
             {
                 "permission_id": permissao.pk,
@@ -770,27 +825,37 @@ class PermissoesIndividuaisAPITests(APITestCase):
             format="json",
         )
 
-        self.assertEqual(resposta.status_code, 403)
+        self.assertEqual(resposta_revogar.status_code, 403)
         self.assertTrue(
             self.alvo.user_permissions.filter(pk=permissao.pk).exists()
         )
 
-    def test_catalogo_marca_permissoes_clinicas_como_nao_concediveis_para_admin(self):
+    def test_catalogo_marca_permissoes_clinicas_como_concediveis_segundo_regra(self):
         resposta = self.client.get(
             "/api/usuarios/permissoes/catalogo/"
         )
 
         self.assertEqual(resposta.status_code, 200)
 
-        clinicas = [
+        itens = {
+            (item["app_label"], item["codename"]): item
+            for item in resposta.data
+        }
+
+        comuns_liberadas = [
             item for item in resposta.data
             if item["app_label"] in {"prontuarios", "odontograma"}
+            and not item["especial"]
+        ]
+        documentacao = [
+            item for item in resposta.data
+            if item["app_label"] == "documentacao_clinica"
         ]
 
-        self.assertTrue(clinicas)
-        self.assertTrue(
-            all(not item["concedivel"] for item in clinicas)
-        )
+        self.assertTrue(comuns_liberadas)
+        self.assertTrue(all(item["concedivel"] for item in comuns_liberadas))
+        self.assertTrue(documentacao)
+        self.assertTrue(all(not item["concedivel"] for item in documentacao))
 
     def test_superusuario_pode_conceder_permissoes_clinicas_pela_api(self):
         self.client.force_authenticate(user=self.superusuario)
@@ -803,13 +868,284 @@ class PermissoesIndividuaisAPITests(APITestCase):
 
         clinicas = [
             item for item in resposta.data
-            if item["app_label"] in {"prontuarios", "odontograma"}
+            if item["app_label"] in {"prontuarios", "odontograma", "documentacao_clinica"}
         ]
 
         self.assertTrue(clinicas)
         self.assertTrue(
             all(item["concedivel"] for item in clinicas)
         )
+
+    def test_catalogo_permissoes_especiais_documentacao_clinica(self):
+        codenames = (
+            "visualizar_historico_arquivoclinico",
+            "excluir_arquivoclinico",
+            "restaurar_arquivoclinico",
+        )
+
+        resposta = self.client.get(
+            "/api/usuarios/permissoes/catalogo/"
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        itens = {
+            item["codename"]: item
+            for item in resposta.data
+        }
+
+        for codename in codenames:
+            with self.subTest(permissao=codename):
+                self.assertIn(codename, itens)
+                self.assertTrue(itens[codename]["especial"])
+                self.assertFalse(itens[codename]["concedivel"])
+
+        self.client.force_authenticate(user=self.superusuario)
+
+        resposta = self.client.get(
+            "/api/usuarios/permissoes/catalogo/"
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        itens = {
+            item["codename"]: item
+            for item in resposta.data
+        }
+
+        for codename in codenames:
+            with self.subTest(superusuario=True, permissao=codename):
+                self.assertTrue(itens[codename]["especial"])
+                self.assertTrue(itens[codename]["concedivel"])
+
+    def test_admin_nao_pode_conceder_ou_revogar_permissoes_especiais_clinicas(self):
+        from django.contrib.auth.models import Permission
+
+        codenames = (
+            "visualizar_historico_arquivoclinico",
+            "excluir_arquivoclinico",
+            "restaurar_arquivoclinico",
+        )
+
+        for codename in codenames:
+            with self.subTest(permissao=codename):
+                permissao = Permission.objects.get(
+                    content_type__app_label="documentacao_clinica",
+                    content_type__model="arquivoclinico",
+                    codename=codename,
+                )
+
+                resposta_conceder = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "conceder",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(resposta_conceder.status_code, 403)
+                self.assertFalse(
+                    self.alvo.user_permissions.filter(
+                        pk=permissao.pk
+                    ).exists()
+                )
+
+                self.alvo.user_permissions.add(permissao)
+
+                resposta_revogar = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "revogar",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(resposta_revogar.status_code, 403)
+                self.assertTrue(
+                    self.alvo.user_permissions.filter(
+                        pk=permissao.pk
+                    ).exists()
+                )
+
+    def test_superusuario_pode_conceder_e_revogar_permissoes_especiais_clinicas(self):
+        from django.contrib.auth.models import Permission
+
+        codenames = (
+            "visualizar_historico_arquivoclinico",
+            "excluir_arquivoclinico",
+            "restaurar_arquivoclinico",
+        )
+
+        self.client.force_authenticate(user=self.superusuario)
+
+        for codename in codenames:
+            with self.subTest(permissao=codename):
+                permissao = Permission.objects.get(
+                    content_type__app_label="documentacao_clinica",
+                    content_type__model="arquivoclinico",
+                    codename=codename,
+                )
+
+                resposta_conceder = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "conceder",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(
+                    resposta_conceder.status_code,
+                    200,
+                    resposta_conceder.data,
+                )
+                self.assertTrue(resposta_conceder.data["concedida"])
+                self.assertTrue(resposta_conceder.data["alterada"])
+
+                self.alvo.refresh_from_db()
+                self.assertTrue(
+                    self.alvo.user_permissions.filter(
+                        pk=permissao.pk
+                    ).exists()
+                )
+
+                resposta_revogar = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "revogar",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(
+                    resposta_revogar.status_code,
+                    200,
+                    resposta_revogar.data,
+                )
+                self.assertFalse(resposta_revogar.data["concedida"])
+                self.assertTrue(resposta_revogar.data["alterada"])
+
+                self.alvo.refresh_from_db()
+                self.assertFalse(
+                    self.alvo.user_permissions.filter(
+                        pk=permissao.pk
+                    ).exists()
+                )
+
+                historico = self.alvo.historico_permissoes_recebidas.filter(
+                    permissao=permissao
+                )
+
+                self.assertEqual(historico.count(), 2)
+                self.assertEqual(
+                    list(
+                        historico.order_by("id").values_list(
+                            "permissao_anterior",
+                            "permissao_nova",
+                        )
+                    ),
+                    [(False, True), (True, False)],
+                )
+
+    def test_catalogo_permissoes_site_institucional_sao_concediveis(self):
+        codenames = (
+            "view_conteudoinstitucional",
+            "add_conteudoinstitucional",
+            "change_conteudoinstitucional",
+            "view_historicoconteudoinstitucional",
+            "publicar_conteudo",
+            "arquivar_conteudo",
+        )
+
+        resposta = self.client.get(
+            "/api/usuarios/permissoes/catalogo/"
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        itens = {
+            item["codename"]: item
+            for item in resposta.data
+            if item["app_label"] == "site_institucional"
+        }
+
+        for codename in codenames:
+            with self.subTest(permissao=codename):
+                self.assertIn(codename, itens)
+                self.assertFalse(itens[codename]["especial"])
+                self.assertTrue(itens[codename]["concedivel"])
+
+    def test_gestor_pode_conceder_e_revogar_permissoes_do_site(self):
+        from django.contrib.auth.models import Permission
+
+        permissoes = (
+            "view_conteudoinstitucional",
+            "add_conteudoinstitucional",
+            "change_conteudoinstitucional",
+            "view_historicoconteudoinstitucional",
+            "publicar_conteudo",
+            "arquivar_conteudo",
+        )
+
+        for codename in permissoes:
+            with self.subTest(permissao=codename):
+                permissao = Permission.objects.get(
+                    content_type__app_label="site_institucional",
+                    codename=codename,
+                )
+
+                resposta_conceder = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "conceder",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(
+                    resposta_conceder.status_code,
+                    200,
+                    resposta_conceder.data,
+                )
+                self.assertTrue(resposta_conceder.data["concedida"])
+                self.assertTrue(resposta_conceder.data["alterada"])
+                self.assertTrue(
+                    self.alvo.user_permissions.filter(
+                        pk=permissao.pk
+                    ).exists()
+                )
+
+                resposta_revogar = self.client.post(
+                    f"/api/usuarios/{self.alvo.pk}/permissoes/",
+                    {
+                        "permission_id": permissao.pk,
+                        "acao": "revogar",
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(
+                    resposta_revogar.status_code,
+                    200,
+                    resposta_revogar.data,
+                )
+                self.assertFalse(resposta_revogar.data["concedida"])
+                self.assertTrue(resposta_revogar.data["alterada"])
+                self.assertFalse(
+                    self.alvo.user_permissions.filter(
+                        pk=permissao.pk
+                    ).exists()
+                )
+
+                historico = self.alvo.historico_permissoes_recebidas.filter(
+                    permissao=permissao
+                )
+                self.assertEqual(historico.count(), 2)
 
     def test_admin_sem_permissao_nao_acessa_catalogo(self):
         self.client.force_authenticate(

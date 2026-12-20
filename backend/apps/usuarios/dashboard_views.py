@@ -145,6 +145,18 @@ class DashboardPrincipalView(APIView):
             consulta.status == "CANCELADA"
             for consulta in consultas_hoje
         )
+        total_faltas = sum(
+            consulta.status == "FALTOU"
+            for consulta in consultas_hoje
+        )
+        total_pendentes = sum(
+            consulta.status in {
+                "AGENDADA",
+                "CONFIRMADA",
+                "EM_ANDAMENTO",
+            }
+            for consulta in consultas_hoje
+        )
 
         lista_consultas = [
             {
@@ -223,16 +235,14 @@ class DashboardPrincipalView(APIView):
                 "consultas": lista_consultas if acesso_agenda else None,
                 "resumo": {
                     "realizadas": total_concluidas,
-                    "pendentes": (
-                        len(consultas_hoje)
-                        - total_concluidas
-                        - total_canceladas
-                    ),
+                    "pendentes": total_pendentes,
                     "canceladas": total_canceladas,
+                    "faltas": total_faltas,
                 } if acesso_agenda else None,
             },
             "financeiro": {
                 "acesso": acesso_financeiro,
                 "pagamentos_liquidos": total_pagamentos,
+                "quantidade_registros": quantidade_pagamentos,
             },
         })

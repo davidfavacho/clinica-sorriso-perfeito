@@ -182,7 +182,7 @@ class ServicoPermissoesTests(TestCase):
                 permissao=self.permissao_gerenciar,
             )
 
-    def test_admin_nao_pode_conceder_permissoes_clinicas(self):
+    def test_admin_pode_conceder_permissoes_comuns_de_prontuario_e_odontograma(self):
         permissoes = [
             ("prontuarios", "prontuario", "view_prontuario"),
             ("odontograma", "odontograma", "view_odontograma"),
@@ -196,18 +196,18 @@ class ServicoPermissoesTests(TestCase):
                     codename=codename,
                 )
 
-                with self.assertRaises(PermissaoNaoAutorizada):
+                self.assertTrue(
                     conceder_permissao(
                         ator=self.gestor,
                         usuario_afetado=self.alvo,
                         permissao=permissao,
                     )
-
-                self.assertFalse(
+                )
+                self.assertTrue(
                     self.alvo.user_permissions.filter(pk=permissao.pk).exists()
                 )
 
-    def test_admin_nao_pode_revogar_permissoes_clinicas(self):
+    def test_admin_pode_revogar_permissoes_comuns_de_prontuario_e_odontograma(self):
         permissoes = [
             ("prontuarios", "prontuario", "view_prontuario"),
             ("odontograma", "odontograma", "view_odontograma"),
@@ -222,21 +222,59 @@ class ServicoPermissoesTests(TestCase):
                 )
                 self.alvo.user_permissions.add(permissao)
 
-                with self.assertRaises(PermissaoNaoAutorizada):
+                self.assertTrue(
                     revogar_permissao(
                         ator=self.gestor,
                         usuario_afetado=self.alvo,
                         permissao=permissao,
                     )
-
-                self.assertTrue(
+                )
+                self.assertFalse(
                     self.alvo.user_permissions.filter(pk=permissao.pk).exists()
                 )
+
+    def test_admin_nao_pode_conceder_documentacao_clinica(self):
+        permissao = Permission.objects.get(
+            content_type__app_label="documentacao_clinica",
+            content_type__model="arquivoclinico",
+            codename="view_arquivoclinico",
+        )
+
+        with self.assertRaises(PermissaoNaoAutorizada):
+            conceder_permissao(
+                ator=self.gestor,
+                usuario_afetado=self.alvo,
+                permissao=permissao,
+            )
+
+        self.assertFalse(
+            self.alvo.user_permissions.filter(pk=permissao.pk).exists()
+        )
+
+    def test_admin_nao_pode_revogar_documentacao_clinica(self):
+        permissao = Permission.objects.get(
+            content_type__app_label="documentacao_clinica",
+            content_type__model="arquivoclinico",
+            codename="view_arquivoclinico",
+        )
+        self.alvo.user_permissions.add(permissao)
+
+        with self.assertRaises(PermissaoNaoAutorizada):
+            revogar_permissao(
+                ator=self.gestor,
+                usuario_afetado=self.alvo,
+                permissao=permissao,
+            )
+
+        self.assertTrue(
+            self.alvo.user_permissions.filter(pk=permissao.pk).exists()
+        )
 
     def test_superusuario_pode_administrar_permissoes_clinicas(self):
         permissoes = [
             ("prontuarios", "prontuario", "view_prontuario"),
             ("odontograma", "odontograma", "view_odontograma"),
+            ("documentacao_clinica", "arquivoclinico", "view_arquivoclinico"),
         ]
 
         for app, modelo, codename in permissoes:

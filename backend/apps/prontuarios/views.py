@@ -1,7 +1,11 @@
 from rest_framework import viewsets, mixins
+from rest_framework.decorators import action
+from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
 
 from apps.profissionais.access import obter_profissional_ativo
+from apps.agenda.models import Consulta
+from apps.prontuarios.access import filtrar_prontuarios_com_vinculo
 
 from apps.prontuarios.models import (
     Prontuario,
@@ -40,18 +44,68 @@ class ProntuarioViewSet(
 
         paciente = serializer.validated_data["paciente"]
 
-        possui_consulta = paciente.consultas.filter(
-            profissional=profissional,
-            profissional__ativo=True,
-        ).exists()
+        possui_consulta_de_outro_profissional = (
+            paciente.consultas.filter(
+                profissional__ativo=True,
+            )
+            .exclude(profissional=profissional)
+            .exists()
+        )
 
-        if not possui_consulta:
+        if possui_consulta_de_outro_profissional:
             raise PermissionDenied(
-                "Só é possível criar prontuário para paciente com consulta "
-                "vinculada ao dentista autenticado."
+                "Não é possível criar prontuário para paciente vinculado "
+                "a outro profissional."
             )
 
         serializer.save()
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="disponiveis-para-evolucao",
+    )
+    def disponiveis_para_evolucao(self, request):
+        """
+        Lista somente prontuários identificados por consultas concluídas
+        do dentista autenticado. Não expõe dados clínicos do prontuário.
+        """
+        if request.user.tipo != "DENTISTA":
+            return Response([])
+
+        profissional = obter_profissional_ativo(request.user)
+
+        if not profissional:
+            raise PermissionDenied(
+                "É necessário possuir cadastro profissional ativo."
+            )
+
+        consultas = (
+            Consulta.objects.filter(
+                profissional=profissional,
+                profissional__ativo=True,
+                status="CONCLUIDA",
+                paciente__prontuario__isnull=False,
+            )
+            .select_related("paciente", "paciente__prontuario")
+            .order_by("-data", "-horario_inicio", "-id")
+        )
+
+        resultado = [
+            {
+                "prontuario": consulta.paciente.prontuario.id,
+                "paciente": consulta.paciente_id,
+                "paciente_nome": consulta.paciente.nome_completo,
+                "consulta": consulta.id,
+                "data": consulta.data.isoformat(),
+                "horario_inicio": consulta.horario_inicio.isoformat(),
+                "horario_fim": consulta.horario_fim.isoformat(),
+                "procedimento": consulta.procedimento,
+            }
+            for consulta in consultas
+        ]
+
+        return Response(resultado)
 
     def get_queryset(self):
         user = self.request.user
@@ -62,10 +116,14 @@ class ProntuarioViewSet(
             return queryset
 
         if user.tipo == "DENTISTA":
-            return queryset.filter(
-                paciente__consultas__profissional__usuario=user,
-                paciente__consultas__profissional__ativo=True,
-            ).distinct()
+            profissional = obter_profissional_ativo(user)
+            if not profissional:
+                return queryset.none()
+
+            return filtrar_prontuarios_com_vinculo(
+                queryset,
+                profissional,
+            )
 
         return queryset.none()
 

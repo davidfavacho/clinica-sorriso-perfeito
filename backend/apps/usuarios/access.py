@@ -48,7 +48,7 @@ def usuario_tem_permissao_clinica(
     if not getattr(usuario, "is_active", False):
         return False
 
-    if app_label not in {"prontuarios", "odontograma"}:
+    if app_label not in {"prontuarios", "odontograma", "documentacao_clinica"}:
         return False
 
     codename = f"{operacao}_{modelo}"
