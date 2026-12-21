@@ -1,9 +1,25 @@
 import json
+import hashlib
+import hmac
+import logging
+from datetime import timedelta
+from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.db import transaction
 from django.http import JsonResponse
+from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
 from django.views.decorators.http import require_GET, require_POST
+
+from .models import ControleSolicitacaoRecuperacao, Usuario
 
 from .services import (
     PERMISSOES_DISPONIVEIS,
@@ -181,4 +197,226 @@ def logout_view(request):
 
     return JsonResponse({
         "detail": "Sessão encerrada com sucesso."
+    })
+
+
+# Recuperação de senha
+logger_recuperacao = logging.getLogger("usuarios.recuperacao_senha")
+
+INTERVALO_RECUPERACAO_SEGUNDOS = 60
+
+
+def _hash_identificador_recuperacao(tipo, valor):
+    mensagem = f"{tipo}:{valor}".encode("utf-8")
+    chave = settings.SECRET_KEY.encode("utf-8")
+
+    return hmac.new(
+        chave,
+        mensagem,
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def _registrar_tentativa_recuperacao(tipo, valor):
+    """
+    Limita solicitações pelo identificador protegido.
+    Não armazena e-mail ou endereço IP em texto puro.
+    """
+
+    chave_hash = _hash_identificador_recuperacao(tipo, valor)
+    agora = timezone.now()
+
+    with transaction.atomic():
+        controle, criado = (
+            ControleSolicitacaoRecuperacao.objects.get_or_create(
+                chave_hash=chave_hash,
+            )
+        )
+
+        if not criado:
+            intervalo = agora - controle.solicitado_em
+
+            if intervalo < timedelta(
+                seconds=INTERVALO_RECUPERACAO_SEGUNDOS
+            ):
+                return False
+
+            controle.save(update_fields=["solicitado_em"])
+
+    return True
+
+
+def _enviar_email_recuperacao(usuario):
+    """
+    Envia o link de recuperação sem revelar a existência da conta.
+    """
+
+    url_base = settings.PASSWORD_RESET_FRONTEND_URL
+
+    if not url_base:
+        logger_recuperacao.warning(
+            "Recuperação não enviada: PASSWORD_RESET_FRONTEND_URL não configurada."
+        )
+        return
+
+    uid = urlsafe_base64_encode(force_bytes(usuario.pk))
+    token = default_token_generator.make_token(usuario)
+
+    separador = "&" if "?" in url_base else "?"
+    link = f"{url_base}{separador}{urlencode({'uid': uid, 'token': token})}"
+
+    mensagem = (
+        f"Olá, {usuario.get_full_name() or usuario.email}.\n\n"
+        "Recebemos uma solicitação para redefinir sua senha.\n\n"
+        f"Acesse o link abaixo para criar uma nova senha:\n{link}\n\n"
+        "Este link expira em 30 minutos e só pode ser utilizado uma vez.\n"
+        "Se você não solicitou a recuperação, ignore esta mensagem.\n\n"
+        "Clínica Sorriso Perfeito"
+    )
+
+    send_mail(
+        subject="Recuperação de senha — Clínica Sorriso Perfeito",
+        message=mensagem,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[usuario.email],
+        fail_silently=False,
+    )
+
+
+@require_POST
+@csrf_protect
+def password_reset_request_view(request):
+    try:
+        dados = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"detail": "Requisição inválida."},
+            status=400,
+        )
+
+    if not isinstance(dados, dict):
+        return JsonResponse(
+            {"detail": "Requisição inválida."},
+            status=400,
+        )
+
+    email = str(dados.get("email", "")).strip().lower()
+
+    if len(email) > 254:
+        email = email[:254]
+
+    ip = request.META.get("REMOTE_ADDR") or "desconhecido"
+
+    permitido_email = _registrar_tentativa_recuperacao(
+        "email",
+        email or "vazio",
+    )
+
+    permitido_ip = _registrar_tentativa_recuperacao(
+        "ip",
+        ip,
+    )
+
+    resposta = {
+        "detail": (
+            "Se houver uma conta ativa com esse e-mail, "
+            "você receberá instruções para redefinir sua senha."
+        )
+    }
+
+    if not email or not permitido_email or not permitido_ip:
+        return JsonResponse(resposta, status=200)
+
+    usuario = Usuario.objects.filter(
+        email__iexact=email,
+        is_active=True,
+    ).first()
+
+    if usuario is None:
+        return JsonResponse(resposta, status=200)
+
+    try:
+        _enviar_email_recuperacao(usuario)
+    except Exception:
+        logger_recuperacao.exception(
+            "Falha no envio de e-mail de recuperação."
+        )
+
+    return JsonResponse(resposta, status=200)
+
+
+@require_POST
+@csrf_protect
+def password_reset_confirm_view(request):
+    try:
+        dados = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"detail": "Requisição inválida."},
+            status=400,
+        )
+
+    if not isinstance(dados, dict):
+        return JsonResponse(
+            {"detail": "Requisição inválida."},
+            status=400,
+        )
+
+    uid = dados.get("uid", "")
+    token = dados.get("token", "")
+    nova_senha = dados.get("new_password", "")
+    confirmacao = dados.get("confirm_password", "")
+
+    if not all(
+        isinstance(valor, str) and valor
+        for valor in (uid, token, nova_senha, confirmacao)
+    ):
+        return JsonResponse(
+            {"detail": "Informe todos os campos."},
+            status=400,
+        )
+
+    if nova_senha != confirmacao:
+        return JsonResponse(
+            {"detail": "As senhas não coincidem."},
+            status=400,
+        )
+
+    try:
+        usuario_id = force_str(urlsafe_base64_decode(uid))
+        usuario = Usuario.objects.get(
+            pk=usuario_id,
+            is_active=True,
+        )
+    except (
+        TypeError,
+        ValueError,
+        OverflowError,
+        UnicodeDecodeError,
+        Usuario.DoesNotExist,
+    ):
+        return JsonResponse(
+            {"detail": "Link inválido ou expirado."},
+            status=400,
+        )
+
+    if not default_token_generator.check_token(usuario, token):
+        return JsonResponse(
+            {"detail": "Link inválido ou expirado."},
+            status=400,
+        )
+
+    try:
+        validate_password(nova_senha, user=usuario)
+    except ValidationError as erro:
+        return JsonResponse(
+            {"detail": erro.messages},
+            status=400,
+        )
+
+    usuario.set_password(nova_senha)
+    usuario.save(update_fields=["password"])
+
+    return JsonResponse({
+        "detail": "Senha redefinida com sucesso. Você já pode entrar."
     })

@@ -155,3 +155,30 @@ class HistoricoPermissaoUsuario(models.Model):
             f"{self.permissao.codename} - "
             f"{self.criado_em}"
         )
+
+
+class ControleSolicitacaoRecuperacao(models.Model):
+    """
+    Controla a frequência de solicitações de recuperação.
+    Armazena somente hashes dos identificadores, nunca e-mails
+    ou tokens de recuperação em texto puro.
+    """
+
+    chave_hash = models.CharField(
+        max_length=64,
+        primary_key=True,
+        verbose_name="Identificador protegido",
+    )
+
+    solicitado_em = models.DateTimeField(
+        auto_now=True,
+        verbose_name="Última solicitação",
+    )
+
+    class Meta:
+        db_table = "usuarios_controle_recuperacao"
+        verbose_name = "Controle de recuperação de senha"
+        verbose_name_plural = "Controles de recuperação de senha"
+
+    def __str__(self):
+        return "Controle de solicitação de recuperação"

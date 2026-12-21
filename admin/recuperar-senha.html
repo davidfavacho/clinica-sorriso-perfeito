@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#244b70">
+    <title>Recuperar senha | Clínica Sorriso Perfeito</title>
+
+    <link rel="stylesheet" href="assets/css/login.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+    <main class="login-container">
+        <section class="login-brand">
+            <div class="brand-content">
+                <div class="brand-logo" aria-hidden="true">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+
+                <span class="brand-subtitle">CLÍNICA ODONTOLÓGICA</span>
+                <h1>Clínica <span>Sorriso</span> Perfeito</h1>
+                <p>Cuidado, confiança e excelência em cada sorriso.</p>
+
+                <div class="brand-divider"></div>
+
+                <h2>Segurança para recuperar seu acesso.</h2>
+                <p class="brand-description">
+                    Solicite a recuperação da sua senha de acesso
+                    ao ambiente administrativo da clínica.
+                </p>
+            </div>
+
+            <div class="brand-footer">© Clínica Sorriso Perfeito</div>
+        </section>
+
+        <section class="login-content">
+            <div class="login-card">
+                <div class="mobile-logo">
+                    <i class="bi bi-heart-pulse" aria-hidden="true"></i>
+                    <span>Clínica Sorriso Perfeito</span>
+                </div>
+
+                <header class="login-heading">
+                    <span class="login-label">RECUPERAÇÃO DE ACESSO</span>
+                    <h2>Esqueceu sua senha?</h2>
+                    <p>
+                        Informe o e-mail cadastrado na clínica.
+                        Se houver uma conta ativa, enviaremos as instruções
+                        para redefinir sua senha.
+                    </p>
+                </header>
+
+                <div
+                    id="recoveryMessage"
+                    class="login-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                >
+                    <i id="recoveryMessageIcon" class="bi bi-info-circle" aria-hidden="true"></i>
+                    <span id="recoveryMessageText"></span>
+                </div>
+
+                <form id="recoveryForm" novalidate>
+                    <div class="form-group">
+                        <label for="email">E-mail cadastrado</label>
+
+                        <div class="input-wrapper">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Digite seu e-mail"
+                                autocomplete="email"
+                                maxlength="254"
+                                required
+                            >
+                        </div>
+
+                        <span id="emailError" class="field-error"></span>
+                    </div>
+
+                    <button type="submit" id="recoveryButton" class="btn-login">
+                        <span id="recoveryButtonText">Enviar instruções</span>
+                        <i id="recoveryButtonIcon" class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </form>
+
+                <a href="login.html" class="back-to-site recovery-back">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    Voltar para o login
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/recuperar-senha.js"></script>
+</body>
+</html>

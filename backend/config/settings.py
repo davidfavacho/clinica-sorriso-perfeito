@@ -22,6 +22,41 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG", default=False)
+
+# Recuperação segura de senha
+PASSWORD_RESET_TIMEOUT = 60 * 30  # 30 minutos
+
+PASSWORD_RESET_FRONTEND_URL = env(
+    "PASSWORD_RESET_FRONTEND_URL",
+    default=(
+        "http://127.0.0.1:5502/admin/redefinir-senha.html"
+        if DEBUG else ""
+    ),
+).strip()
+
+# Configuração de envio de e-mail.
+# Em desenvolvimento, as mensagens aparecem no terminal.
+EMAIL_HOST = env("EMAIL_HOST", default="").strip()
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="").strip()
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", default=False)
+
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default="Clínica Sorriso Perfeito <no-reply@localhost>",
+)
+
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default=(
+        "django.core.mail.backends.console.EmailBackend"
+        if DEBUG
+        else "django.core.mail.backends.smtp.EmailBackend"
+    ),
+).strip()
+
 ALLOWED_HOSTS = env.list(
     "ALLOWED_HOSTS",
     default=["127.0.0.1", "localhost"]
