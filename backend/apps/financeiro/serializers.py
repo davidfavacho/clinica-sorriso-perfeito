@@ -1,3 +1,4 @@
+from apps.notificacoes.services import agendar_notificacao_apos_commit
 
 from decimal import Decimal
 
@@ -516,6 +517,15 @@ class PagamentoSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 getattr(erro, "message_dict", erro.messages)
             )
+
+        agendar_notificacao_apos_commit(
+            tipo="PAGAMENTO",
+            titulo="Pagamento registrado",
+            mensagem="Um pagamento de paciente foi registrado.",
+            chave_unica=f"PAGAMENTO:{pagamento.pk}",
+            referencia_tipo="Pagamento",
+            referencia_id=pagamento.pk,
+        )
 
         return pagamento
 

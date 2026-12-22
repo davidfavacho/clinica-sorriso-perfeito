@@ -244,6 +244,10 @@ function initializeAdmin() {
 
     initializeUserDropdown();
 
+    initializeServiceCenter();
+
+    initializeNotifications();
+
     initializeLogout();
 
     initializeModal();
@@ -336,7 +340,7 @@ function initializeRoleNavigation() {
         ],
         caixa: null,
         relatorios: null,
-        configuracoes: null,
+        configuracoes: ["configuracoes.visualizar_configuracoes_clinica"],
         "site-institucional": ["site_institucional.view_conteudoinstitucional"],
         usuarios: ["usuarios.gerenciar_usuarios"],
         permissoes: ["usuarios.gerenciar_usuarios"],
@@ -363,10 +367,7 @@ function initializeRoleNavigation() {
                 window.AdminAuth?.possuiAlgumaPermissao(
                     Array.isArray(usuario?.permissoes) ? usuario.permissoes : []
                 );
-        } else if (
-            rota === "relatorios" ||
-            rota === "configuracoes"
-        ) {
+        } else if (rota === "relatorios") {
             autorizado = ehSuperusuario;
         } else if (
             Object.prototype.hasOwnProperty.call(permissoesRotas, rota)
@@ -682,6 +683,26 @@ function initializeSidebar() {
    08. MENU DO ADMINISTRADOR
 ============================================ */
 
+function fecharOutrosMenusCabecalho(menuAberto) {
+    if (menuAberto !== "usuario") {
+        document.getElementById("userDropdown")?.classList.remove("active");
+        document.getElementById("userMenuToggle")?.setAttribute("aria-expanded", "false");
+    }
+
+    if (menuAberto !== "atendimento") {
+        const painel = document.getElementById("serviceCenterPanel");
+        if (painel) painel.hidden = true;
+        document.getElementById("serviceCenterToggle")?.setAttribute("aria-expanded", "false");
+    }
+
+    if (menuAberto !== "notificacoes") {
+        const painel = document.getElementById("notificationsPanel");
+        if (painel) painel.hidden = true;
+        document.getElementById("notificationsToggle")?.setAttribute("aria-expanded", "false");
+    }
+}
+
+
 function initializeUserDropdown() {
 
     const userMenuToggle = document.getElementById("userMenuToggle");
@@ -725,6 +746,9 @@ function initializeUserDropdown() {
 
         event.stopPropagation();
 
+
+        const abrir = !userDropdown.classList.contains("active");
+        if (abrir) fecharOutrosMenusCabecalho("usuario");
         toggleDropdown();
 
     });
@@ -757,6 +781,7 @@ function initializeUserDropdown() {
 
         open: () => {
 
+            fecharOutrosMenusCabecalho("usuario");
             userDropdown.classList.add("active");
 
             userMenuToggle.setAttribute("aria-expanded", "true");
@@ -1072,3 +1097,573 @@ window.showAdminConfirmation = function(options = {}) {
     });
 
 };
+
+
+/* ============================================
+   NOTIFICAÇÕES DO ADMINISTRADOR
+============================================ */
+
+function initializeNotifications() {
+    const container = document.getElementById("headerNotifications");
+    const toggle = document.getElementById("notificationsToggle");
+    const painel = document.getElementById("notificationsPanel");
+    const badge = document.getElementById("notificationsCount");
+    const lista = document.getElementById("notificationsList");
+    const subtitulo = document.getElementById("notificationsSubtitle");
+    const marcarTodas = document.getElementById("notificationsMarkAll");
+
+    if (
+        !container ||
+        !toggle ||
+        !painel ||
+        !badge ||
+        !lista ||
+        !subtitulo ||
+        !marcarTodas ||
+        !window.AdminAuth
+    ) {
+        return;
+    }
+
+    let consultaEmAndamento = false;
+    let acaoEmAndamento = false;
+
+    function fecharPainel() {
+        painel.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+    }
+
+    function atualizarContagem(total) {
+        const quantidade = Math.max(0, Number(total) || 0);
+
+        badge.textContent = quantidade > 99
+            ? "99+"
+            : String(quantidade);
+
+        badge.hidden = quantidade === 0;
+
+        toggle.setAttribute(
+            "aria-label",
+            quantidade > 0
+                ? `Notificações: ${quantidade} não lidas`
+                : "Abrir notificações"
+        );
+
+        subtitulo.textContent = quantidade > 0
+            ? `${quantidade} não lida(s)`
+            : "Você está em dia";
+    }
+
+    function mostrarMensagem(mensagem, classe = "") {
+        lista.replaceChildren();
+
+        const texto = document.createElement("p");
+        texto.className = `notifications-message ${classe}`.trim();
+        texto.textContent = mensagem;
+
+        lista.appendChild(texto);
+    }
+
+    function formatarData(valor) {
+        if (!valor) {
+            return "";
+        }
+
+        const data = new Date(valor);
+
+        if (Number.isNaN(data.getTime())) {
+            return "";
+        }
+
+        return new Intl.DateTimeFormat("pt-BR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        }).format(data);
+    }
+
+    function criarItem(notificacao) {
+        const item = document.createElement("article");
+        item.className = "notification-item";
+
+        if (!notificacao.lida) {
+            item.classList.add("is-unread");
+        }
+
+        const indicador = document.createElement("span");
+        indicador.className = "notification-item-indicator";
+        indicador.setAttribute("aria-hidden", "true");
+
+        const conteudo = document.createElement("div");
+        conteudo.className = "notification-item-content";
+
+        const titulo = document.createElement("strong");
+        titulo.className = "notification-item-title";
+        titulo.textContent = notificacao.titulo || "Notificação";
+
+        const mensagem = document.createElement("p");
+        mensagem.className = "notification-item-message";
+        mensagem.textContent = notificacao.mensagem || "";
+
+        const data = document.createElement("time");
+        data.className = "notification-item-date";
+        data.textContent = formatarData(notificacao.criada_em);
+
+        if (notificacao.criada_em) {
+            data.dateTime = notificacao.criada_em;
+        }
+
+        conteudo.append(titulo, mensagem, data);
+
+        item.append(indicador, conteudo);
+
+        if (!notificacao.lida) {
+            const acao = document.createElement("button");
+            acao.type = "button";
+            acao.className = "notification-item-action";
+            acao.textContent = "Marcar como lida";
+            acao.dataset.notificationId = String(notificacao.id);
+            acao.setAttribute(
+                "aria-label",
+                `Marcar como lida: ${notificacao.titulo || "Notificação"}`
+            );
+
+            item.appendChild(acao);
+        } else {
+            const estado = document.createElement("span");
+            estado.className = "notification-item-read";
+            estado.textContent = "Lida";
+            item.appendChild(estado);
+        }
+
+        return item;
+    }
+
+    async function atualizarContagemServidor() {
+        const dados = await window.AdminAuth.requisicaoAPI(
+            "/notificacoes/nao-lidas/"
+        );
+
+        atualizarContagem(dados?.nao_lidas);
+    }
+
+    async function carregarNotificacoes() {
+        if (consultaEmAndamento) {
+            return;
+        }
+
+        consultaEmAndamento = true;
+        lista.setAttribute("aria-busy", "true");
+
+        try {
+            const [dados, contagem] = await Promise.all([
+                window.AdminAuth.requisicaoAPI("/notificacoes/"),
+                window.AdminAuth.requisicaoAPI("/notificacoes/nao-lidas/")
+            ]);
+
+            const notificacoes = Array.isArray(dados?.resultados)
+                ? dados.resultados
+                : [];
+
+            atualizarContagem(contagem?.nao_lidas);
+
+            lista.replaceChildren();
+
+            if (notificacoes.length === 0) {
+                mostrarMensagem("Nenhuma notificação registrada.");
+            } else {
+                notificacoes.forEach((notificacao) => {
+                    lista.appendChild(criarItem(notificacao));
+                });
+            }
+
+            const existemNaoLidas = notificacoes.some(
+                notificacao => !notificacao.lida
+            );
+
+            marcarTodas.hidden = !existemNaoLidas;
+
+        } catch (erro) {
+            console.error(
+                "Falha ao carregar notificações:",
+                erro
+            );
+
+            mostrarMensagem(
+                "Não foi possível carregar as notificações. Tente novamente.",
+                "is-error"
+            );
+
+        } finally {
+            consultaEmAndamento = false;
+            lista.setAttribute("aria-busy", "false");
+        }
+    }
+
+    toggle.addEventListener("click", async (event) => {
+        event.stopPropagation();
+
+        const abrir = painel.hidden;
+
+        if (abrir) fecharOutrosMenusCabecalho("notificacoes");
+        painel.hidden = !abrir;
+        toggle.setAttribute("aria-expanded", String(abrir));
+
+        if (abrir) {
+            await carregarNotificacoes();
+        }
+    });
+
+    painel.addEventListener("click", (event) => {
+        event.stopPropagation();
+    });
+
+    lista.addEventListener("click", async (event) => {
+        const botao = event.target.closest(
+            "[data-notification-id]"
+        );
+
+        if (!botao || acaoEmAndamento) {
+            return;
+        }
+
+        const id = botao.dataset.notificationId;
+
+        if (!id) {
+            return;
+        }
+
+        acaoEmAndamento = true;
+        botao.disabled = true;
+
+        try {
+            await window.AdminAuth.requisicaoAPI(
+                `/notificacoes/${encodeURIComponent(id)}/marcar-lida/`,
+                { method: "PATCH" }
+            );
+
+            await carregarNotificacoes();
+
+        } catch (erro) {
+            console.error(
+                "Falha ao marcar notificação como lida:",
+                erro
+            );
+
+            botao.disabled = false;
+            mostrarMensagem(
+                "Não foi possível atualizar a notificação. Tente novamente.",
+                "is-error"
+            );
+
+        } finally {
+            acaoEmAndamento = false;
+        }
+    });
+
+    marcarTodas.addEventListener("click", async () => {
+        if (acaoEmAndamento) {
+            return;
+        }
+
+        acaoEmAndamento = true;
+        marcarTodas.disabled = true;
+
+        try {
+            await window.AdminAuth.requisicaoAPI(
+                "/notificacoes/marcar-todas-lidas/",
+                { method: "POST" }
+            );
+
+            await carregarNotificacoes();
+
+        } catch (erro) {
+            console.error(
+                "Falha ao marcar todas as notificações como lidas:",
+                erro
+            );
+
+            mostrarMensagem(
+                "Não foi possível atualizar as notificações. Tente novamente.",
+                "is-error"
+            );
+
+        } finally {
+            acaoEmAndamento = false;
+            marcarTodas.disabled = false;
+        }
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!container.contains(event.target)) {
+            fecharPainel();
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            fecharPainel();
+        }
+    });
+
+    atualizarContagemServidor().catch((erro) => {
+        console.error(
+            "Falha ao consultar contador de notificações:",
+            erro
+        );
+    });
+
+    window.setInterval(() => {
+        atualizarContagemServidor().catch((erro) => {
+            console.error(
+                "Falha ao atualizar contador de notificações:",
+                erro
+            );
+        });
+    }, 60000);
+}
+
+
+/* ============================================
+   CENTRAL DE ATENDIMENTO
+   Indicadores reais consultados no dashboard
+============================================ */
+
+function initializeServiceCenter() {
+    const container = document.getElementById("headerServiceCenter");
+    const toggle = document.getElementById("serviceCenterToggle");
+    const painel = document.getElementById("serviceCenterPanel");
+    const resumo = document.getElementById("serviceCenterSummary");
+    const badge = document.getElementById("serviceCenterCount");
+
+    const linkSolicitacoes = document.getElementById(
+        "serviceCenterSolicitationsLink"
+    );
+    const linkAgenda = document.getElementById(
+        "serviceCenterAgendaLink"
+    );
+
+    if (
+        !container ||
+        !toggle ||
+        !painel ||
+        !resumo ||
+        !badge ||
+        !window.AdminAuth
+    ) {
+        return;
+    }
+
+    function configurarLink(link, routeName) {
+        const routeFile = ADMIN_ROUTES[routeName];
+
+        if (!routeFile) {
+            link.hidden = true;
+            return;
+        }
+
+        const routeURL = new URL(
+            routeFile,
+            window.location.origin + ADMIN_BASE_PATH
+        );
+
+        link.href = routeURL.pathname;
+    }
+
+    configurarLink(linkSolicitacoes, "solicitacoes");
+    configurarLink(linkAgenda, "agenda");
+
+    let consultaEmAndamento = false;
+
+    function fecharPainel() {
+        painel.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+    }
+
+    function criarIndicador(rotulo, valor, classe = "") {
+        const item = document.createElement("div");
+        item.className = `service-center-metric ${classe}`.trim();
+
+        const numero = document.createElement("strong");
+        numero.textContent = String(valor);
+
+        const texto = document.createElement("span");
+        texto.textContent = rotulo;
+
+        item.append(numero, texto);
+        return item;
+    }
+
+    function atualizarBadge(total) {
+        const quantidade = Math.max(0, Number(total) || 0);
+
+        badge.textContent = quantidade > 99
+            ? "99+"
+            : String(quantidade);
+
+        badge.hidden = quantidade === 0;
+
+        toggle.setAttribute(
+            "aria-label",
+            quantidade > 0
+                ? `Central de Atendimento: ${quantidade} pendências`
+                : "Central de Atendimento: nenhuma pendência"
+        );
+    }
+
+    function mostrarErro() {
+        resumo.replaceChildren();
+
+        const mensagem = document.createElement("p");
+        mensagem.className = "service-center-message service-center-error";
+        mensagem.textContent =
+            "Não foi possível consultar os indicadores. Tente novamente.";
+
+        resumo.appendChild(mensagem);
+    }
+
+    async function carregarIndicadores() {
+        if (consultaEmAndamento) {
+            return;
+        }
+
+        consultaEmAndamento = true;
+
+        try {
+            const dados = await window.AdminAuth.requisicaoAPI(
+                "/dashboard/"
+            );
+
+            const solicitacoes = dados?.solicitacoes;
+            const agenda = dados?.agenda;
+
+            const acessoSolicitacoes = solicitacoes?.acesso === true;
+            const acessoAgenda = agenda?.acesso === true;
+
+            if (!acessoSolicitacoes && !acessoAgenda) {
+                container.hidden = true;
+                return;
+            }
+
+            container.hidden = false;
+            resumo.replaceChildren();
+
+            let totalPendencias = 0;
+
+            if (acessoSolicitacoes) {
+                const pendentes = Number(solicitacoes.pendentes) || 0;
+                const emContato = Number(solicitacoes.em_contato) || 0;
+
+                totalPendencias = pendentes + emContato;
+
+                const secao = document.createElement("section");
+                secao.className = "service-center-section";
+
+                const titulo = document.createElement("h3");
+                titulo.textContent = "Solicitações";
+                secao.appendChild(titulo);
+
+                const grade = document.createElement("div");
+                grade.className = "service-center-grid";
+
+                grade.append(
+                    criarIndicador(
+                        "Pendentes",
+                        pendentes,
+                        pendentes > 0 ? "is-pending" : ""
+                    ),
+                    criarIndicador("Em contato", emContato)
+                );
+
+                secao.appendChild(grade);
+                resumo.appendChild(secao);
+
+                linkSolicitacoes.hidden = false;
+            } else {
+                linkSolicitacoes.hidden = true;
+            }
+
+            if (acessoAgenda) {
+                const totalHoje = Number(agenda.total_hoje) || 0;
+
+                const secao = document.createElement("section");
+                secao.className = "service-center-section";
+
+                const titulo = document.createElement("h3");
+                titulo.textContent = "Agenda de hoje";
+                secao.appendChild(titulo);
+
+                const grade = document.createElement("div");
+                grade.className = "service-center-grid";
+
+                grade.appendChild(
+                    criarIndicador("Consultas do dia", totalHoje)
+                );
+
+                secao.appendChild(grade);
+                resumo.appendChild(secao);
+
+                linkAgenda.hidden = false;
+            } else {
+                linkAgenda.hidden = true;
+            }
+
+            atualizarBadge(totalPendencias);
+
+            if (totalPendencias === 0 && acessoSolicitacoes) {
+                const mensagem = document.createElement("p");
+                mensagem.className = "service-center-message";
+                mensagem.textContent =
+                    "Não há solicitações aguardando atendimento.";
+                resumo.appendChild(mensagem);
+            }
+
+        } catch (erro) {
+            console.error(
+                "Falha ao carregar a Central de Atendimento:",
+                erro
+            );
+
+            mostrarErro();
+
+        } finally {
+            consultaEmAndamento = false;
+        }
+    }
+
+    toggle.addEventListener("click", async (event) => {
+        event.stopPropagation();
+
+        const abrir = painel.hidden;
+
+        if (abrir) fecharOutrosMenusCabecalho("atendimento");
+        painel.hidden = !abrir;
+        toggle.setAttribute("aria-expanded", String(abrir));
+
+        if (abrir) {
+            await carregarIndicadores();
+        }
+    });
+
+    painel.addEventListener("click", event => {
+        event.stopPropagation();
+    });
+
+    document.addEventListener("click", event => {
+        if (!container.contains(event.target)) {
+            fecharPainel();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            fecharPainel();
+        }
+    });
+
+    carregarIndicadores();
+
+    window.setInterval(carregarIndicadores, 60000);
+}

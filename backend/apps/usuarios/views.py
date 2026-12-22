@@ -25,6 +25,7 @@ from .services import (
     PERMISSOES_DISPONIVEIS,
     PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA,
     PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL,
+    PERMISSOES_ESPECIAIS_CONFIGURACOES,
 )
 
 
@@ -134,6 +135,14 @@ def _obter_permissoes_individuais(usuario):
             modelo,
             codename,
         ) in PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL:
+            resultado.append(f"{app}.{codename}")
+            continue
+
+        if (
+            app,
+            modelo,
+            codename,
+        ) in PERMISSOES_ESPECIAIS_CONFIGURACOES:
             resultado.append(f"{app}.{codename}")
             continue
 

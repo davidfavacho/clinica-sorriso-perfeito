@@ -726,3 +726,31 @@ input {
     }
 
 }
+
+
+/* RECUPERAÇÃO DE SENHA */
+.forgot-password-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -12px;
+    margin-bottom: 22px;
+}
+
+.forgot-password-link {
+    color: var(--primary-blue);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.forgot-password-link:hover {
+    color: var(--dark-blue);
+    text-decoration: underline;
+}
+
+.recovery-back {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+}

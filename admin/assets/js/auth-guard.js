@@ -239,6 +239,7 @@
             const permissoesIndividuaisPaginas = {
                 "pages/configuracoes/usuarios.html": "usuarios.gerenciar_usuarios",
                 "pages/configuracoes/permissoes.html": "usuarios.gerenciar_usuarios",
+                "pages/configuracoes/configuracoes.html": "configuracoes.visualizar_configuracoes_clinica",
                 "pages/site-institucional/conteudos.html": "site_institucional.view_conteudoinstitucional",
 
                 "pages/pacientes/pacientes.html": "pacientes.view_paciente",
@@ -312,8 +313,7 @@
                     return false;
                 }
             } else if (
-                contexto.pagina === "pages/relatorios/relatorios.html" ||
-                contexto.pagina === "pages/configuracoes/configuracoes.html"
+                contexto.pagina === "pages/relatorios/relatorios.html"
             ) {
                 if (!ehSuperusuario) {
                     mostrarAcessoNegado(contexto.basePath);

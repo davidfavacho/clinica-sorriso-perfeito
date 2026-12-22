@@ -265,8 +265,8 @@ class ProfissionalAPITests(APITestCase):
 
         self.profissional.refresh_from_db()
         self.assertIsNone(self.profissional.usuario)
-        self.assertIsNone(response.data["usuario"])
-        self.assertIsNone(response.data["usuario_email"])
+        self.assertNotIn("usuario", response.data)
+        self.assertNotIn("usuario_email", response.data)
 
 
 

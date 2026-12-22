@@ -2,6 +2,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.db.models import (
+    Count,
     DecimalField,
     F,
     OuterRef,
@@ -19,8 +20,10 @@ from rest_framework.views import APIView
 from apps.agenda.models import Consulta
 from apps.financeiro.models import EstornoPagamento, Pagamento
 from apps.pacientes.models import Paciente
+from apps.prontuarios.access import evolucoes_validas_do_profissional
 from apps.profissionais.access import obter_profissional_ativo
 from apps.profissionais.models import Profissional
+from apps.solicitacoes.models import SolicitacaoAgendamento
 from apps.usuarios.access import usuario_tem_permissao_individual
 
 
@@ -71,11 +74,9 @@ class DashboardPrincipalView(APIView):
         hoje = timezone.now().astimezone(FUSO_CLINICA).date()
 
         # PACIENTES: reproduz o escopo do PacienteViewSet.
-        if usuario.is_superuser:
-            acesso_pacientes = True
-            pacientes = Paciente.objects.all()
-
-        elif usuario.tipo == "DENTISTA":
+        # A restrição clínica do dentista prevalece inclusive
+        # quando ele também é superusuário.
+        if usuario.tipo == "DENTISTA":
             profissional = obter_profissional_ativo(usuario)
             acesso_pacientes = bool(
                 profissional
@@ -86,10 +87,18 @@ class DashboardPrincipalView(APIView):
             pacientes = Paciente.objects.none()
 
             if acesso_pacientes:
+                pacientes_validos = (
+                    evolucoes_validas_do_profissional(profissional)
+                    .values_list("prontuario__paciente_id", flat=True)
+                )
                 pacientes = Paciente.objects.filter(
                     ativo=True,
-                    consultas__profissional=profissional,
+                    id__in=pacientes_validos,
                 ).distinct()
+
+        elif usuario.is_superuser:
+            acesso_pacientes = True
+            pacientes = Paciente.objects.all()
 
         else:
             acesso_pacientes = possui_permissao_direta(
@@ -172,6 +181,50 @@ class DashboardPrincipalView(APIView):
             for consulta in consultas_hoje
         ]
 
+        # SOLICITAÇÕES: acesso restrito a ADMIN/RECEP com
+        # permissão individual explícita. Não aplicar bypass de superusuário.
+        acesso_solicitacoes = (
+            usuario.tipo in {"ADMIN", "RECEP"}
+            and usuario.user_permissions.filter(
+                content_type__app_label="solicitacoes",
+                content_type__model="solicitacaoagendamento",
+                codename="view_solicitacaoagendamento",
+            ).exists()
+        )
+
+        totais_solicitacoes = {
+            "pendentes": None,
+            "em_contato": None,
+            "confirmadas": None,
+            "recusadas": None,
+            "total": None,
+        }
+
+        if acesso_solicitacoes:
+            contagens = {
+                item["status"]: item["total"]
+                for item in (
+                    SolicitacaoAgendamento.objects
+                    .values("status")
+                    .annotate(total=Count("id"))
+                )
+            }
+
+            pendentes = contagens.get("PENDENTE", 0)
+            em_contato = contagens.get("EM_CONTATO", 0)
+            confirmadas = contagens.get("CONFIRMADA", 0)
+            recusadas = contagens.get("RECUSADA", 0)
+
+            totais_solicitacoes = {
+                "pendentes": pendentes,
+                "em_contato": em_contato,
+                "confirmadas": confirmadas,
+                "recusadas": recusadas,
+                "total": (
+                    pendentes + em_contato + confirmadas + recusadas
+                ),
+            }
+
         # FINANCEIRO: total histórico líquido dos estornos.
         acesso_financeiro = (
             usuario.is_superuser
@@ -244,5 +297,9 @@ class DashboardPrincipalView(APIView):
                 "acesso": acesso_financeiro,
                 "pagamentos_liquidos": total_pagamentos,
                 "quantidade_registros": quantidade_pagamentos,
+            },
+            "solicitacoes": {
+                "acesso": acesso_solicitacoes,
+                **totais_solicitacoes,
             },
         })

@@ -1,4 +1,5 @@
 from django.db import transaction
+from apps.notificacoes.services import agendar_notificacao_apos_commit
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -98,6 +99,19 @@ class ConsultaViewSet(viewsets.ModelViewSet):
                 valores_novos=valores_novos,
             )
 
+            agendar_notificacao_apos_commit(
+                tipo="AGENDAMENTO",
+                titulo="Novo agendamento",
+                mensagem=(
+                    f"Uma nova consulta foi agendada para "
+                    f"{consulta.data.strftime('%d/%m/%Y')} "
+                    f"às {consulta.horario_inicio.strftime('%H:%M')}."
+                ),
+                chave_unica=f"AGENDAMENTO:CONSULTA:{consulta.pk}",
+                referencia_tipo="Consulta",
+                referencia_id=consulta.pk,
+            )
+
     def perform_update(self, serializer):
 
         with transaction.atomic():
@@ -192,6 +206,15 @@ class ConsultaViewSet(viewsets.ModelViewSet):
                 valores_novos={
                     "status": valores_novos["status"]
                 },
+            )
+
+            agendar_notificacao_apos_commit(
+                tipo="CANCELAMENTO",
+                titulo="Consulta cancelada",
+                mensagem="Uma consulta agendada foi cancelada.",
+                chave_unica=f"CANCELAMENTO:CONSULTA:{cancelamento.pk}",
+                referencia_tipo="CancelamentoConsulta",
+                referencia_id=cancelamento.pk,
             )
 
         return Response(

@@ -1172,6 +1172,7 @@
                                 </h2>
 
                                 <p>Selecione quais eventos devem gerar notificações.</p>
+                                <p>As notificações internas são exibidas no painel administrativo para os usuários autorizados. O envio de e-mails e mensagens depende de integrações específicas.</p>
                             </div>
 
                             <div class="settings-card-body">
@@ -1240,9 +1241,9 @@
 
                             <div>
                                 <strong>Importante:</strong>
-                                as preferências de notificação são apenas configurações
-                                locais. O envio real de e-mails, mensagens ou notificações
-                                dependerá de serviços e integrações no backend.
+                                as preferências de notificação são armazenadas no servidor.
+                                O envio efetivo de e-mails, mensagens ou notificações
+                                ainda depende de serviços e integrações específicos.
                             </div>
 
                         </div>
@@ -1270,6 +1271,20 @@
 
                     </form>
 
+                    <section class="settings-card" id="historySection" hidden style="margin-top: 24px;">
+                        <div class="settings-card-header">
+                            <h2>
+                                <i class="bi bi-clock-history text-primary me-2"></i>
+                                Histórico de configurações
+                            </h2>
+                            <p>Consulte alterações e restaure versões anteriores.</p>
+                        </div>
+                        <div class="settings-card-body">
+                            <div id="historyMessage" role="status" aria-live="polite"></div>
+                            <div id="historyList"></div>
+                        </div>
+                    </section>
+
                 </div>
 
             </div>
@@ -1290,21 +1305,39 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
-            if (!(await window.AdminAuth.aguardarAutenticacao())) return;
+    "use strict";
 
-    // =========================================
-    // 1. CONFIGURAÇÕES
-    // =========================================
+    const auth = window.AdminAuth;
 
-    const STORAGE_KEY = "clinica_configuracoes";
+    if (!auth || !(await auth.aguardarAutenticacao())) return;
+
+    const podeVisualizar = auth.possuiPermissao(
+        "configuracoes.visualizar_configuracoes_clinica"
+    );
+
+    if (!podeVisualizar) {
+        alert("Você não possui permissão para visualizar as configurações.");
+        return;
+    }
 
     const form = document.getElementById("settingsForm");
-
     const feedback = document.getElementById("saveFeedback");
+    const historySection = document.getElementById("historySection");
+    const historyList = document.getElementById("historyList");
+    const historyMessage = document.getElementById("historyMessage");
+    const resetButton = document.getElementById("resetBtn");
+    const saveButton = form.querySelector('button[type="submit"]');
 
-    // =========================================
-    // 2. CONFIGURAÇÕES PADRÃO
-    // =========================================
+    const PERMISSOES = {
+        visualizar: "configuracoes.visualizar_configuracoes_clinica",
+        alterar: "configuracoes.alterar_configuracoes_clinica",
+        restaurar: "configuracoes.restaurar_configuracoes_clinica",
+        historico: "configuracoes.visualizar_historico_configuracoes_clinica"
+    };
+
+    const podeAlterar = auth.possuiPermissao(PERMISSOES.alterar);
+    const podeRestaurar = auth.possuiPermissao(PERMISSOES.restaurar);
+    const podeConsultarHistorico = auth.possuiPermissao(PERMISSOES.historico);
 
     const DEFAULT_SETTINGS = {
         clinicName: "Clínica Sorriso Perfeito",
@@ -1312,12 +1345,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         clinicResponsible: "",
         clinicLogo: "",
         clinicDescription: "",
-
         clinicPhone: "",
         clinicWhatsapp: "",
         clinicEmail: "",
         clinicWebsite: "",
-
         addressZip: "",
         addressStreet: "",
         addressNumber: "",
@@ -1325,278 +1356,395 @@ document.addEventListener("DOMContentLoaded", async () => {
         addressNeighborhood: "",
         addressCity: "",
         addressState: "",
-
         timezone: "America/Belem",
-
         segunda_open: "08:00",
         segunda_close: "18:00",
         segunda_closed: false,
-
         terca_open: "08:00",
         terca_close: "18:00",
         terca_closed: false,
-
         quarta_open: "08:00",
         quarta_close: "18:00",
         quarta_closed: false,
-
         quinta_open: "08:00",
         quinta_close: "18:00",
         quinta_closed: false,
-
         sexta_open: "08:00",
         sexta_close: "18:00",
         sexta_closed: false,
-
         sabado_open: "08:00",
         sabado_close: "12:00",
         sabado_closed: false,
-
         domingo_open: "08:00",
         domingo_close: "12:00",
         domingo_closed: true,
-
         appointmentDuration: "60",
         appointmentInterval: "10",
         advanceDays: "30",
         cancellationHours: "24",
-
         allowOverlap: false,
         requireConfirmation: true,
-
         notifyNewAppointment: true,
         notifyCancelled: true,
         notifyPayments: false,
         notifyExpenses: true
     };
 
-    // =========================================
-    // 3. COLETAR FORMULÁRIO
-    // =========================================
-
-    function collectSettings() {
-
-        const settings = {};
-
-        Object.keys(DEFAULT_SETTINGS).forEach(key => {
-
-            const field = document.getElementById(key);
-
-            if (!field) return;
-
-            settings[key] = field.type === "checkbox"
-                ? field.checked
-                : field.value.trim();
-
-        });
-
-        return settings;
+    function obterCampo(key) {
+        return document.getElementById(key) || form.elements.namedItem(key);
     }
 
-    // =========================================
-    // 4. PREENCHER FORMULÁRIO
-    // =========================================
+    function mostrarFeedback(mensagem, erro = false) {
+        feedback.textContent = mensagem;
+        feedback.style.display = "flex";
+        feedback.style.color = erro ? "#b91c1c" : "#15803d";
+    }
 
-    function populateForm(settings) {
+    function mostrarErro(mensagem) {
+        console.error(mensagem);
+        mostrarFeedback(mensagem, true);
+    }
 
-        Object.keys(DEFAULT_SETTINGS).forEach(key => {
+    function coletarConfiguracoes() {
+        const dados = {};
 
-            const field = document.getElementById(key);
+        for (const key of Object.keys(DEFAULT_SETTINGS)) {
+            const field = obterCampo(key);
 
-            if (!field) return;
+            if (!field) {
+                console.warn("Campo não encontrado:", key);
+                continue;
+            }
 
-            const value = settings[key] ?? DEFAULT_SETTINGS[key];
+            dados[key] = field.type === "checkbox"
+                ? field.checked
+                : field.value.trim();
+        }
+
+        return dados;
+    }
+
+    function preencherFormulario(settings) {
+        const dados = {
+            ...DEFAULT_SETTINGS,
+            ...(settings && typeof settings === "object" && !Array.isArray(settings)
+                ? settings
+                : {})
+        };
+
+        for (const key of Object.keys(DEFAULT_SETTINGS)) {
+            const field = obterCampo(key);
+
+            if (!field) continue;
+
+            const value = dados[key] ?? DEFAULT_SETTINGS[key];
 
             if (field.type === "checkbox") {
                 field.checked = Boolean(value);
             } else {
-                field.value = value;
+                field.value = String(value);
             }
-
-        });
-
-        updateClinicPreview();
-        updateScheduleFields();
-    }
-
-    // =========================================
-    // 5. CARREGAR CONFIGURAÇÕES
-    // =========================================
-
-    function loadSettings() {
-
-        try {
-
-            const saved = localStorage.getItem(STORAGE_KEY);
-
-            if (!saved) {
-
-                populateForm(DEFAULT_SETTINGS);
-
-                return;
-            }
-
-            const parsed = JSON.parse(saved);
-
-            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-                throw new Error("Formato inválido das configurações.");
-            }
-
-            const settings = {
-                ...DEFAULT_SETTINGS,
-                ...parsed
-            };
-
-            populateForm(settings);
-
-        } catch (error) {
-
-            console.error("Erro ao carregar configurações:", error);
-
-            populateForm(DEFAULT_SETTINGS);
-
-            alert("Não foi possível carregar as configurações salvas.");
-
         }
 
+        atualizarPreview();
+        atualizarCamposHorario();
     }
 
-    // =========================================
-    // 6. SALVAR CONFIGURAÇÕES
-    // =========================================
-
-    function saveSettings(settings) {
-
-        try {
-
-            localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(settings)
-            );
-
-            return true;
-
-        } catch (error) {
-
-            console.error("Erro ao salvar configurações:", error);
-
-            alert("Não foi possível salvar as configurações no navegador.");
-
-            return false;
-        }
-
-    }
-
-    // =========================================
-    // 7. PRÉ-VISUALIZAÇÃO DA CLÍNICA
-    // =========================================
-
-    function updateClinicPreview() {
-
-        const name = document.getElementById("clinicName").value.trim()
+    function atualizarPreview() {
+        const nome = document.getElementById("clinicName").value.trim()
             || "Clínica Sorriso Perfeito";
 
         const logo = document.getElementById("clinicLogo").value.trim();
-
-        document.getElementById("previewName").textContent = name;
-
+        const nomePreview = document.getElementById("previewName");
         const preview = document.getElementById("logoPreview");
 
-        preview.innerHTML = "";
+        nomePreview.textContent = nome;
+        preview.replaceChildren();
 
-        if (logo) {
-
-            const image = document.createElement("img");
-
-            image.alt = "Logotipo da clínica";
-
-            image.referrerPolicy = "no-referrer";
-
-            image.onerror = () => {
-                preview.innerHTML = '<i class="bi bi-heart-pulse"></i>';
-            };
-
-            image.src = logo;
-
-            preview.appendChild(image);
-
-        } else {
-
-            preview.innerHTML = '<i class="bi bi-heart-pulse"></i>';
-
+        if (!logo) {
+            const icon = document.createElement("i");
+            icon.className = "bi bi-heart-pulse";
+            preview.appendChild(icon);
+            return;
         }
 
+        const image = document.createElement("img");
+        image.alt = "Logotipo da clínica";
+        image.referrerPolicy = "no-referrer";
+
+        image.onerror = () => {
+            preview.replaceChildren();
+            const icon = document.createElement("i");
+            icon.className = "bi bi-heart-pulse";
+            preview.appendChild(icon);
+        };
+
+        image.src = logo;
+        preview.appendChild(image);
+    }
+
+    function atualizarCamposHorario() {
+        document.querySelectorAll(".schedule-row").forEach(row => {
+            const fechado = row.querySelector(".day-closed");
+            if (!fechado) return;
+
+            row.querySelectorAll('input[type="time"]').forEach(input => {
+                input.disabled = fechado.checked || !podeAlterar;
+            });
+        });
+    }
+
+    function aplicarPermissoes() {
+        form.querySelectorAll("input, select, textarea").forEach(field => {
+            field.disabled = !podeAlterar;
+        });
+
+        saveButton.hidden = !podeAlterar;
+        resetButton.hidden = !podeAlterar;
+
+        if (podeConsultarHistorico) {
+            historySection.hidden = false;
+            historySection.style.display = "block";
+        } else {
+            historySection.hidden = true;
+            historySection.style.display = "none";
+        }
+
+        atualizarCamposHorario();
+    }
+
+    async function carregarConfiguracoes() {
+        const resposta = await auth.requisicaoAPI("configuracoes/");
+        const configuracao = resposta?.configuracao;
+
+        preencherFormulario(configuracao?.dados || DEFAULT_SETTINGS);
+
+        if (configuracao) {
+            console.info(
+                "Configurações carregadas. Revisão:",
+                configuracao.revisao
+            );
+        } else {
+            console.info("Ainda não existe configuração gravada no servidor.");
+        }
+    }
+
+    function validarHorarios(dados) {
+        const dias = [
+            "segunda", "terca", "quarta", "quinta",
+            "sexta", "sabado", "domingo"
+        ];
+
+        for (const dia of dias) {
+            if (dados[`${dia}_closed`]) continue;
+
+            const abertura = dados[`${dia}_open`];
+            const fechamento = dados[`${dia}_close`];
+
+            if (!abertura || !fechamento || abertura >= fechamento) {
+                alert(
+                    `Verifique os horários de ${dia}. O fechamento deve ser posterior à abertura.`
+                );
+
+                document.querySelector(`[data-day="${dia}"]`)
+                    ?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    async function salvarConfiguracoes(dados, motivo) {
+        const resposta = await auth.requisicaoAPI("configuracoes/", {
+            method: "PUT",
+            body: {
+                dados,
+                motivo
+            }
+        });
+
+        preencherFormulario(resposta.configuracao?.dados || dados);
+        mostrarFeedback(
+            resposta.mensagem || "Configurações salvas com sucesso."
+        );
+
+        if (podeConsultarHistorico) {
+            await carregarHistorico();
+        }
+
+        return resposta;
+    }
+
+    function formatarData(valor) {
+        if (!valor) return "Data não informada";
+
+        const data = new Date(valor);
+
+        if (Number.isNaN(data.getTime())) return "Data inválida";
+
+        return data.toLocaleString("pt-BR");
+    }
+
+    function adicionarTexto(parent, tag, texto, classe = "") {
+        const elemento = document.createElement(tag);
+        elemento.textContent = texto ?? "";
+
+        if (classe) elemento.className = classe;
+
+        parent.appendChild(elemento);
+        return elemento;
+    }
+
+    function renderizarHistorico(registros) {
+        historyList.replaceChildren();
+
+        if (!Array.isArray(registros) || registros.length === 0) {
+            adicionarTexto(
+                historyList,
+                "p",
+                "Nenhum registro de histórico encontrado."
+            );
+            return;
+        }
+
+        registros.forEach(registro => {
+            const item = document.createElement("article");
+            item.className = "notice-box";
+            item.style.display = "block";
+            item.style.marginBottom = "12px";
+
+            adicionarTexto(
+                item,
+                "strong",
+                `Revisão ${registro.revisao_nova} — ${registro.tipo_evento}`
+            );
+
+            adicionarTexto(
+                item,
+                "p",
+                `Data: ${formatarData(registro.criado_em)}`
+            );
+
+            adicionarTexto(
+                item,
+                "p",
+                `Motivo: ${registro.motivo || "Não informado"}`
+            );
+
+            if (Array.isArray(registro.campos_alterados)) {
+                adicionarTexto(
+                    item,
+                    "p",
+                    `Campos alterados: ${registro.campos_alterados.join(", ") || "Nenhum"}`
+                );
+            }
+
+            if (podeRestaurar && registro.dados_novos) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "btn-light-custom";
+                button.textContent = "Restaurar esta versão";
+                button.dataset.historyId = String(registro.id);
+
+                button.addEventListener("click", () => {
+                    restaurarVersao(registro);
+                });
+
+                item.appendChild(button);
+            }
+
+            historyList.appendChild(item);
+        });
+    }
+
+    async function carregarHistorico() {
+        if (!podeConsultarHistorico) return;
+
+        historyMessage.textContent = "Carregando histórico...";
+        historyList.replaceChildren();
+
+        try {
+            const resposta = await auth.requisicaoAPI(
+                "configuracoes/historico/?limite=50"
+            );
+
+            renderizarHistorico(resposta.resultados || []);
+            historyMessage.textContent = "";
+        } catch (error) {
+            historyMessage.textContent =
+                error.message || "Não foi possível carregar o histórico.";
+            console.error("Erro ao carregar histórico:", error);
+        }
+    }
+
+    async function restaurarVersao(registro) {
+        const motivo = prompt(
+            `Informe o motivo da restauração da revisão ${registro.revisao_nova}:`
+        );
+
+        if (motivo === null) return;
+
+        if (!motivo.trim()) {
+            alert("A justificativa da restauração é obrigatória.");
+            return;
+        }
+
+        if (!confirm(
+            "Confirma a restauração desta versão? Uma nova revisão será criada."
+        )) {
+            return;
+        }
+
+        try {
+            const resposta = await auth.requisicaoAPI(
+                "configuracoes/restaurar/",
+                {
+                    method: "POST",
+                    body: {
+                        historico_id: registro.id,
+                        motivo: motivo.trim()
+                    }
+                }
+            );
+
+            preencherFormulario(
+                resposta.configuracao?.dados || registro.dados_novos
+            );
+
+            mostrarFeedback(
+                resposta.mensagem || "Configurações restauradas com sucesso."
+            );
+
+            await carregarHistorico();
+        } catch (error) {
+            mostrarErro(
+                error.message || "Não foi possível restaurar esta versão."
+            );
+        }
     }
 
     document.getElementById("clinicName")
-        .addEventListener("input", updateClinicPreview);
+        .addEventListener("input", atualizarPreview);
 
     document.getElementById("clinicLogo")
-        .addEventListener("input", updateClinicPreview);
-
-    // =========================================
-    // 8. HORÁRIOS DE FUNCIONAMENTO
-    // =========================================
-
-    function updateScheduleFields() {
-
-        document.querySelectorAll(".schedule-row").forEach(row => {
-
-            const closed = row.querySelector(".day-closed");
-
-            const inputs = row.querySelectorAll('input[type="time"]');
-
-            inputs.forEach(input => {
-
-                input.disabled = closed.checked;
-
-                if (closed.checked) {
-                    input.value = "";
-                }
-
-            });
-
-        });
-
-    }
+        .addEventListener("input", atualizarPreview);
 
     document.querySelectorAll(".day-closed").forEach(checkbox => {
-
-        checkbox.addEventListener("change", () => {
-
-            const row = checkbox.closest(".schedule-row");
-
-            const inputs = row.querySelectorAll('input[type="time"]');
-
-            inputs.forEach(input => {
-                input.disabled = checkbox.checked;
-            });
-
-        });
-
+        checkbox.addEventListener("change", atualizarCamposHorario);
     });
 
-    // =========================================
-    // 9. NAVEGAÇÃO ENTRE SEÇÕES
-    // =========================================
-
-    const navigationButtons = document.querySelectorAll(
-        ".settings-nav-item"
-    );
-
-    navigationButtons.forEach(button => {
-
+    document.querySelectorAll(".settings-nav-item").forEach(button => {
         button.addEventListener("click", () => {
-
-            const targetId = button.dataset.target;
-
-            const target = document.getElementById(targetId);
-
+            const target = document.getElementById(button.dataset.target);
             if (!target) return;
 
-            navigationButtons.forEach(item =>
-                item.classList.remove("active")
-            );
+            document.querySelectorAll(".settings-nav-item")
+                .forEach(item => item.classList.remove("active"));
 
             button.classList.add("active");
 
@@ -1604,108 +1752,100 @@ document.addEventListener("DOMContentLoaded", async () => {
                 behavior: "smooth",
                 block: "start"
             });
-
         });
-
     });
 
-    // =========================================
-    // 10. SALVAR PELO FORMULÁRIO
-    // =========================================
-
-    form.addEventListener("submit", event => {
-
+    form.addEventListener("submit", async event => {
         event.preventDefault();
+
+        if (!podeAlterar) {
+            alert("Você não possui permissão para alterar configurações.");
+            return;
+        }
 
         if (!form.reportValidity()) return;
 
-        const settings = collectSettings();
+        const dados = coletarConfiguracoes();
 
-        // Validação dos horários
-        const days = [
-            "segunda",
-            "terca",
-            "quarta",
-            "quinta",
-            "sexta",
-            "sabado",
-            "domingo"
-        ];
+        if (!validarHorarios(dados)) return;
 
-        for (const day of days) {
+        const motivo = prompt(
+            "Informe o motivo desta alteração nas configurações:"
+        );
 
-            if (settings[`${day}_closed`]) continue;
+        if (motivo === null) return;
 
-            const opening = settings[`${day}_open`];
-            const closing = settings[`${day}_close`];
-
-            if (!opening || !closing || opening >= closing) {
-
-                alert(
-                    `Verifique os horários de funcionamento de ${day}. O fechamento deve ser posterior à abertura.`
-                );
-
-                document.querySelector(`[data-day="${day}"]`)
-                    .scrollIntoView({
-                        behavior: "smooth",
-                        block: "center"
-                    });
-
-                return;
-            }
-
+        if (!motivo.trim()) {
+            alert("A justificativa da alteração é obrigatória.");
+            return;
         }
 
-        if (!saveSettings(settings)) return;
+        saveButton.disabled = true;
 
-        feedback.style.display = "flex";
-
-        setTimeout(() => {
-            feedback.style.display = "none";
-        }, 4000);
-
+        try {
+            await salvarConfiguracoes(dados, motivo.trim());
+        } catch (error) {
+            mostrarErro(
+                error.message || "Não foi possível salvar as configurações."
+            );
+        } finally {
+            saveButton.disabled = false;
+        }
     });
 
-    // =========================================
-    // 11. RESTAURAR PADRÕES
-    // =========================================
+    resetButton.addEventListener("click", async () => {
+        if (!podeAlterar) return;
 
-    document.getElementById("resetBtn")
-        .addEventListener("click", () => {
+        if (!confirm(
+            "Deseja enviar os valores padrão para o servidor? Esta ação criará uma nova revisão."
+        )) {
+            return;
+        }
 
-            const confirmation = confirm(
-                "Deseja restaurar todas as configurações para os valores padrão?"
+        const motivo = prompt(
+            "Informe o motivo para restaurar os valores padrão:"
+        );
+
+        if (motivo === null) return;
+
+        if (!motivo.trim()) {
+            alert("A justificativa é obrigatória.");
+            return;
+        }
+
+        resetButton.disabled = true;
+
+        try {
+            await salvarConfiguracoes(
+                { ...DEFAULT_SETTINGS },
+                motivo.trim()
             );
-
-            if (!confirmation) return;
-
-            populateForm(DEFAULT_SETTINGS);
-
-            if (!saveSettings(DEFAULT_SETTINGS)) return;
-
-            feedback.style.display = "flex";
-
-            setTimeout(() => {
-                feedback.style.display = "none";
-            }, 4000);
-
-        });
-
-    // =========================================
-    // 12. IMPRIMIR
-    // =========================================
+        } catch (error) {
+            mostrarErro(
+                error.message || "Não foi possível restaurar os padrões."
+            );
+        } finally {
+            resetButton.disabled = false;
+        }
+    });
 
     document.getElementById("printBtn")
-        .addEventListener("click", () => {
-            window.print();
-        });
+        .addEventListener("click", () => window.print());
 
-    // =========================================
-    // 13. INICIALIZAÇÃO
-    // =========================================
+    aplicarPermissoes();
 
-    loadSettings();
+    try {
+        await carregarConfiguracoes();
 
+        if (podeConsultarHistorico) {
+            await carregarHistorico();
+        }
+    } catch (error) {
+        console.error("Erro ao carregar configurações:", error);
+        mostrarErro(
+            error.message || "Não foi possível carregar as configurações do servidor."
+        );
+    }
 });
 </script>
 

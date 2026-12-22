@@ -1373,3 +1373,529 @@ textarea:focus-visible {
     white-space: nowrap;
     color: var(--admin-text-muted);
 }
+
+
+/* ============================================
+   REFINAMENTO DA IDENTIDADE VISUAL
+   SIDEBAR E NOTIFICAÇÕES
+============================================ */
+
+/* Marca da clínica */
+
+.sidebar-brand > a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.sidebar-brand .logo-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.sidebar-brand .logo-text strong {
+    color: var(--admin-text);
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -0.3px;
+}
+
+.sidebar-brand .logo-text small {
+    margin-top: 3px;
+    color: var(--admin-text-secondary);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+}
+
+/* Identificação do usuário */
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 16px 12px 10px;
+    padding: 13px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--admin-border-light);
+    border-radius: 12px;
+}
+
+.sidebar-user .user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    color: var(--admin-primary);
+    background: var(--admin-primary-light);
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.sidebar-user .user-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sidebar-user .user-info strong {
+    overflow: hidden;
+    color: var(--admin-text);
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-user .user-info span {
+    overflow: hidden;
+    color: var(--admin-text-secondary);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-user .user-status {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    background: var(--admin-success);
+    border-radius: 50%;
+}
+
+/* Navegação */
+
+.sidebar-navigation {
+    padding-top: 12px;
+}
+
+.sidebar-section-title {
+    font-size: 9px;
+    letter-spacing: 1.15px;
+}
+
+.sidebar-link {
+    min-height: 42px;
+    border-radius: 9px;
+}
+
+.sidebar-link.active {
+    box-shadow: inset 3px 0 0 var(--admin-primary);
+}
+
+/* ============================================
+   CENTRAL DE ATENDIMENTO
+============================================ */
+
+.header-service-center {
+    position: relative;
+}
+
+.service-center-count[hidden],
+.service-center-panel[hidden],
+.service-center-footer a[hidden] {
+    display: none !important;
+}
+
+.service-center-count {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    color: #fff;
+    background: var(--admin-danger);
+    border: 2px solid var(--admin-white);
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.service-center-panel {
+    position: absolute;
+    top: calc(100% + 13px);
+    right: -12px;
+    z-index: 1200;
+    width: min(370px, calc(100vw - 32px));
+    overflow: hidden;
+    background: var(--admin-white);
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, .16);
+}
+
+.service-center-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 18px;
+    border-bottom: 1px solid var(--admin-border-light);
+}
+
+.service-center-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.service-center-header strong {
+    color: var(--admin-text);
+    font-size: 14px;
+}
+
+.service-center-header span {
+    color: var(--admin-text-secondary);
+    font-size: 11px;
+}
+
+.service-center-header > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    color: var(--admin-primary);
+    background: var(--admin-primary-light);
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.service-center-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 17px 18px;
+}
+
+.service-center-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.service-center-section h3 {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.service-center-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.service-center-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 12px;
+    background: var(--admin-background);
+    border: 1px solid var(--admin-border-light);
+    border-radius: 10px;
+}
+
+.service-center-metric strong {
+    color: var(--admin-text);
+    font-size: 21px;
+    line-height: 1.2;
+}
+
+.service-center-metric span {
+    color: var(--admin-text-secondary);
+    font-size: 11px;
+}
+
+.service-center-metric.is-pending strong {
+    color: var(--admin-danger);
+}
+
+.service-center-loading,
+.service-center-message {
+    margin: 0;
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.service-center-error {
+    color: var(--admin-danger);
+}
+
+.service-center-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 13px 18px;
+    background: var(--admin-background);
+    border-top: 1px solid var(--admin-border-light);
+}
+
+.service-center-footer a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--admin-primary);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.service-center-footer a:hover {
+    color: var(--admin-primary-dark);
+}
+
+.sidebar-link:focus-visible,
+.header-icon-button:focus-visible,
+.service-center-footer a:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .25);
+    outline-offset: 2px;
+}
+
+@media (max-width: 576px) {
+    .service-center-panel {
+        position: fixed;
+        top: 70px;
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+
+    .sidebar-user {
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+}
+
+
+/* ============================================
+   NOTIFICAÇÕES DO ADMINISTRADOR
+============================================ */
+
+.header-notifications {
+    position: relative;
+}
+
+.notifications-count[hidden],
+.notifications-panel[hidden],
+.notifications-mark-all[hidden] {
+    display: none !important;
+}
+
+.notifications-count {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    color: #fff;
+    background: var(--admin-danger);
+    border: 2px solid var(--admin-white);
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.notifications-panel {
+    position: absolute;
+    top: calc(100% + 13px);
+    right: -12px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    width: min(410px, calc(100vw - 32px));
+    max-height: min(560px, calc(100vh - 100px));
+    overflow: hidden;
+    background: var(--admin-white);
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, .16);
+}
+
+.notifications-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 18px;
+    border-bottom: 1px solid var(--admin-border-light);
+}
+
+.notifications-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notifications-header strong {
+    color: var(--admin-text);
+    font-size: 14px;
+}
+
+.notifications-header span {
+    color: var(--admin-text-secondary);
+    font-size: 11px;
+}
+
+.notifications-mark-all {
+    padding: 7px 9px;
+    color: var(--admin-primary);
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.notifications-mark-all:hover {
+    background: var(--admin-primary-light);
+}
+
+.notifications-mark-all:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.notification-item {
+    display: grid;
+    grid-template-columns: 9px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--admin-border-light);
+}
+
+.notification-item:last-child {
+    border-bottom: 0;
+}
+
+.notification-item.is-unread {
+    background: var(--admin-background);
+}
+
+.notification-item-indicator {
+    width: 7px;
+    height: 7px;
+    margin-top: 6px;
+    background: transparent;
+    border-radius: 50%;
+}
+
+.notification-item.is-unread .notification-item-indicator {
+    background: var(--admin-primary);
+}
+
+.notification-item-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.notification-item-title {
+    color: var(--admin-text);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.notification-item-message {
+    margin: 0;
+    color: var(--admin-text-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.notification-item-date {
+    color: var(--admin-text-muted);
+    font-size: 10px;
+}
+
+.notification-item-action {
+    align-self: center;
+    padding: 5px 7px;
+    color: var(--admin-primary);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.notification-item-action:hover {
+    background: var(--admin-primary-light);
+}
+
+.notification-item-action:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.notification-item-read {
+    align-self: center;
+    color: var(--admin-text-muted);
+    font-size: 10px;
+}
+
+.notifications-message {
+    margin: 0;
+    padding: 24px 18px;
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.notifications-message.is-error {
+    color: var(--admin-danger);
+}
+
+@media (max-width: 576px) {
+    .notifications-panel {
+        position: fixed;
+        top: 70px;
+        right: 12px;
+        width: calc(100vw - 24px);
+        max-height: calc(100vh - 90px);
+    }
+
+    .notification-item {
+        grid-template-columns: 8px minmax(0, 1fr);
+    }
+
+    .notification-item-action,
+    .notification-item-read {
+        grid-column: 2;
+        justify-self: start;
+    }
+}

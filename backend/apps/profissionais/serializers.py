@@ -164,3 +164,49 @@ class ProfissionalSerializer(serializers.ModelSerializer):
                 )
 
         return instance
+
+class ProfissionalResumoSerializer(serializers.ModelSerializer):
+    """
+    Dados necessários à consulta e às telas de listagem.
+    Não expõe documentos, nascimento ou endereço.
+    """
+
+    especialidade_display = serializers.CharField(
+        source="get_especialidade_display",
+        read_only=True
+    )
+
+    class Meta:
+        model = Profissional
+        fields = [
+            "id",
+            "nome_completo",
+            "email",
+            "telefone",
+            "cro",
+            "cro_uf",
+            "especialidade",
+            "especialidade_display",
+            "ativo",
+        ]
+        read_only_fields = fields
+
+
+
+class ProfissionalResumoComDisponibilidadeSerializer(
+    ProfissionalResumoSerializer
+):
+    """
+    Detalhe cadastral resumido com disponibilidades.
+    Não expõe documentos, nascimento ou endereço.
+    """
+
+    disponibilidades = DisponibilidadeProfissionalSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    class Meta(ProfissionalResumoSerializer.Meta):
+        fields = ProfissionalResumoSerializer.Meta.fields + [
+            "disponibilidades",
+        ]

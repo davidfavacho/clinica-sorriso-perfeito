@@ -8,6 +8,9 @@ from .serializers import (
 from .permissions import PermissaoPaciente
 
 from apps.profissionais.access import obter_profissional_ativo
+from apps.prontuarios.access import (
+    evolucoes_validas_do_profissional,
+)
 
 
 class PacienteViewSet(viewsets.ModelViewSet):
@@ -17,24 +20,33 @@ class PacienteViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         usuario = self.request.user
 
-        if usuario.is_superuser:
-            return Paciente.objects.all()
-
+        # A restrição clínica prevalece inclusive para superusuários.
         if usuario.tipo == "DENTISTA":
             profissional = obter_profissional_ativo(usuario)
 
             if profissional is None:
                 return Paciente.objects.none()
 
+            pacientes_validos = (
+                evolucoes_validas_do_profissional(profissional)
+                .values_list("prontuario__paciente_id", flat=True)
+            )
+
             return Paciente.objects.filter(
                 ativo=True,
-                consultas__profissional=profissional,
+                id__in=pacientes_validos,
             ).distinct()
+
+        if usuario.is_superuser:
+            return Paciente.objects.all()
 
         return Paciente.objects.all()
 
     def get_serializer_class(self):
         usuario = self.request.user
+
+        if usuario.tipo == "DENTISTA":
+            return PacienteConsultaSerializer
 
         if usuario.is_superuser or usuario.tipo in ["ADMIN", "RECEP"]:
             return PacienteSerializer
@@ -42,6 +54,6 @@ class PacienteViewSet(viewsets.ModelViewSet):
         return PacienteConsultaSerializer
 
     def perform_destroy(self, instance):
-        # Desativação lógica: preserva os dados e o histórico do paciente.
+        # Desativação lógica: preserva dados e histórico.
         instance.ativo = False
         instance.save(update_fields=["ativo"])

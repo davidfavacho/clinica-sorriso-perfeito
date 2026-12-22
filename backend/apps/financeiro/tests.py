@@ -3693,6 +3693,167 @@ class DespesaServiceTests(TestCase):
         self.assertEqual(self.EstornoPagamentoPagar.objects.count(), 0)
 
 
+
+    def _preparar_notificacoes_despesas(self):
+        from django.contrib.auth.models import Permission
+
+        permissao = Permission.objects.get(
+            content_type__app_label="financeiro",
+            content_type__model="contapagar",
+            codename="view_contapagar",
+        )
+        self.admin.user_permissions.add(permissao)
+
+    def _executar_comando_vencimentos(self):
+        from io import StringIO
+        from unittest.mock import patch
+        from django.core.management import call_command
+
+        saida = StringIO()
+        with patch(
+            "apps.notificacoes.management.commands."
+            "notificar_despesas_vencendo.timezone.localdate",
+            return_value=date(2027, 1, 2),
+        ):
+            call_command(
+                "notificar_despesas_vencendo",
+                stdout=saida,
+            )
+        return saida.getvalue()
+
+    def _criar_conta_com_vencimento_em_tres_dias(self):
+        parcelas = [
+            {
+                "numero": 1,
+                "valor": Decimal("300.00"),
+                "data_vencimento": date(2027, 1, 5),
+            },
+        ]
+        with patch.object(
+            self,
+            "_parcelas_validas",
+            return_value=parcelas,
+        ):
+            conta, parcelas_criadas = self._criar_conta_com_parcelas()
+        return conta, parcelas_criadas[0]
+
+    def test_comando_notifica_parcela_com_vencimento_em_tres_dias(self):
+        from apps.notificacoes.models import Notificacao
+
+        self._preparar_notificacoes_despesas()
+        conta, parcela = self._criar_conta_com_vencimento_em_tres_dias()
+
+        saida = self._executar_comando_vencimentos()
+
+        notificacao = Notificacao.objects.get(
+            usuario=self.admin,
+            referencia_tipo="ParcelaPagar",
+            referencia_id=parcela.pk,
+        )
+        self.assertEqual(notificacao.tipo, Notificacao.Tipo.DESPESA)
+        self.assertEqual(
+            notificacao.chave_unica,
+            f"DESPESA:PARCELA:{parcela.pk}:2027-01-05",
+        )
+        self.assertIn("Parcelas verificadas: 1", saida)
+        self.assertIn("Parcelas com saldo: 1", saida)
+        self.assertIn("Notificações criadas: 1", saida)
+
+    def test_comando_notifica_parcela_com_pagamento_parcial(self):
+        from apps.notificacoes.models import Notificacao
+
+        self._preparar_notificacoes_despesas()
+        conta, parcela = self._criar_conta_com_vencimento_em_tres_dias()
+
+        self._registrar_pagamento_externo(parcela, "40.00")
+        parcela.refresh_from_db()
+
+        self.assertEqual(parcela.status, self.ParcelaPagar.Status.PARCIAL)
+        self.assertEqual(parcela.saldo_devedor, Decimal("260.00"))
+
+        self._executar_comando_vencimentos()
+
+        self.assertEqual(
+            Notificacao.objects.filter(
+                usuario=self.admin,
+                referencia_tipo="ParcelaPagar",
+                referencia_id=parcela.pk,
+                tipo=Notificacao.Tipo.DESPESA,
+            ).count(),
+            1,
+        )
+
+    def test_comando_nao_notifica_conta_cancelada(self):
+        from django.db.models import QuerySet
+        from apps.notificacoes.models import Notificacao
+
+        self._preparar_notificacoes_despesas()
+        conta, parcela = self._criar_conta_com_vencimento_em_tres_dias()
+
+        # Simula os estados cancelados no banco isolado do teste.
+        QuerySet(model=self.ParcelaPagar).filter(pk=parcela.pk).update(
+            status=self.ParcelaPagar.Status.CANCELADA,
+        )
+        QuerySet(model=self.ContaPagar).filter(pk=conta.pk).update(
+            status=self.ContaPagar.Status.CANCELADA,
+        )
+
+        saida = self._executar_comando_vencimentos()
+
+        self.assertEqual(
+            Notificacao.objects.filter(
+                usuario=self.admin,
+                referencia_tipo="ParcelaPagar",
+                referencia_id=parcela.pk,
+            ).count(),
+            0,
+        )
+        self.assertIn("Parcelas verificadas: 0", saida)
+
+    def test_comando_nao_notifica_parcela_integralmente_paga(self):
+        from apps.notificacoes.models import Notificacao
+
+        self._preparar_notificacoes_despesas()
+        conta, parcela = self._criar_conta_com_vencimento_em_tres_dias()
+
+        self._registrar_pagamento_externo(parcela, "300.00")
+        parcela.refresh_from_db()
+
+        self.assertEqual(parcela.status, self.ParcelaPagar.Status.PAGA)
+        self.assertEqual(parcela.saldo_devedor, Decimal("0.00"))
+
+        self._executar_comando_vencimentos()
+
+        self.assertEqual(
+            Notificacao.objects.filter(
+                usuario=self.admin,
+                referencia_tipo="ParcelaPagar",
+                referencia_id=parcela.pk,
+            ).count(),
+            0,
+        )
+
+    def test_comando_nao_duplica_notificacao_em_execucoes_repetidas(self):
+        from apps.notificacoes.models import Notificacao
+
+        self._preparar_notificacoes_despesas()
+        conta, parcela = self._criar_conta_com_vencimento_em_tres_dias()
+
+        primeira_saida = self._executar_comando_vencimentos()
+        segunda_saida = self._executar_comando_vencimentos()
+
+        quantidade = Notificacao.objects.filter(
+            usuario=self.admin,
+            referencia_tipo="ParcelaPagar",
+            referencia_id=parcela.pk,
+            tipo=Notificacao.Tipo.DESPESA,
+        ).count()
+
+        self.assertEqual(quantidade, 1)
+        self.assertIn("Notificações criadas: 1", primeira_saida)
+        self.assertIn("Notificações criadas: 0", segunda_saida)
+
+
 class DespesaAPITests(APITestCase):
 
     def setUp(self):

@@ -21,6 +21,7 @@ from .services import (
     PERMISSOES_DISPONIVEIS,
     PERMISSOES_ESPECIAIS_DOCUMENTACAO_CLINICA,
     PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL,
+    PERMISSOES_ESPECIAIS_CONFIGURACOES,
     ErroServicoPermissoes,
     conceder_permissao,
     revogar_permissao,
@@ -67,6 +68,21 @@ def _obter_permissoes_catalogo():
     # Podem ser concedidas por administradores autorizados.
     for app_label, modelo, codename in sorted(
         PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL
+    ):
+        permissoes.extend(
+            Permission.objects.select_related(
+                "content_type"
+            ).filter(
+                content_type__app_label=app_label,
+                content_type__model=modelo,
+                codename=codename,
+            )
+        )
+
+    # Permissões das configurações da clínica são catalogadas
+    # separadamente e podem ser delegadas individualmente.
+    for app_label, modelo, codename in sorted(
+        PERMISSOES_ESPECIAIS_CONFIGURACOES
     ):
         permissoes.extend(
             Permission.objects.select_related(

@@ -23,9 +23,8 @@ class PermissaoPaciente(BasePermission):
         if not usuario.is_active:
             return False
 
-        if usuario.is_superuser:
-            return True
-
+        # Dentistas permanecem sob restrição clínica,
+        # inclusive quando possuem is_superuser=True.
         if usuario.tipo == "DENTISTA":
             if request.method not in SAFE_METHODS:
                 return False
@@ -33,7 +32,20 @@ class PermissaoPaciente(BasePermission):
             if not dentista_tem_profissional_ativo(usuario):
                 return False
 
+            # Para dentistas, a permissão deve ser individual e explícita.
+            possui_permissao = usuario.user_permissions.filter(
+                content_type__app_label="pacientes",
+                content_type__model="paciente",
+                codename="view_paciente",
+            ).exists()
+
+            if not possui_permissao:
+                return False
+
             operacao = "view"
+
+        elif usuario.is_superuser:
+            return True
 
         else:
             operacoes = {

@@ -9,6 +9,7 @@ from django.contrib.auth.models import Permission
 from rest_framework.test import APIClient
 
 from apps.usuarios.models import Usuario
+from apps.notificacoes.models import Notificacao
 from apps.pacientes.models import Paciente
 from apps.financeiro.services import conceder_acesso_caixa, abrir_caixa
 from apps.financeiro.models import (
@@ -360,24 +361,38 @@ class FinanceiroAPITests(TestCase):
             "40.00",
         )
 
-    def test_recepcionista_registra_pagamento(self):
+    @patch(
+        "apps.notificacoes.services.notificacao_habilitada",
+        return_value=True,
+    )
+    def test_recepcionista_registra_pagamento(self, _preferencia_habilitada):
 
         self.autenticar(self.recepcionista)
 
-        resposta = self.client.post(
-            "/api/pagamentos/",
-            {
-                "conta": self.conta.id,
-                "valor": "100.00",
-                "forma_pagamento": "PIX",
-                "data_pagamento": str(date.today()),
-                "caixa_id": self.caixa.id,
-            },
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            resposta = self.client.post(
+                "/api/pagamentos/",
+                {
+                    "conta": self.conta.id,
+                    "valor": "100.00",
+                    "forma_pagamento": "PIX",
+                    "data_pagamento": str(date.today()),
+                    "caixa_id": self.caixa.id,
+                },
+            )
 
         self.assertEqual(resposta.status_code, 201)
 
         pagamento = Pagamento.objects.get()
+
+        notificacao = Notificacao.objects.get(
+            usuario=self.recepcionista,
+            tipo=Notificacao.Tipo.PAGAMENTO,
+            referencia_tipo="Pagamento",
+            referencia_id=pagamento.id,
+        )
+        self.assertEqual(notificacao.titulo, "Pagamento registrado")
+        self.assertFalse(notificacao.lida)
 
         self.assertEqual(
             pagamento.registrado_por,

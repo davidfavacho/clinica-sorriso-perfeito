@@ -31,4 +31,6 @@ urlpatterns = [
     # API de Odontograma
     path("api/", include("apps.odontograma.urls")),
     path("api/", include("apps.site_institucional.urls")),
+    path("api/", include("apps.configuracoes.urls")),
+    path("api/", include("apps.notificacoes.urls")),
 ]

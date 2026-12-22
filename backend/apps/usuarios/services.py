@@ -54,6 +54,30 @@ PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL = {
 }
 
 
+PERMISSOES_ESPECIAIS_CONFIGURACOES = {
+    (
+        "configuracoes",
+        "configuracaoclinica",
+        "visualizar_configuracoes_clinica",
+    ),
+    (
+        "configuracoes",
+        "configuracaoclinica",
+        "alterar_configuracoes_clinica",
+    ),
+    (
+        "configuracoes",
+        "configuracaoclinica",
+        "restaurar_configuracoes_clinica",
+    ),
+    (
+        "configuracoes",
+        "historicoconfiguracaoclinica",
+        "visualizar_historico_configuracoes_clinica",
+    ),
+}
+
+
 PERMISSOES_DISPONIVEIS = {
     "pacientes": {
         "paciente": {"view", "add", "change"},
@@ -205,6 +229,10 @@ def _obter_permissao_autorizada(permissao):
 
     # Permissões do site são delegáveis individualmente.
     if (app, modelo, codename) in PERMISSOES_ESPECIAIS_SITE_INSTITUCIONAL:
+        return permissao_atual
+
+    # Permissões das configurações da clínica são delegáveis.
+    if (app, modelo, codename) in PERMISSOES_ESPECIAIS_CONFIGURACOES:
         return permissao_atual
 
     # A permissão de gerenciamento de usuários tem regra exclusiva.

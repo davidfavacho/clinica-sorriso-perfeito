@@ -10,7 +10,9 @@ from rest_framework.test import APITestCase
 from apps.agenda.models import Consulta
 from apps.financeiro.models import ContaReceber, Pagamento
 from apps.pacientes.models import Paciente
+from apps.prontuarios.models import EvolucaoClinica, Prontuario
 from apps.profissionais.models import Profissional
+from apps.solicitacoes.models import SolicitacaoAgendamento
 from apps.usuarios.models import Usuario
 
 
@@ -170,12 +172,24 @@ class DashboardPrincipalTests(APITestCase):
             paciente = self.criar_paciente(indice)
             pacientes_proprios.append(paciente)
 
-            self.criar_consulta(
+            consulta = self.criar_consulta(
                 paciente,
                 profissional,
                 horario,
                 status,
             )
+
+            if status == "CONCLUIDA":
+                prontuario = Prontuario.objects.create(
+                    paciente=paciente,
+                )
+                EvolucaoClinica.objects.create(
+                    prontuario=prontuario,
+                    consulta=consulta,
+                    profissional=profissional,
+                    registrado_por=dentista,
+                    evolucao="Evolução clínica registrada para teste.",
+                )
 
         paciente_outro = self.criar_paciente(20)
 
@@ -218,7 +232,7 @@ class DashboardPrincipalTests(APITestCase):
         self.assertTrue(resposta.data["pacientes"]["acesso"])
         self.assertEqual(
             resposta.data["pacientes"]["total"],
-            6,
+            1,
         )
 
     def test_financeiro_desconta_estorno_parcial_do_total(self):
@@ -306,3 +320,143 @@ class DashboardPrincipalTests(APITestCase):
             Decimal(resposta.data["financeiro"]["pagamentos_liquidos"]),
             Decimal("0.00"),
         )
+
+    def criar_solicitacao(self, status, identificador):
+        return SolicitacaoAgendamento.objects.create(
+            nome_completo=f"Pessoa Teste {identificador}",
+            email=f"pessoa{identificador}@teste.com",
+            telefone="91999990000",
+            tratamento="Avaliação",
+            data_desejada=timezone.localdate(),
+            horario_desejado=time(9, 0),
+            observacoes="Informação privada de teste",
+            consentimento=True,
+            status=status,
+        )
+
+    def test_solicitacoes_nao_expoem_indicadores_sem_permissao(self):
+        usuario = self.criar_usuario(
+            "sem.solicitacoes@dashboard.test",
+            tipo="ADMIN",
+        )
+
+        self.criar_solicitacao("PENDENTE", 101)
+        self.client.force_authenticate(user=usuario)
+
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.data["solicitacoes"],
+            {
+                "acesso": False,
+                "pendentes": None,
+                "em_contato": None,
+                "confirmadas": None,
+                "recusadas": None,
+                "total": None,
+            },
+        )
+
+    def test_admin_com_permissao_recebe_totais_sem_dados_pessoais(self):
+        admin = self.criar_usuario(
+            "admin.solicitacoes@dashboard.test",
+            tipo="ADMIN",
+        )
+        self.conceder_permissao(
+            admin,
+            "solicitacoes",
+            "solicitacaoagendamento",
+        )
+
+        self.criar_solicitacao("PENDENTE", 102)
+        self.criar_solicitacao("PENDENTE", 103)
+        self.criar_solicitacao("EM_CONTATO", 104)
+        self.criar_solicitacao("CONFIRMADA", 105)
+        self.criar_solicitacao("RECUSADA", 106)
+
+        self.client.force_authenticate(user=admin)
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.data["solicitacoes"],
+            {
+                "acesso": True,
+                "pendentes": 2,
+                "em_contato": 1,
+                "confirmadas": 1,
+                "recusadas": 1,
+                "total": 5,
+            },
+        )
+
+        self.assertNotIn(
+            "Pessoa Teste 102",
+            str(resposta.data["solicitacoes"]),
+        )
+        self.assertNotIn(
+            "pessoa102@teste.com",
+            str(resposta.data["solicitacoes"]),
+        )
+        self.assertNotIn(
+            "Informação privada de teste",
+            str(resposta.data["solicitacoes"]),
+        )
+
+    def test_recepcao_com_permissao_recebe_totais_de_solicitacoes(self):
+        recepcao = self.criar_usuario(
+            "recepcao.solicitacoes@dashboard.test",
+            tipo="RECEP",
+        )
+        self.conceder_permissao(
+            recepcao,
+            "solicitacoes",
+            "solicitacaoagendamento",
+        )
+        self.criar_solicitacao("PENDENTE", 107)
+        self.criar_solicitacao("EM_CONTATO", 108)
+
+        self.client.force_authenticate(user=recepcao)
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTrue(resposta.data["solicitacoes"]["acesso"])
+        self.assertEqual(resposta.data["solicitacoes"]["pendentes"], 1)
+        self.assertEqual(resposta.data["solicitacoes"]["em_contato"], 1)
+        self.assertEqual(resposta.data["solicitacoes"]["total"], 2)
+
+    def test_superusuario_nao_recebe_solicitacoes_sem_permissao_direta(self):
+        superusuario = Usuario.objects.create_superuser(
+            email="super.solicitacoes@dashboard.test",
+            password="Teste123!",
+            tipo="ADMIN",
+        )
+        self.criar_solicitacao("PENDENTE", 109)
+
+        self.client.force_authenticate(user=superusuario)
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(resposta.data["solicitacoes"]["acesso"])
+        self.assertIsNone(resposta.data["solicitacoes"]["pendentes"])
+        self.assertIsNone(resposta.data["solicitacoes"]["total"])
+
+    def test_usuario_de_outro_perfil_nao_recebe_solicitacoes(self):
+        usuario = self.criar_usuario(
+            "auxiliar.solicitacoes@dashboard.test",
+            tipo="AUXILIAR",
+        )
+        self.conceder_permissao(
+            usuario,
+            "solicitacoes",
+            "solicitacaoagendamento",
+        )
+        self.criar_solicitacao("PENDENTE", 110)
+
+        self.client.force_authenticate(user=usuario)
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(resposta.data["solicitacoes"]["acesso"])
+        self.assertIsNone(resposta.data["solicitacoes"]["pendentes"])

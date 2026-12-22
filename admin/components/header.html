@@ -47,19 +47,131 @@
         <!-- AÇÕES DO CABEÇALHO -->
         <div class="header-actions">
 
-            <!-- NOTIFICAÇÕES -->
-            <div class="header-notifications">
+            <!-- CENTRAL DE ATENDIMENTO -->
+            <div class="header-service-center" id="headerServiceCenter">
 
                 <button
                     type="button"
-                    class="header-icon-button"
-                    id="notificationToggle"
-                    aria-label="Notificações"
+                    class="header-icon-button service-center-toggle"
+                    id="serviceCenterToggle"
+                    aria-label="Abrir Central de Atendimento"
+                    aria-controls="serviceCenterPanel"
                     aria-expanded="false"
+                    title="Central de Atendimento"
                 >
-                    <i class="bi bi-bell"></i>
-                    <span class="notification-indicator"></span>
+                    <i class="bi bi-inbox" aria-hidden="true"></i>
+                    <span
+                        class="service-center-count"
+                        id="serviceCenterCount"
+                        hidden
+                    ></span>
                 </button>
+
+                <section
+                    class="service-center-panel"
+                    id="serviceCenterPanel"
+                    aria-label="Central de Atendimento"
+                    hidden
+                >
+                    <div class="service-center-header">
+                        <div>
+                            <strong>Central de Atendimento</strong>
+                            <span>Acompanhamento operacional da clínica</span>
+                        </div>
+                        <i class="bi bi-headset" aria-hidden="true"></i>
+                    </div>
+
+                    <div
+                        class="service-center-summary"
+                        id="serviceCenterSummary"
+                        aria-live="polite"
+                    >
+                        <span class="service-center-loading">
+                            Consultando informações...
+                        </span>
+                    </div>
+
+                    <div class="service-center-footer">
+                        <a
+                            href="#"
+                            id="serviceCenterSolicitationsLink"
+                            data-route="solicitacoes"
+                            hidden
+                        >
+                            Ver solicitações
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+
+                        <a
+                            href="#"
+                            id="serviceCenterAgendaLink"
+                            data-route="agenda"
+                            hidden
+                        >
+                            Abrir agenda
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </section>
+
+            </div>
+
+
+            <!-- NOTIFICAÇÕES -->
+            <div class="header-notifications" id="headerNotifications">
+
+                <button
+                    type="button"
+                    class="header-icon-button notifications-toggle"
+                    id="notificationsToggle"
+                    aria-label="Abrir notificações"
+                    aria-controls="notificationsPanel"
+                    aria-expanded="false"
+                    title="Notificações"
+                >
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    <span
+                        class="notifications-count"
+                        id="notificationsCount"
+                        hidden
+                    ></span>
+                </button>
+
+                <section
+                    class="notifications-panel"
+                    id="notificationsPanel"
+                    aria-label="Notificações"
+                    hidden
+                >
+                    <div class="notifications-header">
+                        <div>
+                            <strong>Notificações</strong>
+                            <span id="notificationsSubtitle">
+                                Atualizações da clínica
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="notifications-mark-all"
+                            id="notificationsMarkAll"
+                            hidden
+                        >
+                            Marcar todas como lidas
+                        </button>
+                    </div>
+
+                    <div
+                        class="notifications-list"
+                        id="notificationsList"
+                        aria-live="polite"
+                        aria-busy="false"
+                    >
+                        <p class="notifications-message">
+                            Carregando notificações...
+                        </p>
+                    </div>
+                </section>
 
             </div>
 

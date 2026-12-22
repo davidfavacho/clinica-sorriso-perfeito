@@ -10,6 +10,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.test import APITestCase
 
 from apps.agenda.models import Consulta, CancelamentoConsulta, HistoricoConsulta
+from apps.notificacoes.models import Notificacao
 from apps.agenda.serializers import ConsultaSerializer
 from apps.pacientes.models import Paciente
 from apps.profissionais.models import Profissional
@@ -422,20 +423,30 @@ class AgendaPermissionTests(APITestCase):
 
         self.client.force_authenticate(user=self.recepcionista)
 
-        response = self.client.post(
-            reverse("consulta-list"),
-            {
-                "paciente": self.paciente.id,
-                "profissional": self.profissional.id,
-                "data": "2026-12-20",
-                "horario_inicio": "10:00",
-                "horario_fim": "11:00",
-                "procedimento": "Avaliação inicial",
-            },
-            format="json",
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                reverse("consulta-list"),
+                {
+                    "paciente": self.paciente.id,
+                    "profissional": self.profissional.id,
+                    "data": "2026-12-20",
+                    "horario_inicio": "10:00",
+                    "horario_fim": "11:00",
+                    "procedimento": "Avaliação inicial",
+                },
+                format="json",
+            )
 
         self.assertEqual(response.status_code, 201, response.data)
+
+        notificacao = Notificacao.objects.get(
+            usuario=self.recepcionista,
+            tipo=Notificacao.Tipo.AGENDAMENTO,
+            referencia_tipo="Consulta",
+            referencia_id=response.data["id"],
+        )
+        self.assertEqual(notificacao.titulo, "Novo agendamento")
+        self.assertFalse(notificacao.lida)
 
         historico = HistoricoConsulta.objects.get(
             consulta_id=response.data["id"]
@@ -477,13 +488,23 @@ class AgendaPermissionTests(APITestCase):
 
         self.client.force_authenticate(user=self.recepcionista)
 
-        response = self.client.delete(
-            self.url,
-            {"motivo": "Solicitação do paciente."},
-            format="json",
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.delete(
+                self.url,
+                {"motivo": "Solicitação do paciente."},
+                format="json",
+            )
 
         self.assertEqual(response.status_code, 200, response.data)
+
+        notificacao = Notificacao.objects.get(
+            usuario=self.recepcionista,
+            tipo=Notificacao.Tipo.CANCELAMENTO,
+            referencia_tipo="CancelamentoConsulta",
+            referencia_id=response.data["cancelamento_id"],
+        )
+        self.assertEqual(notificacao.titulo, "Consulta cancelada")
+        self.assertFalse(notificacao.lida)
 
         historico = HistoricoConsulta.objects.get(
             consulta=self.consulta

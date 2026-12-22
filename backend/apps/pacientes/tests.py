@@ -9,6 +9,7 @@ from apps.usuarios.models import Usuario
 from apps.pacientes.models import Paciente
 from apps.profissionais.models import Profissional
 from apps.agenda.models import Consulta
+from apps.prontuarios.models import Prontuario, EvolucaoClinica
 
 
 class PermissaoPacienteTests(TestCase):
@@ -75,22 +76,48 @@ class PermissaoPacienteTests(TestCase):
             email="outro.profissional@clinica.com",
         )
 
-        Consulta.objects.create(
+        consulta = Consulta.objects.create(
             paciente=self.paciente,
             profissional=self.profissional,
             data=date.today(),
             horario_inicio=time(14, 0),
             horario_fim=time(15, 0),
             procedimento="Consulta de teste",
+            status="CONCLUIDA",
         )
 
-        Consulta.objects.create(
+        outra_consulta = Consulta.objects.create(
             paciente=self.outro_paciente,
             profissional=self.profissional_outro,
             data=date.today(),
             horario_inicio=time(15, 0),
             horario_fim=time(16, 0),
             procedimento="Consulta de teste",
+            status="CONCLUIDA",
+        )
+
+        prontuario = Prontuario.objects.create(
+            paciente=self.paciente,
+        )
+
+        outro_prontuario = Prontuario.objects.create(
+            paciente=self.outro_paciente,
+        )
+
+        EvolucaoClinica.objects.create(
+            prontuario=prontuario,
+            consulta=consulta,
+            profissional=self.profissional,
+            registrado_por=self.dentista,
+            evolucao="Evolução clínica válida de teste.",
+        )
+
+        EvolucaoClinica.objects.create(
+            prontuario=outro_prontuario,
+            consulta=outra_consulta,
+            profissional=self.profissional_outro,
+            registrado_por=self.outro_dentista,
+            evolucao="Evolução clínica válida de outro dentista.",
         )
 
         self.url = "/api/pacientes/"
@@ -415,6 +442,76 @@ class PermissaoPacienteTests(TestCase):
         )
 
         self.assertEqual(resposta_detalhe.status_code, 404)
+
+    def test_superusuario_dentista_sem_permissao_nao_pode_consultar(self):
+        self.dentista.user_permissions.remove(self.permissao_view)
+        self.dentista.is_superuser = True
+        self.dentista.save(update_fields=["is_superuser"])
+
+        self.autenticar(self.dentista)
+
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_superusuario_dentista_visualiza_somente_pacientes_vinculados(self):
+        self.dentista.is_superuser = True
+        self.dentista.save(update_fields=["is_superuser"])
+
+        self.autenticar(self.dentista)
+
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        ids_visiveis = {item["id"] for item in resposta.data}
+
+        self.assertIn(self.paciente.id, ids_visiveis)
+        self.assertNotIn(self.outro_paciente.id, ids_visiveis)
+
+    def test_superusuario_dentista_nao_acessa_paciente_de_outro(self):
+        self.dentista.is_superuser = True
+        self.dentista.save(update_fields=["is_superuser"])
+
+        self.autenticar(self.dentista)
+
+        resposta = self.client.get(
+            f"{self.url}{self.outro_paciente.id}/"
+        )
+
+        self.assertEqual(resposta.status_code, 404)
+
+    def test_superusuario_dentista_recebe_dados_basicos(self):
+        self.dentista.is_superuser = True
+        self.dentista.save(update_fields=["is_superuser"])
+
+        self.autenticar(self.dentista)
+
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, 200)
+        campos = set(resposta.data[0].keys())
+
+        self.assertIn("nome_completo", campos)
+        self.assertIn("telefone", campos)
+        self.assertNotIn("cpf", campos)
+        self.assertNotIn("endereco", campos)
+        self.assertNotIn("observacoes", campos)
+
+    def test_superusuario_dentista_nao_pode_cadastrar_paciente(self):
+        self.dentista.is_superuser = True
+        self.dentista.save(update_fields=["is_superuser"])
+
+        self.autenticar(self.dentista)
+
+        resposta = self.client.post(
+            self.url,
+            {
+                "nome_completo": "Paciente não autorizado",
+                "telefone": "91988887777",
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 403)
 
     def test_dentista_recebe_dados_basicos(self):
 
