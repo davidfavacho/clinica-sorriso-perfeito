@@ -1,4 +1,4 @@
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 
 class PermissaoGerenciamentoUsuarios(BasePermission):
@@ -26,6 +26,41 @@ class PermissaoGerenciamentoUsuarios(BasePermission):
             content_type__model="usuario",
             codename="gerenciar_usuarios",
         ).exists()
+
+    def has_object_permission(self, request, view, obj):
+        """
+        Impede que administradores comuns alterem superusuários
+        ou desativem a própria conta.
+        """
+        ator = request.user
+
+        if ator.is_superuser:
+            return True
+
+        if request.method in SAFE_METHODS:
+            return True
+
+        if obj.is_superuser:
+            return False
+
+        if obj.pk == ator.pk and "is_active" in request.data:
+            valor = request.data.get("is_active")
+
+            desativando = (
+                valor is False
+                or valor == 0
+                or (
+                    isinstance(valor, str)
+                    and valor.strip().lower() in {
+                        "false", "0", "no", "off"
+                    }
+                )
+            )
+
+            if desativando:
+                return False
+
+        return True
 
 
 class PermissaoGerenciamentoPermissoesIndividuais(BasePermission):

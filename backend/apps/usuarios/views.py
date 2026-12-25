@@ -230,10 +230,12 @@ def _registrar_tentativa_recuperacao(tipo, valor):
     """
     Limita solicitações pelo identificador protegido.
     Não armazena e-mail ou endereço IP em texto puro.
+
+    O bloqueio da linha existente serializa solicitações concorrentes
+    para o mesmo identificador em bancos que oferecem SELECT FOR UPDATE.
     """
 
     chave_hash = _hash_identificador_recuperacao(tipo, valor)
-    agora = timezone.now()
 
     with transaction.atomic():
         controle, criado = (
@@ -241,6 +243,17 @@ def _registrar_tentativa_recuperacao(tipo, valor):
                 chave_hash=chave_hash,
             )
         )
+
+        if not criado:
+            controle = (
+                ControleSolicitacaoRecuperacao.objects
+                .select_for_update()
+                .get(pk=chave_hash)
+            )
+
+        # O horário é obtido depois do bloqueio, para que uma requisição
+        # concorrente veja a atualização confirmada pela requisição anterior.
+        agora = timezone.now()
 
         if not criado:
             intervalo = agora - controle.solicitado_em
@@ -393,38 +406,52 @@ def password_reset_confirm_view(request):
 
     try:
         usuario_id = force_str(urlsafe_base64_decode(uid))
-        usuario = Usuario.objects.get(
-            pk=usuario_id,
-            is_active=True,
-        )
     except (
         TypeError,
         ValueError,
         OverflowError,
         UnicodeDecodeError,
-        Usuario.DoesNotExist,
     ):
         return JsonResponse(
             {"detail": "Link inválido ou expirado."},
             status=400,
         )
 
-    if not default_token_generator.check_token(usuario, token):
+    try:
+        with transaction.atomic():
+            usuario = (
+                Usuario.objects
+                .select_for_update()
+                .get(pk=usuario_id, is_active=True)
+            )
+
+            if not default_token_generator.check_token(usuario, token):
+                return JsonResponse(
+                    {"detail": "Link inválido ou expirado."},
+                    status=400,
+                )
+
+            try:
+                validate_password(nova_senha, user=usuario)
+            except ValidationError as erro:
+                return JsonResponse(
+                    {"detail": erro.messages},
+                    status=400,
+                )
+
+            usuario.set_password(nova_senha)
+            usuario.save(update_fields=["password"])
+
+    except (
+        TypeError,
+        ValueError,
+        OverflowError,
+        Usuario.DoesNotExist,
+    ):
         return JsonResponse(
             {"detail": "Link inválido ou expirado."},
             status=400,
         )
-
-    try:
-        validate_password(nova_senha, user=usuario)
-    except ValidationError as erro:
-        return JsonResponse(
-            {"detail": erro.messages},
-            status=400,
-        )
-
-    usuario.set_password(nova_senha)
-    usuario.save(update_fields=["password"])
 
     return JsonResponse({
         "detail": "Senha redefinida com sucesso. Você já pode entrar."

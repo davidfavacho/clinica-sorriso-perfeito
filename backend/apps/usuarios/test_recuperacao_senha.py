@@ -1,8 +1,11 @@
 import json
+from datetime import timedelta
 from urllib.parse import urlsplit, parse_qs
 
 from django.core import mail
-from django.test import TestCase, Client, override_settings
+from django.core.management import call_command
+from django.test import TestCase, TransactionTestCase, Client, override_settings
+from django.utils import timezone
 
 from .models import Usuario, ControleSolicitacaoRecuperacao
 
@@ -165,6 +168,86 @@ class RecuperacaoSenhaTests(TestCase):
 
         self.assertEqual(resposta.status_code, 403)
 
+    def test_limite_de_solicitacao_por_email_mesmo_com_ip_diferente(self):
+        primeira = self.solicitar_recuperacao(
+            self.usuario.email,
+            ip="192.0.2.30",
+        )
+
+        segunda = self.solicitar_recuperacao(
+            self.usuario.email,
+            ip="192.0.2.31",
+        )
+
+        self.assertEqual(primeira.status_code, 200)
+        self.assertEqual(segunda.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_redefinicao_invalida_sessao_anterior(self):
+        cliente_autenticado = Client(enforce_csrf_checks=True)
+
+        csrf = cliente_autenticado.get(
+            "/api/auth/csrf/"
+        ).cookies["csrftoken"].value
+
+        login = cliente_autenticado.post(
+            "/api/auth/login/",
+            data=json.dumps({
+                "email": self.usuario.email,
+                "password": "SenhaAntiga123!",
+                "remember": True,
+            }),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+
+        self.assertEqual(login.status_code, 200)
+
+        sessao_antes = cliente_autenticado.get("/api/auth/me/")
+        self.assertEqual(sessao_antes.status_code, 200)
+
+        self.solicitar_recuperacao(self.usuario.email)
+        uid, token = self.obter_link_enviado()
+
+        redefinicao = self.confirmar_recuperacao(uid, token)
+        self.assertEqual(redefinicao.status_code, 200)
+
+        sessao_depois = cliente_autenticado.get("/api/auth/me/")
+        self.assertEqual(sessao_depois.status_code, 401)
+
+    def test_comando_limpeza_remove_antigos_e_preserva_recentes(self):
+        antigo = ControleSolicitacaoRecuperacao.objects.create(
+            chave_hash="a" * 64,
+        )
+        recente = ControleSolicitacaoRecuperacao.objects.create(
+            chave_hash="b" * 64,
+        )
+
+        ControleSolicitacaoRecuperacao.objects.filter(
+            pk=antigo.pk,
+        ).update(
+            solicitado_em=timezone.now() - timedelta(days=31),
+        )
+
+        ControleSolicitacaoRecuperacao.objects.filter(
+            pk=recente.pk,
+        ).update(
+            solicitado_em=timezone.now() - timedelta(days=2),
+        )
+
+        call_command("limpar_controles_recuperacao")
+
+        self.assertFalse(
+            ControleSolicitacaoRecuperacao.objects.filter(
+                pk=antigo.pk,
+            ).exists()
+        )
+        self.assertTrue(
+            ControleSolicitacaoRecuperacao.objects.filter(
+                pk=recente.pk,
+            ).exists()
+        )
+
     def test_token_valido_redefine_senha(self):
         self.solicitar_recuperacao(self.usuario.email)
         uid, token = self.obter_link_enviado()
@@ -250,4 +333,165 @@ class RecuperacaoSenhaTests(TestCase):
         self.usuario.refresh_from_db()
         self.assertTrue(
             self.usuario.check_password("SenhaAntiga123!")
+        )
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    PASSWORD_RESET_FRONTEND_URL=(
+        "http://127.0.0.1:5502/admin/redefinir-senha.html"
+    ),
+)
+class RecuperacaoSenhaConcorrenciaTests(TransactionTestCase):
+
+
+
+    def test_solicitacoes_simultaneas_para_mesmo_email_enviam_apenas_um_email(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+
+        from django.db import close_old_connections
+
+        self.usuario = Usuario.objects.create_user(
+            email="teste.limite.concorrencia@clinica.com",
+            password="SenhaAntiga123!",
+            first_name="Usuario",
+            last_name="Concorrencia",
+            tipo="ADMIN",
+        )
+
+        mail.outbox.clear()
+        barreira = Barrier(2)
+
+        def solicitar(ip):
+            close_old_connections()
+
+            try:
+                barreira.wait(timeout=20)
+
+                cliente = Client()
+                resposta = cliente.post(
+                    "/api/auth/password-reset/request/",
+                    data=json.dumps({"email": self.usuario.email}),
+                    content_type="application/json",
+                    REMOTE_ADDR=ip,
+                )
+
+                return resposta.status_code
+
+            finally:
+                close_old_connections()
+
+        ips = ["192.0.2.41", "192.0.2.42"]
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futuros = [
+                executor.submit(solicitar, ip)
+                for ip in ips
+            ]
+            status = [
+                futuro.result(timeout=40)
+                for futuro in futuros
+            ]
+
+        self.assertEqual(status, [200, 200])
+        self.assertEqual(
+            len(mail.outbox),
+            1,
+            "Solicitações simultâneas para o mesmo e-mail "
+            "não devem enviar mais de uma mensagem.",
+        )
+
+    def test_duas_confirmacoes_simultaneas_com_mesmo_token(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+
+        from django.db import close_old_connections
+
+        self.usuario = Usuario.objects.create_user(
+            email="teste.concorrencia@clinica.com",
+            password="SenhaAntiga123!",
+            first_name="Usuario",
+            last_name="Concorrencia",
+            tipo="ADMIN",
+        )
+
+        mail.outbox.clear()
+
+        solicitacao = Client().post(
+            "/api/auth/password-reset/request/",
+            data=json.dumps({"email": self.usuario.email}),
+            content_type="application/json",
+            REMOTE_ADDR="192.0.2.30",
+        )
+
+        self.assertEqual(solicitacao.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+
+        mensagem = mail.outbox[0].body
+        link = next(
+            linha.strip()
+            for linha in mensagem.splitlines()
+            if "uid=" in linha and "token=" in linha
+        )
+
+        parametros = parse_qs(urlsplit(link).query)
+        uid = parametros["uid"][0]
+        token = parametros["token"][0]
+
+        senhas = [
+            "NovaSenhaSegura#2026",
+            "OutraSenhaSegura#2026",
+        ]
+
+        barreira = Barrier(2)
+
+        def confirmar(senha):
+            close_old_connections()
+
+            try:
+                barreira.wait(timeout=20)
+
+                cliente = Client()
+                resposta = cliente.post(
+                    "/api/auth/password-reset/confirm/",
+                    data=json.dumps({
+                        "uid": uid,
+                        "token": token,
+                        "new_password": senha,
+                        "confirm_password": senha,
+                    }),
+                    content_type="application/json",
+                    REMOTE_ADDR="192.0.2.31",
+                )
+
+                return resposta.status_code
+
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futuros = [
+                executor.submit(confirmar, senha)
+                for senha in senhas
+            ]
+
+            status = [
+                futuro.result(timeout=40)
+                for futuro in futuros
+            ]
+
+        self.assertCountEqual(status, [200, 400])
+
+        self.usuario.refresh_from_db()
+
+        senhas_validas = sum(
+            self.usuario.check_password(senha)
+            for senha in senhas
+        )
+
+        self.assertEqual(
+            senhas_validas,
+            1,
+            "Exatamente uma das senhas concorrentes deve ser válida.",
         )

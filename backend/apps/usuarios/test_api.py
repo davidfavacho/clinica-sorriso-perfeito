@@ -122,6 +122,31 @@ class GerenciamentoUsuariosAPITests(APITestCase):
         self.colaborador.refresh_from_db()
         self.assertEqual(self.colaborador.usuario_id, usuario.pk)
 
+    def test_nao_pode_criar_usuario_com_privilegios_administrativos(self):
+        resposta = self.client.post(
+            "/api/usuarios/",
+            {
+                "email": "tentativa.superusuario@clinica.com",
+                "first_name": "Tentativa",
+                "last_name": "Superusuário",
+                "tipo": "RECEP",
+                "senha": "SenhaNova#2026",
+                "colaborador_id": self.colaborador.pk,
+                "is_superuser": True,
+                "is_staff": True,
+            },
+            format="json",
+        )
+
+        self.assertEqual(resposta.status_code, 201, resposta.data)
+
+        usuario = Usuario.objects.get(
+            email="tentativa.superusuario@clinica.com"
+        )
+
+        self.assertFalse(usuario.is_superuser)
+        self.assertFalse(usuario.is_staff)
+
     def test_nao_cria_conta_de_recepcionista_sem_vinculo(self):
         resposta = self.client.post(
             "/api/usuarios/",
@@ -223,6 +248,23 @@ class GerenciamentoUsuariosAPITests(APITestCase):
             "(91) 99999-9999",
         )
 
+    def test_nao_pode_promover_usuario_com_campos_administrativos(self):
+        resposta = self.client.patch(
+            f"/api/usuarios/{self.recepcionista.pk}/",
+            {
+                "is_superuser": True,
+                "is_staff": True,
+            },
+            format="json",
+        )
+
+        self.assertEqual(resposta.status_code, 200, resposta.data)
+
+        self.recepcionista.refresh_from_db()
+
+        self.assertFalse(self.recepcionista.is_superuser)
+        self.assertFalse(self.recepcionista.is_staff)
+
     def test_administrador_pode_alterar_senha(self):
         resposta = self.client.patch(
             f"/api/usuarios/{self.recepcionista.id}/",
@@ -248,6 +290,66 @@ class GerenciamentoUsuariosAPITests(APITestCase):
 
         self.recepcionista.refresh_from_db()
         self.assertFalse(self.recepcionista.is_active)
+
+
+    def _criar_superusuario_para_teste(self):
+        return Usuario.objects.create_superuser(
+            email="superusuario.protegido@clinica.com",
+            password="SenhaSuper123!",
+            first_name="Super",
+            last_name="Usuário",
+            tipo="ADMIN",
+        )
+
+    def test_admin_comum_nao_pode_editar_dados_de_superusuario(self):
+        superusuario = self._criar_superusuario_para_teste()
+
+        resposta = self.client.patch(
+            f"/api/usuarios/{superusuario.pk}/",
+            {"first_name": "Alterado"},
+            format="json",
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+        superusuario.refresh_from_db()
+        self.assertEqual(superusuario.first_name, "Super")
+
+    def test_admin_comum_nao_pode_alterar_senha_de_superusuario(self):
+        superusuario = self._criar_superusuario_para_teste()
+
+        resposta = self.client.patch(
+            f"/api/usuarios/{superusuario.pk}/",
+            {"senha": "NovaSenhaSuper123!"},
+            format="json",
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+        superusuario.refresh_from_db()
+        self.assertTrue(superusuario.check_password("SenhaSuper123!"))
+
+    def test_admin_comum_nao_pode_desativar_superusuario(self):
+        superusuario = self._criar_superusuario_para_teste()
+
+        resposta = self.client.patch(
+            f"/api/usuarios/{superusuario.pk}/",
+            {"is_active": False},
+            format="json",
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+        superusuario.refresh_from_db()
+        self.assertTrue(superusuario.is_active)
+
+    def test_admin_comum_nao_pode_desativar_a_propria_conta(self):
+        resposta = self.client.patch(
+            f"/api/usuarios/{self.admin.pk}/",
+            {"is_active": False},
+            format="json",
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.is_active)
 
 
     def test_cadastros_disponiveis_retorna_apenas_dentistas_ativos_sem_vinculo(self):
