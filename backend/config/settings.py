@@ -35,7 +35,7 @@ PASSWORD_RESET_FRONTEND_URL = env(
 ).strip()
 
 # Configuração de envio de e-mail.
-# Em desenvolvimento, as mensagens aparecem no terminal.
+# O ambiente local preserva o SMTP configurado no .env.
 EMAIL_HOST = env("EMAIL_HOST", default="").strip()
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="").strip()
@@ -56,6 +56,21 @@ EMAIL_BACKEND = env(
         else "django.core.mail.backends.smtp.EmailBackend"
     ),
 ).strip()
+
+# Integração com Resend por HTTPS em produção.
+RESEND_API_KEY = env("RESEND_API_KEY", default="").strip()
+RESEND_FROM_EMAIL = env(
+    "RESEND_FROM_EMAIL",
+    default="onboarding@resend.dev",
+).strip()
+
+if not DEBUG and RESEND_API_KEY:
+    EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+    DEFAULT_FROM_EMAIL = RESEND_FROM_EMAIL
+
+    ANYMAIL = {
+        "RESEND_API_KEY": RESEND_API_KEY,
+    }
 
 ALLOWED_HOSTS = env.list(
     "ALLOWED_HOSTS",
@@ -144,6 +159,7 @@ INSTALLED_APPS = [
     # Bibliotecas externas
     "rest_framework",
     "corsheaders",
+    "anymail",
 
 
 # Aplicações da Clínica Sorriso Perfeito

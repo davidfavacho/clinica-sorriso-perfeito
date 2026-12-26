@@ -30,3 +30,5 @@ whitenoise>=6.9,<7.0
 # Armazenamento privado de arquivos clínicos
 supabase==2.34.1
 pypdf>=7.3,<8
+
+django-anymail>=15.3,<16.0
